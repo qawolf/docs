@@ -7,7 +7,7 @@ keywords: ["Apple Pay testing", "test Apple Pay", "Apple Pay sandbox", "payment 
 An iOS flow can pay with Apple Pay the way your users do. It opens your checkout on a real iPhone, taps Apple Pay, and confirms the payment with `device.confirmApplePay()`. It can also add a pass to Apple Wallet and check that it's there.
 
 <Check>
-  Apple Pay flows run on a [private device](/libraries/flows/api-reference/ios-device-pools#private-devices): an iPhone with Face ID dedicated to your team, with a passcode and a card in Apple Wallet. Contact your QA Wolf representative to set one up, and tell them which payment provider your checkout uses.
+  Apple Pay flows run on a [private device](/libraries/flows/api-reference/ios-device-pools#private-devices): an iPhone dedicated to your team, with a passcode and a card in Apple Wallet. Contact your QA Wolf representative to set one up, and tell them which payment provider your checkout uses.
 </Check>
 
 ## What you can test
@@ -38,7 +38,7 @@ For another provider, ask your QA Wolf representative. The card stays in Wallet 
   <Step>Assert on the result in your app or website, such as the order confirmation.</Step>
 </Steps>
 
-`device.confirmApplePay()` doesn't open the Apple Pay sheet or pick a card. It fails if the sheet isn't on screen, or if the iPhone asks for a double-click of the side button instead. Contact your QA Wolf representative if that happens.
+`device.confirmApplePay()` doesn't open the Apple Pay sheet or pick a card. It fails if the sheet isn't on screen, or if it doesn't show "Confirm with AssistiveTouch". Contact your QA Wolf representative if that happens.
 
 ## Full sample test
 
