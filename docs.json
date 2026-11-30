@@ -742,6 +742,7 @@
               "custom-skills",
               "clone-with-git",
               "qawolf-mcp",
+              "fix-bugs-with-your-coding-agent",
               "mcp-connections"
             ]
           },
@@ -797,6 +798,12 @@
                 "group": "Network simulation",
                 "pages": [
                   "network-simulation"
+                ]
+              },
+              {
+                "group": "Network logs",
+                "pages": [
+                  "ios-network-logs"
                 ]
               },
               {
@@ -935,6 +942,7 @@
             "group": "Flow conventions",
             "pages": [
               "anatomy-of-a-flow",
+              "target-lists",
               "soft-checks",
               "lint-rules"
             ]
@@ -951,6 +959,7 @@
               "libraries/flows/api-reference/ios-device-reference",
               "libraries/flows/api-reference/ios-device-pools",
               "libraries/flows/api-reference/windows",
+              "libraries/flows/api-reference/desktop",
               "libraries/flows/troubleshooting"
             ]
           },
@@ -1041,6 +1050,7 @@
                     "group": "GitHub",
                     "pages": [
                       "deployment-testing/github",
+                      "deployment-testing/github-enterprise-server",
                       "deployment-testing/github-actions"
                     ]
                   },

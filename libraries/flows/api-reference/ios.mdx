@@ -60,12 +60,16 @@ The target input model is:
 type IosFlowTargetInput =
   | IosFlowTarget
   | {
-      target: IosFlowTarget;
+      target: IosFlowTarget | IosFlowTargetList;
       launch?: false | undefined;
+      sequential?: boolean;
+      failFast?: boolean;
     }
   | {
-      target: IosFlowTarget;
+      target: IosFlowTarget | IosFlowTargetList;
       launch: true | LaunchOptions;
+      sequential?: boolean;
+      failFast?: boolean;
     };
 ```
 
@@ -73,6 +77,8 @@ Pass either:
 
 - a target directly for the common path
 - `{ target, launch }` when startup behavior should be part of the flow
+
+`target` also takes a list of iOS targets. The flow runs once on each, and every target installs the same build of the app. See [Run a flow on several targets](/target-lists).
 
 Example:
 
@@ -172,8 +178,11 @@ type LaunchOptions = {
   udid?: string;
   waitForIdleTimeout?: number;
   webDriverAgentUrl?: string;
+  network?: { capture?: boolean; passThrough?: string[]; redact?: boolean };
 };
 ```
+
+`network` records the app's network requests. See [Network logs (iOS)](/ios-network-logs).
 
 Example:
 
@@ -203,6 +212,7 @@ The implementation applies these defaults:
 - `respectSystemAlerts` defaults to `true`
 - `snapshotMaxDepth` defaults to `999`
 - `noReset` defaults to `false`
+- `network.capture` defaults to `false`, and `network.redact` to `true`
 
 Example:
 
