@@ -252,7 +252,7 @@ The docs repo is public, so pages, examples, commit messages, and pull request d
 When a feature changes, the docs change everywhere it shows up, not only on its own page. A renamed or reshaped concept leaves pages, Glossary entries, navigation labels, examples, and keywords still describing the old way. Before a change is done, list what it touches:
 
 - **The words it renames or retires,** and every page that still uses them. Search the whole docs, not only the section you're in.
-- **What's now a kind of it.** When triggers became loops, a schedule, PR testing, and a Smart Smoke Suite each became a kind of loop, so every page and Glossary entry that described them on their own needed to say so.
+- **What's now a kind of it.** When triggers became loops, a schedule, PR testing, and a Smart Smoke Suite each became a kind of loop, so the pages that described them on their own needed to say so. A kind of something isn't its own Glossary entry, any more than a Playwright flow is, and neither is a property of something, such as a run's status. Their entries came out, and a run's statuses are listed under Run.
 - **The Glossary, the navigation, and the pages that link in.**
 
 Then read those pages as a reader arriving cold would, and fix what no longer fits, in the same pull request or a follow-up one. Check the open pull requests on those pages first, so the fix doesn't collide with someone else's change.
