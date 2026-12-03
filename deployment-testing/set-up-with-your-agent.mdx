@@ -24,7 +24,7 @@ keywords: "coding agent, Claude Code, Codex, Cursor, QA Wolf MCP, run tests on e
     ```
   </Step>
   <Step title="Approve the agent's plan">
-    The agent says how your pipeline will report deploys, which flows or tag run, and on which deploys. Confirm the environment names and, for PR testing, that each pull request gets its own preview name and URL.
+    The agent says how your pipeline will report deploys, which flows or tag will run, and on which deploys. Confirm the environment names and, for PR testing, that each pull request gets its own preview name and URL.
   </Step>
   <Step title="Connect your CI">
     Go to **Settings → Integrations** to connect GitHub or GitLab.
@@ -36,23 +36,23 @@ keywords: "coding agent, Claude Code, Codex, Cursor, QA Wolf MCP, run tests on e
 
 ## What your agent does
 
-The MCP includes a trigger setup skill. Your agent follows it:
+The QA Wolf MCP includes a trigger setup skill, and your agent follows it:
 
-- **Checks your workspace first.** It looks for triggers that already cover the request. If the workspace still runs [legacy triggers](/legacy-triggers/overview), it moves to the [migration](/loops/migrate-from-legacy-triggers) instead, because the first new trigger stops the legacy deployment triggers.
-- **Reads your pipeline.** It looks for deploy jobs that create GitHub or GitLab deployments, an existing `deployment.reportStatus` call, and the version of `qawolf/notify-qawolf-on-deploy-action` or `fastlane-plugin-qawolf` you use. With no repository open, it asks you instead.
-- **Picks the best path your pipeline can reach**, in this order:
+- **Checks your workspace first:** It looks for triggers that already cover the request. If the workspace still runs [legacy triggers](/legacy-triggers/overview), it switches to the [migration](/loops/migrate-from-legacy-triggers) instead, because the first new trigger stops the legacy deployment triggers.
+- **Reads your pipeline:** It looks for deploy jobs that create GitHub or GitLab deployments, an existing `deployment.reportStatus` call, and the version of `qawolf/notify-qawolf-on-deploy-action` or `fastlane-plugin-qawolf` you use. If no repository is open, it asks you instead.
+- **Picks the best path your pipeline can reach:** It ranks the paths in this order.
   1. [GitHub](/deployment-testing/github) or [GitLab](/deployment-testing/gitlab) deployments, which may need no pipeline change at all.
-  2. A `deployment.reportStatus` call from CI, through [GitHub Actions](/deployment-testing/github-actions), the [Node.js SDK](/deployment-testing/ci-sdk), or the [Webhook](/deployment-testing/webhook).
+  2. A `deployment.reportStatus` call from CI, through [GitHub Actions](/deployment-testing/github-actions), the [Node.js SDK](/deployment-testing/ci-sdk), or a [webhook](/deployment-testing/webhook).
   3. A schedule, when the pipeline can't change.
-- **Agrees on what runs**, a list of flows or a tag, and on which deploys, before it creates anything. Ask for the trigger to be created paused if you want to read it first.
-- **Creates the [trigger](/loops/overview)** and tells you the pipeline change, if any.
-- **Gates your release** on the result if you ask, after a real deploy has produced a run.
+- **Agrees with you on what runs:** It confirms a list of flows or a tag, and which deploys to run them on, before it creates anything. To read the trigger before it runs, ask the agent to create it paused.
+- **Creates the [trigger](/loops/overview):** It also tells you what to change in your pipeline, if anything.
+- **Gates your release on the result, if you ask:** It sets up the gate after a real deploy has produced a run.
 
-If a deploy starts no run, ask your agent why. It reads the deployments QA Wolf received and each trigger's verdict, and explains what didn't match.
+If a deploy doesn't start a run, ask your agent why. It reads the deployments QA Wolf received and each trigger's verdict, and explains what didn't match.
 
 ## Set it up by hand
 
-The rest of this section covers the same setups step by step:
+The other pages in this section cover the same setups step by step:
 
 - [GitHub deployments](/deployment-testing/github) and [GitHub Actions](/deployment-testing/github-actions)
 - [GitLab deployments](/deployment-testing/gitlab)
