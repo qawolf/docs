@@ -5,24 +5,41 @@ description: "Install the QA Wolf MCP to build and run your test suite from your
 
 import { ConnectAgent } from "/snippets/connect-agent.jsx";
 
+The QA Wolf MCP is a server your coding agent connects to. It gives the agent QA Wolf's tools for your workspace, so you can create flows, run them, and look into failures from a conversation, while QA Wolf's AI does the testing work in your workspace.
+
 ## Get started
 
 <ConnectAgent />
 
-## What can you do with QA Wolf
+## What you can do
 
-With QA Wolf MCP you can:
+Ask your agent in plain language, such as "create a checkout test" or "investigate this failing login flow." Each request works in one environment: the workspace's default, unless you name another.
 
-- Create and complete end-to-end browser test flows for user journeys.
-- Explore your staging or test app to turn real behavior into test coverage.
-- Run selected flows or tagged test suites and report pass/fail results.
-- Upload an iOS or Android build and run your mobile flows against it.
-- Investigate, diagnose, and repair failing or flaky flows.
-- Manage test environments and test-only variables.
-- Use test inboxes to validate email-driven journeys.
-- Create and manage coverage requests, bug reports, tags, and [loops](/loops/overview).
-- Set up [deployment testing](/deployment-testing/set-up-with-your-agent): run your flows on every deploy or pull request, and gate your release on the result.
-- Interact with a cloud browser for testing, including screenshots and visual-baseline updates.
+### Create flows
+
+You don't write test code. Describe the journey, and QA Wolf explores your app in a cloud browser, proposes a plan for you to approve, writes the flow, and runs it. A new flow starts as a draft and goes active once it passes. To cover many journeys at once, send your agent a file that lists them.
+
+Flows cover web apps, and iOS, Android, and desktop apps from a build you [upload](/upload-builds). A flow can use the workspace's test inboxes to check an email, such as a sign-up confirmation, a password reset, or an invitation. See [Use emails in tests](/Use-emails-in-tests).
+
+### Run flows
+
+Run any flows or [tags](/loops/overview#tags), such as a smoke suite, in an environment. A run uses the environment's latest build, or a build you upload for that run. Your agent gets each flow's result, with the attempt's video, trace, and logs.
+
+### Investigate failures
+
+When a flow fails, [AI investigation](/ai-investigation) works out why. Through your agent, you can read what it found, answer its questions, and ask QA Wolf to repair a flow or file a bug report. When a visual change is intended, your agent can accept the new screenshot as the flow's baseline.
+
+### Automate runs
+
+Your agent can create and change [loops](/loops/overview), so flows run on a schedule, on each deploy, or on pull requests. It can also [set up deployment testing](/deployment-testing/set-up-with-your-agent) in your CI, and a loop can send new bugs to [your coding agent](/fix-bugs-with-your-coding-agent) to fix.
+
+### Manage the workspace
+
+Your agent can manage environments and their variables, tags, bug reports, and coverage requests, and read the workspace's [coverage map](/product-mapping).
+
+### Use a cloud browser or device
+
+Your agent can open a cloud browser, or an Android, iOS, Windows, or Mac device, to explore your app, take screenshots, and try steps. A browser or device uses credits while it's open, so your agent closes it when the work is done.
 
 <Note>
   To let the QA Wolf agent read your own tools, such as your issue tracker or analytics, see [Connect your tools with MCP](/mcp-connections).
@@ -30,85 +47,17 @@ With QA Wolf MCP you can:
 
 ## How it works
 
-You describe the outcome you want in plain language, such as "create a checkout test" or "investigate this failing login flow."
-
-Then QA Wolf works like this:
-
-1. QA Wolf will choose the environment for the request (e.g., Staging or Production).
-2. For a new test, QA Wolf will explore the application in a cloud browser, identify the journey and expected outcomes, and prepare the flow.
-3. You approve the proposed test plan; QA Wolf builds and runs it.
-4. When the run is finished, QA Wolf will report the results, including links to run artifacts like video playbacks, Playwright traces, and logs.
-5. For an existing failure, QA Wolf reviews the run evidence, reproduces the problem, and proposes or carries out the repair.
-
-QA Wolf can also run a set of existing flows on demand or through loops, tag them into suites (like smoke tests), and manage test email inboxes and test environments.
+Your agent signs in to QA Wolf as you, and calls QA Wolf's tools on your behalf. Work that needs QA Wolf's AI, such as creating or repairing a flow, runs in a QA Wolf session. Your agent shares the session's link, and reports its progress, any question it asks, and the result. Everything your agent does through the MCP shows up in your QA Wolf workspace.
 
 ## FAQ
 
-### What is the QA Wolf MCP?
-
-It connects an AI assistant to your QA Wolf workspace, so you can create, run, inspect, and maintain end-to-end tests through a conversation instead of navigating the QA Wolf interface for every task.
-
-### What can it test?
-
-It is designed for end-to-end user journeys in web applications: sign-up, login, checkout, account settings, search, forms, email verification, and similar workflows. It can also work with test inboxes, screenshots, and visual checks.
-
-For an iOS or Android app, it can upload a build and run your mobile flows against it. See [Upload builds](/upload-builds).
-
-### Do I need to write test code myself?
-
-Not necessarily. You can describe the journey in plain language, for example, "Create a staging test that signs up a new user and verifies the welcome email." QA Wolf can explore the app, propose the test plan, and create the flow.
-
-### What information should I provide to create a first test?
-
-The target environment (usually staging), the user journey to test, its expected result, and any needed test account or safe test data. A URL or an existing QA Wolf flow link is also helpful.
-
-### Should I test production?
-
-Prefer a staging, preview, or dedicated test environment. Production tests can create real orders, accounts, emails, or other side effects, so they should be deliberately scoped and use safe test data.
-
-### How are multiple environments handled?
-
-QA Wolf keeps environments separate. If you have staging, preview, and production, you choose which one to use for a given task; it should not assume that a default environment is safe.
-
-### Can it run my existing tests?
-
-Yes. You can run individual flows, tagged suites such as smoke tests, or other selected groups. It can then retrieve the run status and per-flow results.
-
-### Can it help when a test fails?
-
-Yes. You can ask it to investigate a failing or flaky flow. It can inspect the run, reproduce the failure, identify likely causes, and coordinate a repair.
-
-### Can it test email-based workflows?
-
-Yes. QA Wolf supports workspace test inboxes, so flows can validate sign-up confirmations, password resets, receipts, invitations, and similar messages.
-
-### Can it schedule tests?
-
-Yes. QA Wolf can manage loops for recurring or event-driven runs. Setting up, changing, pausing, or deleting a loop changes your testing configuration and should be intentional.
-
-### Can it change my application code or repository?
-
-Not by default. QA Wolf manages test flows and related QA configuration. Any action that would commit, push, or automate code changes should be explicitly reviewed and approved first.
-
 ### How are secrets handled?
 
-Environment-variable values and credentials are treated as sensitive. Use test-only credentials where possible, and do not paste access tokens or production secrets into chat.
+A variable saved as a secret can't be read back by anyone, your agent included. It can only be replaced or deleted, and flows still use it when they run. Your agent can read the values of other variables, so save credentials as secrets, and don't paste them into the chat.
 
-### Will it make irreversible changes without asking?
+### Can it change my application code?
 
-It should ask before destructive or consequential actions, such as deleting an environment variable, changing automation configuration, or performing work that affects a repository. Normal staging exploration and disposable test-data cleanup are part of creating a new flow.
-
-### Does browser testing cost anything?
-
-QA Wolf's cloud browser runners can consume billed usage, depending on your plan. Scope exploratory sessions and test runs appropriately, and ensure runners are shut down after use.
-
-### What is a good first test?
-
-Choose a high-value, stable, repeatable path that represents your product's core promise, usually login, sign-up, checkout, or creating the primary object in your app. Avoid an edge case for the first flow.
-
-### What should I ask first?
-
-"Help me choose and create our first staging test. Our most important user journey is [journey], and the expected outcome is [outcome]."
+No. QA Wolf works on flows, runs, and bug reports in your workspace, and doesn't change your application's code. Your coding agent changes code the way it always does. To have new bugs sent to your coding agent to fix in a pull request, see [Fix bugs with your coding agent](/fix-bugs-with-your-coding-agent).
 
 ## Troubleshooting Guide
 
