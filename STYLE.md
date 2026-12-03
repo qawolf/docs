@@ -14,8 +14,8 @@ Pick the canonical term and use it everywhere in prose. Don't rename actual API 
 | The account-level container | **workspace** | team (found in four REST response-code tables: "usually indicates a disabled team") |
 | A QA Wolf test environment (staging, prod, etc.) | **environment** | — but when a page is actually about an *ephemeral CI-created* environment, say "ephemeral environment" on first use per page so it's never ambiguous with the standing kind |
 | The object returned by `createXClient(...)` | **client** | instance — and always name *which* client in prose ("the testkit client," "the emails client") since three packages each have one |
-| Workspace-level automation that runs flows on a deployment or a schedule | **trigger** | any qualified variant of the word |
-| The superseded per-environment automation | **legacy trigger** | old trigger, legacy model |
+| Workspace-level automation that runs flows on a deployment or a schedule | **loop** | trigger as a noun, or any qualified variant of either word. "Trigger" stays fine as a verb ("a deploy triggers a run") |
+| The superseded per-environment automation | **legacy trigger**, the only thing "trigger" names as a noun | old trigger, legacy model, legacy loop |
 | How an operation reports failure | **throws** (only if the function literally throws) or **returns a `failed`/`aborted` outcome** (if it's a result-object API) | Don't paper over this with one word — testkit throws, `@qawolf/ci-sdk` doesn't, and the docs should state which applies, not sound consistent at the cost of being wrong |
 | The Arrange, Act, Assert pattern | **Arrange-Act-Assert (AAA)** on first reference on a page, then **AAA** or **the AAA framework** as the sentence reads best | Arrange, Act, Assert; Arrange/Act/Assert; a bare **AAA** before the page has spelled it out once |
 
@@ -238,7 +238,7 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 ## 22. Where a page goes
 
 - **Features** holds one overview page per feature. Field and API detail goes under **References**, and setup walkthroughs under **Integrations** (Deployment testing, for example).
-- **A feature that's part of an existing object nests under it** instead of becoming a new Features group. Triggers, Smart Smoke Suites, Run Rules, and Tags are one Run Orchestration group.
+- **A feature that's part of an existing object nests under it** instead of becoming a new Features group. Loops, Smart Smoke Suites, Run Rules, and Tags are one Run Orchestration group.
 - **Quick start is the home page** (`index.mdx`), and the old Welcome page is `why-qa-wolf.mdx`.
 
 ## 23. Public wording only
