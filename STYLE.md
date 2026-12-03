@@ -76,9 +76,11 @@ The left rail is the exception: every label in it is title case, so they all mat
 
 Troubleshooting headings are the one place content should stay maximally precise: name the exact symptom, in backticks if it's a literal error message or command (`` `outcome` is `"failed"` or `"aborted"` ``), otherwise a short sentence-case phrase. Don't title-case an error message ("Unknown Page: `<name>` When Calling Create") — quote it exactly as it appears, then describe it in sentence case if paraphrasing.
 
-## 8. Examples: always labeled "Example:"
+## 8. Examples: labeled, and never a made-up story
 
 Some files introduce a code sample with a bare "Example:" line, others just let a sentence run into a code block with no label, and one file invents a one-off label ("Real-world example — jump the device clock..."). Standardize: every standalone code sample gets its own "Example:" line (or "Examples:" for multiple). Skip the label only when the code is the direct continuation of a sentence ending in a colon.
+
+Don't invent a flow and carry it through a page as a story. The AI investigation page followed a made-up checkout from section to section: a checkout skill, a checkout total that changed, a **Place order** button renamed to **Confirm order**. It read like a case study of an app nobody has, and the one invented case stood in for what the feature does in general. Say what the feature does in general terms. Where an example helps, show what the reader would type or ask, once, in the section it belongs to.
 
 ## 9. Field-table descriptions: fragments, not sentences
 
@@ -242,7 +244,7 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 ## 22. Where a page goes
 
 - **Each tab has one job.**
-  - **Features:** one overview page per feature, and a feature is something QA Wolf would market that a customer uses, such as coverage mapping, AI investigation, or loops. Not a task done with the features, and not plumbing.
+  - **Features:** one overview page per feature, and a feature is something QA Wolf would market that a customer uses, such as coverage mapping, AI investigation, or loops. Not a task done with the features, and not plumbing. A feature page has the shape of Coverage Mapping and QA Wolf MCP: what the feature does, how it works, and an FAQ for the questions a reader brings, such as whether they can turn it off.
   - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera. The function comes first and the platform under it: Camera holds its Android, iOS, macOS, Windows, and Electron pages, never a platform holding its functions. Not every function has every platform.
   - **Integrations:** the steps for hooking QA Wolf up to another tool (Jira, Xray, GitHub, a coding agent) or for getting something into QA Wolf to test, such as a build. Setup walkthroughs go here (Deployment testing, for example).
   - **References:** field and API detail.
