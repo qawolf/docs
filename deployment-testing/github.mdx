@@ -1,6 +1,6 @@
 ---
 title: "GitHub deployments"
-description: "Let QA Wolf hear about every deploy through GitHub deployments, and let a trigger decide which flows run."
+description: "Let QA Wolf hear about every deploy through GitHub deployments, and let a loop decide which flows run."
 sidebarTitle: "Deployments"
 keywords: "GitHub App, GitHub Deployments, deployment status, notify QA Wolf on deploy, PR testing, ref, pull request"
 ---
@@ -81,7 +81,7 @@ Some hosting providers, Vercel among them, create deployments on their own. Othe
 - `environment` defaults to `production`. QA Wolf matches it against the workspace's environments by alias or by slugified name, and creates a new environment when nothing matches. See [Deployments](/loops/deployments#environment).
 - `environment_url`, set on the deployment status, is the address QA Wolf runs against.
 
-QA Wolf evaluates triggers on a deployment's first `success` status only. A deployment left `pending` starts nothing.
+QA Wolf evaluates loops on a deployment's first `success` status only. A deployment left `pending` starts nothing.
 
 ## Preview deployments
 
@@ -131,6 +131,6 @@ Example:
 
 The [Webhook](/deployment-testing/webhook) path takes `environmentVariables` as a field of the report itself.
 
-## Create a trigger
+## Create a loop
 
-A connected integration starts no runs on its own. Create a deployment trigger whose conditions match the deployments your repository now creates. See [Loops](/loops/overview).
+A connected integration starts no runs on its own. Create a loop that starts on deploys, with conditions that match the deployments your repository now creates. See [Loops](/loops/overview).

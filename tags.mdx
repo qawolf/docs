@@ -1,13 +1,13 @@
 ---
 title: "Tags"
-description: "Group flows under a name so a trigger can run them together and a Run Rule can order or co-schedule them."
+description: "Group flows under a name so a loop can run them together and a Run Rule can order or co-schedule them."
 ---
 
 ## How tags work
 
-A [trigger](/loops/overview) that names a tag picks up every flow tagged later, so tagging a new flow adds it to that trigger's runs. Draft and in-maintenance flows are left out.
+A [loop](/loops/overview) that names a tag picks up every flow tagged later, so tagging a new flow adds it to that loop's runs. Draft and in-maintenance flows are left out.
 
-Triggers and [`rules.yaml`](/Run-Rules#rules-file) refer to a tag by its name. Renaming a tag disconnects it from the triggers that name it, and leaves a `rules.yaml` that names it invalid.
+Loops and [`rules.yaml`](/Run-Rules#rules-file) refer to a tag by its name. Renaming a tag disconnects it from the loops that name it, and leaves a `rules.yaml` that names it invalid.
 
 Tags exist at the Workspace level, can be applied to any flow, and are available to all users in your workspace. 
 
