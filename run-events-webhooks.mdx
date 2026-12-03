@@ -202,8 +202,8 @@ Fields of `data` in both event types:
 | `environmentId` | The ID of the environment the run ran in. |
 | `environmentName` | The environment's name when the run started, up to 500 characters. |
 | `git` | What QA Wolf knows about the deployed commit: `branch`, `commitMessage` (up to 1,000 characters), `commitSha` and `commitUrl`. Each is absent when unknown, so `git` can be an empty object. |
-| `triggerId` | The ID of the trigger that started the run. Absent when no trigger started it. |
-| `triggerName` | The trigger's name when the run started, up to 500 characters. Absent when no trigger started the run. |
+| `triggerId` | The ID of the loop that started the run. Absent when no loop started it. |
+| `triggerName` | The loop's name when the run started, up to 500 characters. Absent when no loop started the run. |
 | `url` | A link to the run in QA Wolf. In a `flow.status-changed` event, a link to this flow's result in the run. |
 
 Fields of `data` in `flow.status-changed` only:
@@ -213,7 +213,7 @@ Fields of `data` in `flow.status-changed` only:
 | `flowId` | The flow's ID, the same ID the public API uses for flows. |
 | `name` | The flow's name when the run started, or when this flow was rerun, up to 500 characters. |
 
-Names don't change when you rename an environment, trigger or flow later. Match on `environmentId`, `triggerId` and `flowId` instead.
+Names don't change when you rename an environment, loop or flow later. Match on `environmentId`, `triggerId` and `flowId` instead.
 
 ## Statuses
 

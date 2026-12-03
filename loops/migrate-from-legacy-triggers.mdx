@@ -1,19 +1,19 @@
 ---
 title: "Migrate from legacy triggers"
-description: "Move your workspace from legacy per-environment triggers to triggers, with your coding agent and the QA Wolf MCP."
+description: "Move your workspace from legacy per-environment triggers to loops, with your coding agent and the QA Wolf MCP."
 sidebarTitle: "Migrate from legacy triggers"
 keywords: "legacy triggers, trigger migration, move off legacy triggers, deploy_success, cutover, per-environment triggers, scheduled runs, PR testing"
 ---
 
-[Legacy triggers](/legacy-triggers/overview) belong to one environment. [Triggers](/loops/overview) belong to the workspace.
+[Legacy triggers](/legacy-triggers/overview) belong to one environment. [Loops](/loops/overview) belong to the workspace.
 
 ## What changes
 
-- **Where automation lives.** A legacy trigger sits on one environment, so covering staging and production takes one in each. A trigger sits on the workspace, so one trigger can cover staging, production and every preview environment.
-- **How deploys are matched.** A legacy deployment trigger matched an opaque deployment type your pipeline sent. A trigger matches what the deploy actually carries: its environment, URL, branch, repository and service. See [Trigger fields](/loops/reference).
-- **Who manages it.** You create, edit and pause triggers yourself, on the workspace's **Loops** page, through the API and CLI, or through your coding agent.
+- **Where automation lives.** A legacy trigger sits on one environment, so covering staging and production takes one in each. A loop sits on the workspace, so one loop can cover staging, production and every preview environment.
+- **How deploys are matched.** A legacy deployment trigger matched an opaque deployment type your pipeline sent. A loop matches what the deploy actually carries: its environment, URL, branch, repository and service. See [Trigger fields](/loops/reference).
+- **Who manages it.** You create, edit and pause loops yourself, on the workspace's **Loops** page, through the API and CLI, or through your coding agent.
 
-Triggers also add things legacy triggers can't express, such as schedules that run on weekdays only, and a Smart Smoke Suite for pull requests.
+Loops also add things legacy triggers can't express, such as schedules that run on weekdays only, and a Smart Smoke Suite for pull requests.
 
 ## Migrate with your coding agent
 
@@ -28,20 +28,20 @@ The recommended path is to let your coding agent do the migration through the [Q
     Example:
 
     ```text
-    Migrate my QA Wolf legacy triggers to triggers. First tell me which QA Wolf
+    Migrate my QA Wolf legacy triggers to loops. First tell me which QA Wolf
     workspace you're connected to, and confirm you've loaded QA Wolf's trigger
     migration skill. Read everything and show me the full plan before you create
     or pause anything.
     ```
   </Step>
   <Step title="Review the plan">
-    The agent lists every legacy trigger in every environment and the trigger that replaces it. It also lists any pipeline change needed and any question it can't answer on its own. See [What to check in the plan](#what-to-check-in-the-plan).
+    The agent lists every legacy trigger in every environment and the loop that replaces it. It also lists any pipeline change needed and any question it can't answer on its own. See [What to check in the plan](#what-to-check-in-the-plan).
   </Step>
   <Step title="Approve it">
-    The agent creates the replacement triggers, then pauses the legacy triggers they replace. Nothing is deleted. See [When legacy triggers stop](#when-legacy-triggers-stop) for the order.
+    The agent creates the replacement loops, then pauses the legacy triggers they replace. Nothing is deleted. See [When legacy triggers stop](#when-legacy-triggers-stop) for the order.
   </Step>
   <Step title="Confirm the first runs">
-    Check that each schedule's next run time is right. For deployment triggers, the next real deploy should produce a run.
+    Check that each schedule's next run time is right. For deploy loops, the next real deploy should produce a run.
   </Step>
 </Steps>
 
@@ -49,50 +49,50 @@ The recommended path is to let your coding agent do the migration through the [Q
 
 - **Times and timezones.** Each schedule shows the time and timezone it will run in. Confirm them.
 - **Weekend runs.** The plan may suggest running hourly and daily schedules on weekdays only. It calls that change out, so say so if you want to keep weekend runs.
-- **What runs.** A legacy trigger with no tags ran every flow in its environment. A trigger has to name a tag or a list of flows, so pick one. A tag lets flows tagged later join.
-- **Deployment triggers created together.** Every legacy deployment trigger has a replacement in the plan, or a decision to drop it. See [When legacy triggers stop](#when-legacy-triggers-stop).
+- **What runs.** A legacy trigger with no tags ran every flow in its environment. A loop has to name a tag or a list of flows, so pick one. A tag lets flows tagged later join.
+- **Deploy loops created together.** Every legacy deployment trigger has a replacement in the plan, or a decision to drop it. See [When legacy triggers stop](#when-legacy-triggers-stop).
 - **Pipeline changes.** Any change your deploy pipeline needs, and which legacy triggers stay on until that change ships. See [Move your deploy reporting first](#move-your-deploy-reporting-first).
 - **Behavior changes.** Anything that won't work exactly as before, such as on-demand pull request testing becoming automatic. See [What doesn't map one to one](#what-doesnt-map-one-to-one).
 
 ## Migrate without a coding agent
 
-If you don't use a coding agent, you can follow the same steps by hand. You create and edit triggers on the **Loops** page in the main navigation, where the app calls a trigger a loop, or your QA Wolf team can create the replacement triggers for you. Changing how your pipeline reports deploys is the one step only you can do. Do the steps in this order:
+If you don't use a coding agent, you can follow the same steps by hand. You create and edit loops on the **Loops** page in the main navigation, or your QA Wolf team can create the replacement loops for you. Changing how your pipeline reports deploys is the one step only you can do. Do the steps in this order:
 
 <Steps>
   <Step title="Move your schedules">
-    For each legacy schedule, create the new schedule trigger, then pause the legacy schedule. You can do this one schedule at a time. See [Schedules](#schedules).
+    For each legacy schedule, create the new scheduled loop, then pause the legacy schedule. You can do this one schedule at a time. See [Schedules](#schedules).
   </Step>
-  <Step title="Create every replacement deployment trigger">
-    Create one deployment trigger for each legacy deployment trigger, all in one sitting. See [How legacy setups map](#how-legacy-setups-map) and [When legacy triggers stop](#when-legacy-triggers-stop).
+  <Step title="Create every replacement deploy loop">
+    Create one deploy loop for each legacy deployment trigger, all in one sitting. See [How legacy setups map](#how-legacy-setups-map) and [When legacy triggers stop](#when-legacy-triggers-stop).
   </Step>
   <Step title="Change how your pipeline reports deploys">
     See [Move your deploy reporting first](#move-your-deploy-reporting-first).
   </Step>
   <Step title="Confirm a real deploy starts runs">
-    Deploy as usual and check that the new triggers start runs.
+    Deploy as usual and check that the new loops start runs.
   </Step>
   <Step title="Pause the legacy deployment triggers">
-    Pause the legacy deployment triggers you replaced, or ask your QA Wolf team to. Don't pause one before a real deploy has started runs through the new triggers.
+    Pause the legacy deployment triggers you replaced, or ask your QA Wolf team to. Don't pause one before a real deploy has started runs through the new loops.
   </Step>
 </Steps>
 
 ## When legacy triggers stop
 
-Only one thing switches legacy triggers off on its own: the first active trigger that runs on deploys. From then on, GitHub deployment events for your workspace go to your triggers instead of to legacy deployment triggers and legacy PR testing. Pausing every trigger that runs on deploys switches them back.
+Only one thing switches legacy triggers off on its own: the first active loop that runs on deploys. From then on, GitHub deployment events for your workspace go to your loops instead of to legacy deployment triggers and legacy PR testing. Pausing every loop that runs on deploys switches them back.
 
-- **Legacy deployment triggers fed by GitHub deployment events stop running** at that moment, replaced or not. Create every replacement deployment trigger in one sitting, so none is missing once the first is active. Any you haven't replaced leave a gap.
-- **Legacy schedules keep running until you pause them.** A schedule trigger doesn't switch anything, so you can move schedules one at a time. Create the new schedule, then pause the legacy one, or both run.
-- **Legacy deployment triggers fed by `deploy_success` keep running until you pause them.** Pause each one once your pipeline reports deploys the new way and a real deploy has started runs through the new triggers.
+- **Legacy deployment triggers fed by GitHub deployment events stop running** at that moment, replaced or not. Create every replacement deploy loop in one sitting, so none is missing once the first is active. Any you haven't replaced leave a gap.
+- **Legacy schedules keep running until you pause them.** A scheduled loop doesn't switch anything, so you can move schedules one at a time. Create the new schedule, then pause the legacy one, or both run.
+- **Legacy deployment triggers fed by `deploy_success` keep running until you pause them.** Pause each one once your pipeline reports deploys the new way and a real deploy has started runs through the new loops.
 
-If one legacy deployment trigger can't be mapped, resolve it before any deployment trigger is created.
+If one legacy deployment trigger can't be mapped, resolve it before any deploy loop is created.
 
 ## Move your deploy reporting first
 
-Triggers only see deploys reported through GitHub or GitLab deployment events, or through `deployment.reportStatus`. A deploy reported the legacy way, through [`deploy_success`](/deploy-success), never reaches a trigger. If your pipeline reports that way, it has to change.
+Loops only see deploys reported through GitHub or GitLab deployment events, or through `deployment.reportStatus`. A deploy reported the legacy way, through [`deploy_success`](/deploy-success), never reaches a loop. If your pipeline reports that way, it has to change.
 
 Find which of the paths below your pipeline uses. Your agent finds it for you when it's open in that repository. A legacy trigger fed by `deploy_success` stays on until a real deploy through the new path has produced a run, so your flows keep running in the meantime.
 
-Where a change below replaces a deployment type with an `environment`, use the name or an alias of the QA Wolf environment the deploy belongs to, not the old deployment type. A name that matches no environment creates a new one that no trigger targets.
+Where a change below replaces a deployment type with an `environment`, use the name or an alias of the QA Wolf environment the deploy belongs to, not the old deployment type. A name that matches no environment creates a new one that no loop targets.
 
 ### A direct `deploy_success` call
 
@@ -218,14 +218,14 @@ notify_deploy_qawolf(
 - A later step that reads `QAWOLF_RUN_ID` reads `QAWOLF_DEPLOYMENT_ID` instead. It holds a deployment id, not a run id.
 
 <Warning>
-  The plugin can't report both ways at once. Create every replacement trigger before the upgrade ships. On 1.0.0 and later, a deploy that matches no trigger starts nothing and the lane still passes.
+  The plugin can't report both ways at once. Create every replacement loop before the upgrade ships. On 1.0.0 and later, a deploy that matches no loop starts nothing and the lane still passes.
 </Warning>
 
 See [Mobile build testing](/mobile-build-testing), [Legacy build uploads](/legacy-build-uploads) and the [plugin's README](https://github.com/qawolf/fastlane-plugin-qawolf).
 
 ### GitHub or GitLab deployment events
 
-If your deploys already create GitHub or GitLab deployments, and QA Wolf's integration covers the repository, there's nothing to change. Triggers see those deploys already.
+If your deploys already create GitHub or GitLab deployments, and QA Wolf's integration covers the repository, there's nothing to change. Loops see those deploys already.
 
 <Note>
   If you already send GitHub or GitLab deployment events and also call `deploy_success`, check what each one covers before dropping the legacy call. Deployment events often cover only long-lived environments, while previews go through `deploy_success`.
@@ -239,7 +239,7 @@ If your deploys already create GitHub or GitLab deployments, and QA Wolf's integ
 | --- | --- |
 | Every hour | Hourly, at the same minute past the hour. |
 | Every 2, 3, 4, 6, 8 or 12 hours | Hourly, repeating every that many hours. The hours count from midnight, so the run times can move. The plan shows the old and new times when they do. |
-| Twice a day | Two daily triggers, one for each run time. |
+| Twice a day | Two daily loops, one for each run time. |
 | Every day | Daily, at the same time. |
 | Every few days, up to 31 | Daily, repeating every that many days, from the same start date. |
 | Every week | Weekly, on the same weekday and time. |
@@ -249,14 +249,14 @@ For any other interval, ask your QA Wolf team.
 
 ### Deployment triggers
 
-Each legacy deployment trigger becomes a deployment trigger that matches the same deploys. Usually that means its environment, plus its repository when the legacy trigger was limited to one. Its tags, failure investigation setting and run concurrency limit carry across.
+Each legacy deployment trigger becomes a deploy loop that matches the same deploys. Usually that means its environment, plus its repository when the legacy trigger was limited to one. Its tags, failure investigation setting and run concurrency limit carry across.
 
-A legacy trigger limited to several branch patterns becomes one brace list, such as `{main,hotfix/*}`. Legacy branch patterns were case-sensitive, and trigger patterns ignore case. See [Trigger fields](/loops/reference#deployment-conditions).
+A legacy trigger limited to several branch patterns becomes one brace list, such as `{main,hotfix/*}`. Legacy branch patterns were case-sensitive, and loop patterns ignore case. See [Trigger fields](/loops/reference#deployment-conditions).
 
 ### PR testing and adaptive flow selection
 
-- **The PR testing button** becomes automatic PR testing: a deployment trigger for your preview deploys that runs a [Smart Smoke Suite](/smart-smoke-suites). Tests run on every matching preview deploy instead of when someone presses the button.
-- **Adaptive flow selection** becomes a Smart Smoke Suite on a trigger for preview deploys. A tag limit on the legacy trigger becomes an instruction to the Smart Smoke Suite.
+- **The PR testing button** becomes automatic PR testing: a deploy loop for your preview deploys that runs a [Smart Smoke Suite](/smart-smoke-suites). Tests run on every matching preview deploy instead of when someone presses the button.
+- **Adaptive flow selection** becomes a Smart Smoke Suite on a loop for preview deploys. A tag limit on the legacy trigger becomes an instruction to the Smart Smoke Suite.
 
 Both need a connected GitHub or GitLab integration covering the deploying repository. See [PR testing](/deployment-testing/pr-testing).
 
@@ -277,11 +277,11 @@ Your coding agent does the work. You review and approve the plan, and make any p
 
 ### What if I don't use a coding agent?
 
-You can create the triggers yourself on the **Loops** page, or your QA Wolf team can create them for you. See [Migrate without a coding agent](#migrate-without-a-coding-agent).
+You can create the loops yourself on the **Loops** page, or your QA Wolf team can create them for you. See [Migrate without a coding agent](#migrate-without-a-coding-agent).
 
 ### Will I lose runs or coverage during the switch?
 
-Not when every replacement deployment trigger is created in one sitting, and each legacy trigger is paused only after its replacement works. A schedule can run twice in the short window between its replacement being created and the legacy schedule being paused.
+Not when every replacement deploy loop is created in one sitting, and each legacy trigger is paused only after its replacement works. A schedule can run twice in the short window between its replacement being created and the legacy schedule being paused.
 
 ### What happens to my legacy triggers?
 
@@ -289,8 +289,8 @@ They're paused, not deleted. A legacy trigger fed by `deploy_success` stays on u
 
 ### Can I undo the migration?
 
-Yes. Pause the new triggers, then resume the legacy ones. Pausing every trigger that runs on deploys is what sends GitHub deployment events back to legacy deployment triggers. A paused schedule doesn't make up runs it missed while paused.
+Yes. Pause the new loops, then resume the legacy ones. Pausing every loop that runs on deploys is what sends GitHub deployment events back to legacy deployment triggers. A paused schedule doesn't make up runs it missed while paused.
 
 ### How do I know it worked?
 
-Each schedule shows its next run time on the loop's page. For a deployment trigger, the next real deploy should produce a run. If it doesn't, [Deployments](/loops/deployments#evaluation) explains how to see why the trigger didn't fire.
+Each schedule shows its next run time on the loop's page. For a deploy loop, the next real deploy should produce a run. If it doesn't, [Deployments](/loops/deployments#evaluation) explains how to see why the loop didn't fire.
