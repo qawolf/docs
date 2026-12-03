@@ -19,8 +19,6 @@ The [**coverage map**](/product-mapping) shows the flows in an environment and t
 
 An **environment** is one version of your app that QA Wolf tests, such as development, staging, or production. Each environment has its own flows and its own settings, such as variables (the base URL, users, etc.) and concurrency.
 
-### Environment status
-
 An environment's status comes from its most recent runs and the priority of the bugs reported against its flows:
 
 - **Ready** — all flows passing.
@@ -49,7 +47,13 @@ A **test** checks one behavior or step in your app. A flow's tests together chec
 
 ## Run
 
-A **run** is one execution of one or more flows. You start a run by hand, or a loop starts it. QA Wolf records the status and results of every flow in the run.
+A **run** is one execution of one or more flows. You start a run by hand, or a loop starts it. QA Wolf records the results of every flow in the run, and the run ends in one of three statuses:
+
+- **Completed** — every flow in the run passed or was marked as not needing investigation.
+- **Needs investigation** — one or more flows failed and haven't been resolved.
+- **Canceled** — a newer run for the same branch and environment canceled it partway through.
+
+A failed flow is resolved once it passes on a later attempt, the flow is fixed and republished, the bug in your app is fixed, or a maintenance report is filed against it, which leaves the flow out of runs until it's fixed.
 
 ### Attempt
 
@@ -58,16 +62,6 @@ An **attempt** is one try at a flow within a run. QA Wolf attempts a failed flow
 ### Run Rule
 
 A [**Run Rule**](/Run-Rules), defined in your repository's `rules.yaml`, orders flows (`run-after`, `run-before`) or co-schedules them (`run-with`, `run-without`). A rule names flows or tags. By default, when an earlier flow fails, the later flows are marked failed without running, which keeps the failure list on the root cause.
-
-### Run status
-
-A run ends in one of three states:
-
-- **Completed** — every flow in the run passed or was marked as not needing investigation.
-- **Needs investigation** — one or more flows failed and haven't been resolved.
-- **Canceled** — a newer run for the same branch and environment canceled it partway through.
-
-A failed flow is resolved once it passes on a later attempt, the flow is fixed and republished, the bug in your app is fixed, or a maintenance report is filed against it, which leaves the flow out of runs until it's fixed.
 
 ## Loop
 
