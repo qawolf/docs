@@ -150,6 +150,8 @@ The **Enabled** switch on a loop's page pauses and resumes it. Each row's menu o
 
 ## Use loops from a coding agent
 
+To have your agent set up deployment testing from start to finish, see [Set up with your agent](/deployment-testing/set-up-with-your-agent).
+
 The public API calls a loop a trigger. A coding agent connected through the [QA Wolf MCP](/qawolf-mcp) can manage loops with these operations:
 
 - **`trigger.create`** and **`trigger.update`** — set up a loop that starts on a deploy or a schedule. An action `kind` of `startAgent`, with `instructions`, makes it Run AI. Set `isPaused` to create it paused, so it never fires until a person turns it on.
