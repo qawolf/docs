@@ -1051,6 +1051,7 @@
               {
                 "group": "Deployment testing",
                 "pages": [
+                  "deployment-testing/set-up-with-your-agent",
                   "deployment-testing/pr-testing",
                   {
                     "group": "GitHub",

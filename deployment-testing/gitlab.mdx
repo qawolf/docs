@@ -9,6 +9,17 @@ A [GitLab environment](https://docs.gitlab.com/ci/environments/) represents a de
 
 QA Wolf receives those deployments through the connected integration, and a [trigger](/loops/overview) decides which flows run for each one.
 
+## Set it up from your agent
+
+Ask your coding agent, connected to the [QA Wolf MCP](/qawolf-mcp) and open in the repository that deploys your application:
+
+```text
+Set up QA Wolf to run my flows on every GitLab deployment from this project.
+Show me the plan before you create or change anything.
+```
+
+It reads your pipeline, shows you the plan, and creates the loop. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The rest of this page is the same setup by hand.
+
 ## Requirements
 
 - Access to a QA Wolf workspace with at least one environment

@@ -9,6 +9,17 @@ When your pipeline cannot create a GitHub or GitLab deployment, it can notify QA
 
 Pick this path when your code host is not GitHub or GitLab, when the deploying repository is not connected, or when the deploy happens somewhere your code host never sees. A pipeline that runs Node.js can make the same report through the [Node.js SDK](/deployment-testing/ci-sdk), which also waits for the verdict.
 
+## Set it up from your agent
+
+Ask your coding agent, connected to the [QA Wolf MCP](/qawolf-mcp) and open in the repository that deploys your application:
+
+```text
+Set up QA Wolf to run my flows on every deploy from this repository's pipeline.
+Show me the plan before you create or change anything.
+```
+
+It reads your pipeline, shows you the plan, and creates the loop. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The rest of this page is the same setup by hand.
+
 ## Requirements
 
 - An API key, created under **Workspace Settings → API Keys**. A workspace, organization or user key all work. A workspace key reports into its own workspace, so `workspaceId` has to name that workspace.
