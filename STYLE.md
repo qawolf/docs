@@ -68,9 +68,11 @@ These four are currently used interchangeably for the same *kind* of content acr
 
 Concrete fix needed: the "use `@qawolf/ci-sdk` instead of calling this endpoint directly" nudge is a `<Warning>` in three REST files and a `<Tip>` in `rest-overview.mdx` — same message, pick one (it's advice, not a hazard, so `<Tip>`).
 
-## 7. Headings: sentence case, everywhere
+## 7. Headings in sentence case, the left rail in title case
 
 API reference pages mostly use Title Case ("Primary Exports," "Target Model") while guide pages use sentence case ("The import statement," "What QA Wolf reads") — and a few reference pages break their own Title Case convention mid-file (`android.mdx`'s "Advanced Appium capabilities" sitting under otherwise-Title-Case siblings). Standardize on **sentence case for every heading, in every file** — it's the simpler rule to remember and the one already dominant in the guide-shaped pages.
+
+The left rail is the exception: every label in it is title case, so they all match. That's each navigation group's name in `docs.json` and each page's `sidebarTitle`. Follow Chicago: capitalize the first and last words and every major word, and lowercase articles, conjunctions, and prepositions in between ("Fix Bugs with Your Coding Agent", "Pass Data between Flows", "Set Up a Project"). Names keep their own spelling (iOS, GitHub, Node.js, `@qawolf/flows`). A page's `title` stays sentence case, since it's the page's heading, so a page whose title isn't title case sets a `sidebarTitle`.
 
 Troubleshooting headings are the one place content should stay maximally precise: name the exact symptom, in backticks if it's a literal error message or command (`` `outcome` is `"failed"` or `"aborted"` ``), otherwise a short sentence-case phrase. Don't title-case an error message ("Unknown Page: `<name>` When Calling Create") — quote it exactly as it appears, then describe it in sentence case if paraphrasing.
 
@@ -241,10 +243,10 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 
 - **Each tab has one job.**
   - **Features:** one overview page per feature, and a feature is something QA Wolf would market that a customer uses, such as coverage mapping, AI investigation, or loops. Not a task done with the features, and not plumbing.
-  - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera.
+  - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera. The function comes first and the platform under it: Camera holds its Android, iOS, macOS, Windows, and Electron pages, never a platform holding its functions. Not every function has every platform.
   - **Integrations:** the steps for hooking QA Wolf up to another tool (Jira, Xray, GitHub, a coding agent) or for getting something into QA Wolf to test, such as a build. Setup walkthroughs go here (Deployment testing, for example).
   - **References:** field and API detail.
-- **A feature that's part of an existing object nests under it** instead of becoming a new Features group. Loops, Smart Smoke Suites, Run Rules, and Tags are one Run Orchestration group.
+- **A feature that's part of an existing object nests under it** instead of becoming a new page or Features group. Run AI, one of a loop's two actions, and Tags, which pick a loop's flows, are sections of the Loops page. Smart Smoke Suites, a kind of loop, is a page under Loops.
 - **Quick start is the home page** (`index.mdx`), and the old Welcome page is `why-qa-wolf.mdx`.
 
 ## 23. Public wording only
