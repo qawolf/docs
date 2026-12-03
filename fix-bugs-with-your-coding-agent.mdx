@@ -14,21 +14,9 @@ The **Fix new bugs** loop sends each new bug to your coding agent:
 | **When** | A bug is reported. |
 | **Then** | Run AI: `Fix the bug using /coding-agent. Keep the change small.` |
 
-For each bug:
+For each bug, the loop sends your agent the bug report, the failure, and links to the trace and the video. Your agent fixes the code and opens a pull request. QA Wolf runs the bug's flows on the preview of the pull request, and shows the result on the bug.
 
-<Steps>
-  <Step>
-    The loop sends the bug to your agent, with the bug report, the failure, and links to the trace and the video.
-  </Step>
-  <Step>
-    Your agent fixes the code and opens a pull request.
-  </Step>
-  <Step>
-    QA Wolf runs the bug's flows on the preview of the pull request, and shows the result on the bug.
-  </Step>
-</Steps>
-
-Set up one of the options below, then [create the loop](#fix-new-bugs-automatically). You can also select **Send to your coding agent** on one bug.
+Set up one of the options below, then [create the loop](#fix-new-bugs-automatically). You can also send a single bug to your coding agent.
 
 ## Choose an option
 
@@ -40,7 +28,7 @@ Set up one of the options below, then [create the loop](#fix-new-bugs-automatica
 | [GitLab](#gitlab) | A GitLab CI/CD job in your project: Claude Code, Codex, Cursor, or your own command. | The GitLab integration. |
 | [Webhook](#webhook) | Warp, Devin, Factory, or your own service. | No code access. |
 
-Each option has its own tab in **Settings > Coding agent**. Only an admin of the workspace's organization can change the setup. If **Settings > Coding agent** is missing, ask your QA Wolf representative.
+Each option is set up in **Settings > Coding agent**. Only an admin of the workspace's organization can change the setup. If **Settings > Coding agent** is missing, ask your QA Wolf representative.
 
 <Note>
   Claude Code, Cursor, and Webhook share one saved webhook. While it is on, QA Wolf sends every fix of the workspace to it, and starts no GitHub workflow and no GitLab pipeline.
@@ -102,13 +90,7 @@ Connect QA Wolf to my Claude Code scheduled task. I will give you its Fire URL a
     In the task's cloud environment, set **Network access** to **Limited** and add `app.qawolf.com` to **Allowed domains**, or select **Full**.
   </Step>
   <Step>
-    In QA Wolf, open **Settings > Coding agent** and select the **Claude Code** tab.
-  </Step>
-  <Step>
-    Enter the URL in **Fire URL** and the token in **Trigger token**, and select **Save**.
-  </Step>
-  <Step>
-    Select **Send test**. A test starts a real session, and its text tells the agent to stop at once.
+    Go to **Settings > Coding agent** in QA Wolf to save the Fire URL and the token for Claude Code, and send a test. A test starts a real session, and its text tells the agent to stop at once.
   </Step>
 </Steps>
 
@@ -144,13 +126,7 @@ Set up QA Wolf to send new bugs to my Cursor automation. I will give you its web
     Select **Generate auth header**, and copy the key.
   </Step>
   <Step>
-    In QA Wolf, open **Settings > Coding agent** and select the **Cursor** tab.
-  </Step>
-  <Step>
-    Enter the URL in **Webhook URL** and the key in **Trigger token**. You can paste the whole copied `Authorization: Bearer ...` line. Select **Save**.
-  </Step>
-  <Step>
-    Select **Send test**. A test starts a real Cursor run, and its text tells the agent to stop at once.
+    Go to **Settings > Coding agent** in QA Wolf to save the webhook URL and the key for Cursor, and send a test. The key can be the whole copied `Authorization: Bearer ...` line. A test starts a real Cursor run, and its text tells the agent to stop at once.
   </Step>
 </Steps>
 
@@ -180,7 +156,7 @@ Paste it in each repository that the agent should fix bugs in.
 
 <Steps>
   <Step>
-    Open **Settings > Coding agent**, select the **GitHub** tab, and install QA Wolf Code. Only an owner of the GitHub organization can install it.
+    Go to **Settings > Coding agent** to install QA Wolf Code. Only an owner of the GitHub organization can install it.
   </Step>
   <Step>
     Copy [`qawolf-coding-agent.yml`](https://github.com/qawolf/coding-agent-action/blob/main/workflow/qawolf-coding-agent.yml) to `.github/workflows/qawolf-coding-agent.yml` on your default branch. Keep the file name, because QA Wolf starts the workflow by this name.
@@ -189,7 +165,7 @@ Paste it in each repository that the agent should fix bugs in.
     Add one repository secret from the table below. The first secret that is set picks the agent.
   </Step>
   <Step>
-    Select **Check again**. The repository shows in the **Repositories** list with its agent.
+    Go to **Settings > Coding agent** to check the repository again. QA Wolf lists it with its agent.
   </Step>
 </Steps>
 
@@ -242,11 +218,11 @@ Paste it in each project that the agent should fix bugs in.
     In **Settings > CI/CD > Variables**, set "Minimum role to use pipeline variables" to Maintainer or Developer.
   </Step>
   <Step>
-    In QA Wolf, open **Settings > Coding agent**, select the **GitLab** tab, and select **Check again**.
+    Go to **Settings > Coding agent** in QA Wolf to check your projects again.
   </Step>
 </Steps>
 
-**Check again** reads the CI file of each project and starts no pipeline. QA Wolf learns the agent when the first fix starts. A project with no key ends its first fix as not set up, and then shows "No agent key".
+The check reads the CI file of each project and starts no pipeline. QA Wolf learns the agent when the first fix starts. A project with no key ends its first fix as not set up, and then shows "No agent key".
 
 QA Wolf starts the fix pipeline on your default branch with the variable `QAWOLF_FIX`. Your other jobs also run in that pipeline, unless their rules skip a pipeline that the API starts.
 
@@ -327,10 +303,7 @@ Set up QA Wolf to send bugs to my coding agent through the QA Wolf coding agent 
 
 <Steps>
   <Step>
-    Open **Settings > Coding agent** and select the **Webhook** tab.
-  </Step>
-  <Step>
-    Enter the HTTPS URL of your agent's trigger in **Endpoint URL** and select **Save**. The URL must not include a username or password, and must resolve to a public internet address.
+    Go to **Settings > Coding agent** to save the HTTPS URL of your agent's trigger. The URL must not include a username or password, and must resolve to a public internet address.
   </Step>
   <Step>
     Copy the signing secret. QA Wolf shows it one time.
@@ -339,7 +312,7 @@ Set up QA Wolf to send bugs to my coding agent through the QA Wolf coding agent 
     Store the secret where your agent's trigger or your service checks the signature. Devin and Factory don't check it, because their secret is in the URL.
   </Step>
   <Step>
-    Select **Send test**. A test to Warp, Devin, or Factory starts a real run of your agent. Your own service must start no agent for a request with `"test": true`.
+    Send a test. A test to Warp, Devin, or Factory starts a real run of your agent. Your own service must start no agent for a request with `"test": true`.
   </Step>
 </Steps>
 
@@ -402,7 +375,7 @@ Example body:
 
 | Field | Description |
 | --- | --- |
-| `test` | `true` for a request from **Send test**. Start no agent. |
+| `test` | `true` for a test request. Start no agent. |
 | `fix.id` | The ID of the fix. |
 | `fix.eventsUrl` | The URL your agent reports to. |
 | `fix.token` | The fix token. Starts with `qawolf_fix_`. |
@@ -434,10 +407,7 @@ A `Retry-After` header on a `429` or a `503` sets the next wait, from 5 seconds 
 
 <Steps>
   <Step>
-    On the **Webhook** tab, select **Rotate**.
-  </Step>
-  <Step>
-    Copy the new secret. QA Wolf shows it one time.
+    Rotate the secret in **Settings > Coding agent**, and copy the new one. QA Wolf shows it one time.
   </Step>
   <Step>
     Deploy the new secret to your service within 24 hours.
@@ -463,21 +433,11 @@ The check is a run, and it uses credits.
 
 ## Fix new bugs automatically
 
-<Steps>
-  <Step>
-    Create a [loop](/loops/overview) that starts on **A bug** **is reported**, with **Run AI**.
-  </Step>
-  <Step>
-    Under **Start from:**, pick **Fix new bugs**. The instructions become `Fix the bug using /coding-agent. Keep the change small.`
-  </Step>
-  <Step>
-    Select **Create loop**.
-  </Step>
-</Steps>
+Create a [loop](/loops/overview) that starts on **A bug** **is reported** and does **Run AI** with the **Fix new bugs** instructions: `Fix the bug using /coding-agent. Keep the change small.`
 
 The `/coding-agent` command tells the loop's session to send the bug to your agent. You can use it in your own instructions. See [Run AI](/loops/overview#write-instructions). Until a coding agent is set up, the loop doesn't save.
 
-A bug has one open fix. A second request for the same bug joins the open fix. A loop starts the first fix only. When the check still shows the bug, open the bug and select **Try again** to send your agent one more try.
+A bug has one open fix. A second request for the same bug joins the open fix. A loop starts the first fix only. When the check still shows the bug, you can send your agent one more try from the bug.
 
 ## The callback
 

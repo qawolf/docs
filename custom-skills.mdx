@@ -82,7 +82,7 @@ Keep each skill to one topic. The agent opens the whole file once it selects a s
 
 ## Point the agent at a skill
 
-To make sure the agent uses a particular skill, type `/` in the chat and pick it from the list, or type `/` followed by the skill's name. The agent reads that skill before it works on your message.
+To make sure the agent uses a particular skill, type `/` followed by the skill's name in your message. The agent reads that skill before it works on your message.
 
 ## Where skills live
 
@@ -111,8 +111,7 @@ Skills take effect as soon as you save — there's no restart or reindex step. T
     [Clone your workspace with Git](/clone-with-git) and select the branch that your environment or investigation uses.
   </Step>
   <Step title="Create the skill file">
-    Create `skills/checkout-investigation/SKILL.md` in your clone.
-    Use the investigation example below, or write your own skill with a unique `name` and a `description`.
+    Create `skills/<skill-name>/SKILL.md` in your clone, with a unique `name` and a `description`.
   </Step>
   <Step title="Commit and push the file">
     Review and publish the skill:
@@ -120,8 +119,8 @@ Skills take effect as soon as you save — there's no restart or reindex step. T
     ```bash
     git status
     git diff
-    git add skills/checkout-investigation/SKILL.md
-    git commit -m "docs(skills): add checkout investigation guidance"
+    git add skills/<skill-name>/SKILL.md
+    git commit -m "Add the <skill-name> skill"
     git push
     ```
   </Step>

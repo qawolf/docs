@@ -76,11 +76,11 @@ The left rail is the exception: every label in it is title case, so they all mat
 
 Troubleshooting headings are the one place content should stay maximally precise: name the exact symptom, in backticks if it's a literal error message or command (`` `outcome` is `"failed"` or `"aborted"` ``), otherwise a short sentence-case phrase. Don't title-case an error message ("Unknown Page: `<name>` When Calling Create") — quote it exactly as it appears, then describe it in sentence case if paraphrasing.
 
-## 8. Examples: labeled, and never a made-up story
+## 8. Examples: labeled, and each one self-contained
 
 Some files introduce a code sample with a bare "Example:" line, others just let a sentence run into a code block with no label, and one file invents a one-off label ("Real-world example — jump the device clock..."). Standardize: every standalone code sample gets its own "Example:" line (or "Examples:" for multiple). Skip the label only when the code is the direct continuation of a sentence ending in a colon.
 
-Don't invent a flow and carry it through a page as a story. The AI investigation page followed a made-up checkout from section to section: a checkout skill, a checkout total that changed, a **Place order** button renamed to **Confirm order**. It read like a case study of an app nobody has, and the one invented case stood in for what the feature does in general. Say what the feature does in general terms. Where an example helps, show what the reader would type or ask, once, in the section it belongs to.
+A made-up example is fine when it's self-contained and makes the point better than the page could without it. It never carries through a page. Readers scan docs, and an example set up at the top that later sections lean on makes them read the whole page to follow any part of it. The AI investigation page followed a made-up checkout from section to section: a checkout skill, a checkout total that changed, a **Place order** button renamed to **Confirm order**. Say what the feature does in general terms, and give each example its own section's context, so it reads on its own.
 
 ## 9. Field-table descriptions: fragments, not sentences
 
@@ -112,7 +112,7 @@ A prose-level style pass doesn't catch a page whose *sections* are out of order.
 
 ## 12. Steps — only what the reader does themselves, in `<Steps>`
 
-A page says what a feature does, what it needs (access, permissions, limits), and what to ask the agent for. It doesn't explain how to use the app's screens, whether in steps, a table, or a sentence: which button to select, which menu holds a setting, how to answer a question in each tool. The screens should explain themselves, QA Wolf's agents do that work in the app, and a click path goes stale every time a screen changes. Keep steps for what the reader has to do themselves: installing an app in another tool, creating a key, setting an environment variable, or running a command.
+A page says what a feature does, what it needs (access, permissions, limits), and what to ask the agent for. It doesn't explain how to use the app's screens, whether in steps, a table, or a sentence: which button to select, what to pick in a dialog, how to answer a question in each tool. The screens should explain themselves, QA Wolf's agents do that work in the app, and a click path goes stale every time a screen changes. One line saying where the reader sets something up themselves is fine: "Go to **Settings → Integrations** to connect GitHub or GitLab." Keep steps for what the reader has to do themselves: installing an app in another tool, creating a key, setting an environment variable, or running a command.
 
 When a page does have a procedure, Mintlify's `<Steps>`/`<Step>` component renders it as a numbered visual sequence, but a `<Step>` gets no heading anchor and never appears in the page's "On this page" table of contents — only `##`/`###` headings do (verified by inspecting rendered output). That fact is what should decide which one a piece of content gets:
 

@@ -83,4 +83,4 @@ Resuming brings back the same configuration. A resumed schedule's `nextScheduled
 
 - **`configuration`** — the deployment or schedule shape, for a loop that runs flows. A loop that runs AI, or that starts on a pull request or a QA Wolf event, reports `advanced` here.
 - **`definition`** — the full configuration, a loop that runs AI included, in the shape `trigger.update` accepts back. Absent for a loop that starts on a pull request or a QA Wolf event.
-- **`pausedReason`** — why QA Wolf paused a loop that runs AI: `no-owner` when no person owns it, or `owner-left-team` when its owner is no longer a member. A person resumes it by selecting **Make me the owner** in the app.
+- **`pausedReason`** — why QA Wolf paused a loop that runs AI: `no-owner` when no person owns it, or `owner-left-team` when its owner is no longer a member. A person resumes it by making themselves its owner in the app.
