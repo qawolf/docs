@@ -807,19 +807,19 @@
                 ]
               },
               {
-                "group": "Network simulation",
+                "group": "Network Simulation",
                 "pages": [
                   "network-simulation"
                 ]
               },
               {
-                "group": "Network logs",
+                "group": "Network Logs",
                 "pages": [
                   "ios-network-logs"
                 ]
               },
               {
-                "group": "Beacon injection",
+                "group": "Beacon Injection",
                 "pages": [
                   "i-beacon-injection"
                 ]
@@ -827,7 +827,7 @@
             ]
           },
           {
-            "group": "Data sharing",
+            "group": "Data Sharing",
             "pages": [
               "Pass-data-between-flows",
               "reuse-state-between-runs",
@@ -839,7 +839,7 @@
             "group": "Audio",
             "pages": [
               {
-                "group": "Microphone injection",
+                "group": "Microphone Injection",
                 "pages": [
                   "android-audio-injection",
                   "ios-audio-injection",
@@ -847,14 +847,14 @@
                 ]
               },
               {
-                "group": "Speaker capture",
+                "group": "Speaker Capture",
                 "pages": [
                   "audio-capture",
                   "web-speaker-capture"
                 ]
               },
               {
-                "group": "Audio analysis",
+                "group": "Audio Analysis",
                 "pages": [
                   "i-os-audio-analysis",
                   "web-audio-analysis"
@@ -866,19 +866,19 @@
             "group": "Camera",
             "pages": [
               {
-                "group": "Photo library management",
+                "group": "Photo Library Management",
                 "pages": [
                   "photo-library-management"
                 ]
               },
               {
-                "group": "Camera injection",
+                "group": "Camera Injection",
                 "pages": [
                   "camera-and-audio-injection"
                 ]
               },
               {
-                "group": "Barcode injection",
+                "group": "Barcode Injection",
                 "pages": [
                   "android-barcode",
                   "barcode-qrcode-scanning"
@@ -907,7 +907,7 @@
             ]
           },
           {
-            "group": "Visual diffing",
+            "group": "Visual Diffing",
             "pages": [
               "visual-diffing-native-app",
               "visual-diffing"
@@ -951,7 +951,7 @@
         "tab": "References",
         "pages": [
           {
-            "group": "Flow conventions",
+            "group": "Flow Conventions",
             "pages": [
               "anatomy-of-a-flow",
               "target-lists",
@@ -1011,7 +1011,7 @@
             ]
           },
           {
-            "group": "Local execution",
+            "group": "Local Execution",
             "pages": [
               "local-execution/get-started",
               "local-execution/authenticate",
@@ -1057,7 +1057,7 @@
             "group": "CI/CD",
             "pages": [
               {
-                "group": "Deployment testing",
+                "group": "Deployment Testing",
                 "pages": [
                   "deployment-testing/set-up-with-your-agent",
                   "deployment-testing/pr-testing",
@@ -1081,7 +1081,7 @@
             ]
           },
           {
-            "group": "Code review",
+            "group": "Code Review",
             "pages": [
               "github-pull-requests",
               "github-code-access"
@@ -1135,7 +1135,7 @@
             ]
           },
           {
-            "group": "Legacy triggers",
+            "group": "Legacy Triggers",
             "pages": [
               "legacy-triggers/overview",
               "legacy-triggers/GitHub-GitHub-Actions",

@@ -68,9 +68,11 @@ These four are currently used interchangeably for the same *kind* of content acr
 
 Concrete fix needed: the "use `@qawolf/ci-sdk` instead of calling this endpoint directly" nudge is a `<Warning>` in three REST files and a `<Tip>` in `rest-overview.mdx` — same message, pick one (it's advice, not a hazard, so `<Tip>`).
 
-## 7. Headings: sentence case, everywhere
+## 7. Headings in sentence case, the left rail in title case
 
 API reference pages mostly use Title Case ("Primary Exports," "Target Model") while guide pages use sentence case ("The import statement," "What QA Wolf reads") — and a few reference pages break their own Title Case convention mid-file (`android.mdx`'s "Advanced Appium capabilities" sitting under otherwise-Title-Case siblings). Standardize on **sentence case for every heading, in every file** — it's the simpler rule to remember and the one already dominant in the guide-shaped pages.
+
+The left rail is the exception: every label in it is title case, so they all match. That's each navigation group's name in `docs.json` and each page's `sidebarTitle`. Follow Chicago: capitalize the first and last words and every major word, and lowercase articles, conjunctions, and prepositions in between ("Fix Bugs with Your Coding Agent", "Pass Data between Flows", "Set Up a Project"). Names keep their own spelling (iOS, GitHub, Node.js, `@qawolf/flows`). A page's `title` stays sentence case, since it's the page's heading, so a page whose title isn't title case sets a `sidebarTitle`.
 
 Troubleshooting headings are the one place content should stay maximally precise: name the exact symptom, in backticks if it's a literal error message or command (`` `outcome` is `"failed"` or `"aborted"` ``), otherwise a short sentence-case phrase. Don't title-case an error message ("Unknown Page: `<name>` When Calling Create") — quote it exactly as it appears, then describe it in sentence case if paraphrasing.
 
