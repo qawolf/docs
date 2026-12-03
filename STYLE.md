@@ -239,7 +239,8 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 
 ## 22. Where a page goes
 
-- **Features** holds one overview page per feature. Field and API detail goes under **References**, and setup walkthroughs under **Integrations** (Deployment testing, for example).
+- **Features** holds one overview page per feature, and a feature is something QA Wolf would market that a customer uses: coverage mapping, AI investigation, loops. A task the reader does with the features, such as fixing bugs with a coding agent, is a guide under **Start**. Plumbing, such as cloning the flows repository or a webhook for run events, goes under **References** or **Integrations**. Field and API detail goes under **References**, and setup walkthroughs under **Integrations** (Deployment testing, for example).
+
 - **A feature that's part of an existing object nests under it** instead of becoming a new Features group. Loops, Smart Smoke Suites, Run Rules, and Tags are one Run Orchestration group.
 - **Quick start is the home page** (`index.mdx`), and the old Welcome page is `why-qa-wolf.mdx`.
 
