@@ -110,7 +110,7 @@ A prose-level style pass doesn't catch a page whose *sections* are out of order.
 
 ## 12. Steps — only what the reader does themselves, in `<Steps>`
 
-A page says what a feature does, what it needs (access, permissions, limits), and what to ask the agent for. It doesn't walk through the app's screens click by click. QA Wolf's agents do that work in the app, and a click path goes stale every time a screen changes. Keep steps for what the reader has to do themselves: installing an app in another tool, creating a key, setting an environment variable, or running a command.
+A page says what a feature does, what it needs (access, permissions, limits), and what to ask the agent for. It doesn't explain how to use the app's screens, whether in steps, a table, or a sentence: which button to select, which menu holds a setting, how to answer a question in each tool. The screens should explain themselves, QA Wolf's agents do that work in the app, and a click path goes stale every time a screen changes. Keep steps for what the reader has to do themselves: installing an app in another tool, creating a key, setting an environment variable, or running a command.
 
 When a page does have a procedure, Mintlify's `<Steps>`/`<Step>` component renders it as a numbered visual sequence, but a `<Step>` gets no heading anchor and never appears in the page's "On this page" table of contents — only `##`/`###` headings do (verified by inspecting rendered output). That fact is what should decide which one a piece of content gets:
 
