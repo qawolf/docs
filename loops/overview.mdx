@@ -8,7 +8,7 @@ keywords: "triggers, describe a loop, loop description, automatic test runs, run
 A loop tells QA Wolf what to do when something happens. It has two parts:
 
 - **When** — what starts the loop: a deploy, a schedule, a pull request, or a QA Wolf event.
-- **Then** — what QA Wolf does each time: **Run AI** with your instructions, or **Run specific flows**.
+- **Then** — what QA Wolf does each time: run the flows you pick, run the flows a deploy affects, or give QA Wolf's agent a task.
 
 Loops belong to the workspace, so one loop can cover staging, production, and every preview environment. The public API and CLI call a loop a trigger, through `trigger.*`. See [Loop fields](/loops/reference).
 
@@ -28,30 +28,27 @@ You can narrow a loop to a repository, a branch, a service, or a deploy URL, eac
 
 ## Then
 
-Each time a loop fires, it does one of two things: **Run AI** or **Run specific flows**. A [Smart Smoke Suite](#smart-smoke-suites) uses Run AI to pick which flows to run.
+Each time a loop fires, it does one of three things:
+
+- **Run specific flows** — runs the flows you pick.
+- **A Smart Smoke Suite** — runs the flows a deploy's changes could affect, picked by QA Wolf.
+- **Run AI** — gives QA Wolf's agent a task, such as reporting what a deploy broke.
+
+### Run specific flows
+
+The loop runs the flows you pick, by tag, by name, or both. A loop on a deploy or a schedule runs them in that environment, and any other loop runs them in the environment you pick, the workspace's default unless you choose another. Failures get [AI investigation](/ai-investigation) unless you turn it off, and you can cap how many flows run at once with a [concurrency limit](/concurrency-limits).
+
+#### Tags
+
+A loop that names a tag runs every flow with that tag, including flows tagged later, and leaves out drafts and flows in maintenance. Loops and [`rules.yaml`](/Run-Rules#rules-file) refer to a tag by its name, so renaming a tag disconnects it from its loops, and leaves a `rules.yaml` that names it invalid. QA Wolf runs every flow in parallel, so you don't need tags to shard them.
+
+### Smart Smoke Suites
+
+A [Smart Smoke Suite](/smart-smoke-suites) runs the flows a deploy's changes could affect. QA Wolf picks them from the deploy's pull request, or from what changed since the environment's previous deploy. It's a Run AI loop whose instructions start with `/smart-smoke-suite`, on a deploy to an environment or to a pull request preview, and it takes the same run options as Run specific flows.
 
 ### Run AI
 
-QA Wolf starts a QA Wolf AI session with the loop's **Instructions**. The session is the same kind you open in chat: you can read what it did, and answer it when it asks a question.
-
-#### What a session already knows
-
-The session starts with the firing's details, so your instructions don't need to repeat them:
-
-| Starts on | The session reads |
-| --- | --- |
-| A deploy | The deploy's environment, commit, and branch, and the changes your CI reported with it. |
-| A schedule | The time it came due, and the environment the loop runs on. |
-| A pull request | The pull request's repository, branches, title, labels, and changes. |
-| A bug, a blocker, or a request | Its name, what changed, and its priority. |
-
-A session on a deploy works in the deploy's environment. A session on a schedule works in the schedule's environment. A session on a pull request or a QA Wolf event works in the workspace's default environment. On GitHub, a pull request session posts its reply as a comment on the pull request.
-
-#### Write instructions
-
-Write the task as you would for a teammate: what to look at, what to do, and what to report, with a clear finish line. "Find the five flakiest flows" gives a session one, and "look into flakiness" doesn't. One task per loop keeps each session focused, and keeps its run history easy to read.
-
-Examples:
+QA Wolf's agent starts a session with the loop's instructions, the same kind of session you open in chat. Use it for work that isn't a fixed list of flows. Examples:
 
 ```text
 Read what this deploy changed. Explore those pages on the deployed environment, and report anything that looks broken.
@@ -62,53 +59,20 @@ Look at last week's runs. Find the five flakiest flows, say why each one flakes,
 ```
 
 ```text
-Read what this pull request changes. List the flows it could break, and draft a flow for any change no flow tests.
-```
-
-Instructions can mention a tag, a flow, or an environment by name with `@`, and can use two commands:
-
-- **`/smart-smoke-suite`** — makes the loop a [Smart Smoke Suite](/smart-smoke-suites) instead of a session. Only on a loop that starts on a deploy, to an environment or a pull request preview.
-- **`/coding-agent`** — sends the bug to your own coding agent, which fixes it in a pull request. See [Fix bugs with your coding agent](/fix-bugs-with-your-coding-agent).
-
-Instructions can be up to 10,000 characters.
-
-On a loop that starts when a bug is reported, these instructions send each new bug to your coding agent:
-
-```text
 Fix the bug using /coding-agent. Keep the change small.
 ```
 
-A loop that uses `/coding-agent` doesn't save until the workspace has a coding agent set up. The loop starts the first fix only. You can send one more try from the bug.
+The session knows what fired the loop: the deploy and the changes your CI reported, the schedule, the pull request and its changes, or the bug, blocker, or request. A session on a deploy or a schedule works in that environment, and any other session works in the workspace's default environment. On GitHub, a pull request session replies with a comment on the pull request.
+
+#### Write instructions
+
+Give the session one task with a clear finish line, as you would a teammate. Instructions can be up to 10,000 characters, and can name a tag, a flow, or an environment with `@`. `/coding-agent` sends the bug to [your own coding agent](/fix-bugs-with-your-coding-agent), which fixes it in a pull request. A loop that uses it doesn't save until a coding agent is set up, and it starts only the first fix for each bug.
 
 #### Owner
 
-A loop that runs AI has an owner, and its sessions run with the owner's access. Whoever creates the loop, or saves a change to its instructions, becomes its owner. That includes a loop you [describe to QA Wolf](#describe-a-loop): QA Wolf writes the instructions, and you own the loop once you create it. Anyone who can manage loops can make themselves a loop's owner.
+A loop that runs AI has an owner, and its sessions run with the owner's access. Whoever creates the loop, or last saves its instructions, owns it, and anyone who can manage loops can take it over. A loop with no owner, or whose owner has left the workspace, is paused until someone takes it over. A loop made with a workspace API key starts that way.
 
-QA Wolf pauses a loop that runs AI when it has no owner, or when its owner is no longer a member of the workspace. A loop made through the API with a workspace API key starts this way, because no person made it. It resumes once someone makes themselves its owner.
-
-#### Follow a session
-
-Each firing's session shows in [Run history](#run-history), with its status. When a session asks a question or fails, QA Wolf adds an item to the owner's Inbox, and the owner answers in chat. Deleting a loop closes its open Inbox items.
-
-A firing that starts no session says why in Run history, for example when the loop reached its daily limit of sessions. See [Limits](#limits).
-
-### Run specific flows
-
-The loop runs the flows you pick: tags, flows named one by one, or both. A loop on a deploy or a schedule runs them in that environment. A loop on a pull request or a QA Wolf event runs them in the environment you pick, the workspace's default unless you choose another. **Run options** sets failure investigation and the number of flows that run in parallel. [AI investigation](/ai-investigation) covers what happens after a flow fails, and [Concurrency limits](/concurrency-limits) covers the parallel limit. Run AI has no run options, except in a Smart Smoke Suite.
-
-#### Tags
-
-A tag picks up every flow tagged later, so tagging a new flow adds it to the runs of every loop that names the tag. Draft and in-maintenance flows are left out.
-
-Tags belong to the workspace, and anyone in it can put one on any flow. Loops and [`rules.yaml`](/Run-Rules#rules-file) refer to a tag by its name, so renaming a tag disconnects it from the loops that name it, and leaves a `rules.yaml` that names it invalid.
-
-Tag flows by the kind of run they belong in, such as _smoke_ or _long-running_. QA Wolf runs every flow in parallel by default, so you don't need tags to shard your flows.
-
-### Smart Smoke Suites
-
-A [Smart Smoke Suite](/smart-smoke-suites) lets QA Wolf choose the flows from what each deploy changed: its pull request, or what reached the environment since its previous deploy. Choose **Run AI** and start the instructions with `/smart-smoke-suite`. It works on a loop that starts on a deploy, to an environment or a pull request preview, not on a schedule, a pull request, or a QA Wolf event.
-
-Give preview deploys their own loop rather than widening the one that covers staging. A pull request rarely needs everything staging runs.
+Each session shows in [Run history](#run-history). When one asks a question or fails, it goes to the owner's Inbox.
 
 ## Create a loop
 
