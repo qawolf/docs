@@ -20,7 +20,7 @@ With QA Wolf MCP you can:
 - Investigate, diagnose, and repair failing or flaky flows.
 - Manage test environments and test-only variables.
 - Use test inboxes to validate email-driven journeys.
-- Create and manage coverage requests, bug reports, tags, and [triggers](/loops/overview).
+- Create and manage coverage requests, bug reports, tags, and [loops](/loops/overview).
 - Set up [deployment testing](/deployment-testing/set-up-with-your-agent): run your flows on every deploy or pull request, and gate your release on the result.
 - Interact with a cloud browser for testing, including screenshots and visual-baseline updates.
 
@@ -40,7 +40,7 @@ Then QA Wolf works like this:
 4. When the run is finished, QA Wolf will report the results, including links to run artifacts like video playbacks, Playwright traces, and logs.
 5. For an existing failure, QA Wolf reviews the run evidence, reproduces the problem, and proposes or carries out the repair.
 
-QA Wolf can also run a set of existing flows on demand or through triggers, tag them into suites (like smoke tests), and manage test email inboxes and test environments.
+QA Wolf can also run a set of existing flows on demand or through loops, tag them into suites (like smoke tests), and manage test email inboxes and test environments.
 
 ## FAQ
 
@@ -84,7 +84,7 @@ Yes. QA Wolf supports workspace test inboxes, so flows can validate sign-up conf
 
 ### Can it schedule tests?
 
-Yes. QA Wolf can manage triggers for recurring or event-driven runs. Setting up, changing, pausing, or deleting a trigger changes your testing configuration and should be intentional.
+Yes. QA Wolf can manage loops for recurring or event-driven runs. Setting up, changing, pausing, or deleting a loop changes your testing configuration and should be intentional.
 
 ### Can it change my application code or repository?
 
@@ -122,7 +122,7 @@ Before changing anything, identify which layer is failing:
 2. **Access** — the expected workspace, environment, or flow is missing.
 3. **Test execution** — a flow fails, times out, or behaves inconsistently.
 4. **Application behavior** — the test exposed an actual product defect.
-5. **Configuration** — credentials, variables, emails, triggers, or test data are incorrect.
+5. **Configuration** — credentials, variables, emails, loops, or test data are incorrect.
 
 Capture the QA Wolf flow or run link, the environment name, the time of the failure, and the exact error or unexpected behavior. Do not copy secrets into issue reports or chat.
 
@@ -338,30 +338,30 @@ Cloud runners may consume billed usage while active.
 - Terminate the runner when the work is complete.
 - Avoid keeping a runner alive while waiting for unrelated decisions or changes.
 
-### Triggers and scheduled runs
+### Loops and scheduled runs
 
 [Deployments](/loops/deployments#evaluation) covers the verdicts recorded for a deploy that started no run.
 
 #### A scheduled test does not run
 
-**Likely cause:** The trigger is paused, misconfigured, lacks access, targets the wrong environment, or the selected flows are unavailable.
+**Likely cause:** The loop is paused, misconfigured, lacks access, targets the wrong environment, or the selected flows are unavailable.
 
 **What to do:**
 
-- Confirm the trigger is active.
+- Confirm the loop is active.
 - Check its environment, selected flows or tags, and schedule/event configuration.
 - Verify that the target flows are active and accessible.
 - Review recent run history for configuration or execution errors.
 
-#### A trigger runs the wrong suite
+#### A loop runs the wrong suite
 
-**Likely cause:** Tags or flow selection changed after the trigger was created.
+**Likely cause:** Tags or flow selection changed after the loop was created.
 
 **What to do:**
 
-- Review the trigger's current selection.
+- Review the loop's current selection.
 - Confirm the intended tags and flows.
-- Update the trigger deliberately and document the expected suite.
+- Update the loop deliberately and document the expected suite.
 
 ### When to escalate
 

@@ -159,12 +159,12 @@ The public API calls a loop a trigger. A coding agent connected through the [QA 
 - **`trigger.listFirings`** — reads a loop's Run history, newest first: each firing's run or session, the session's status, and the reason for a skip.
 - **`trigger.find`**, **`trigger.get`**, **`trigger.pause`**, **`trigger.resume`**, and **`trigger.delete`** — find, read, pause, resume, and delete loops.
 
-A loop that runs AI and is created with a workspace API key has no owner, so QA Wolf keeps it paused until a person selects **Make me the owner** on its page. A loop created with your own credentials is yours. The API can't create a loop that starts on a pull request or a QA Wolf event. See [Trigger fields](/loops/reference) for every field.
+A loop that runs AI and is created with a workspace API key has no owner, so QA Wolf keeps it paused until a person selects **Make me the owner** on its page. A loop created with your own credentials is yours. The API can't create a loop that starts on a pull request or a QA Wolf event. See [Loop fields](/loops/reference) for every field.
 
 ## Reference
 
 - [Run AI](/loops/run-ai) — writing instructions, and who a session runs as.
-- [Trigger fields](/loops/reference) — conditions, schedule, and action fields.
+- [Loop fields](/loops/reference) — conditions, schedule, and action fields.
 - [Deployments](/loops/deployments) — how QA Wolf reads a deployment, and the verdict it records for each loop.
 
 <Note>

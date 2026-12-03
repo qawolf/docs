@@ -5,7 +5,7 @@ sidebarTitle: "Webhook"
 keywords: "reportStatus, notify QA Wolf on deploy, deployment status, CI notification, API key, self-hosted CI, ephemeral environment, preview environment, permanent environment, service, servicePattern"
 ---
 
-When your pipeline cannot create a GitHub or GitLab deployment, it can notify QA Wolf of the deploy itself. The `deployment.reportStatus` route takes the same information a deployment event carries, and a [trigger](/loops/overview) evaluates it the same way.
+When your pipeline cannot create a GitHub or GitLab deployment, it can notify QA Wolf of the deploy itself. The `deployment.reportStatus` route takes the same information a deployment event carries, and a [loop](/loops/overview) evaluates it the same way.
 
 Pick this path when your code host is not GitHub or GitLab, when the deploying repository is not connected, or when the deploy happens somewhere your code host never sees. A pipeline that runs Node.js can make the same report through the [Node.js SDK](/deployment-testing/ci-sdk), which also waits for the verdict.
 
@@ -37,7 +37,7 @@ It reads your pipeline, shows you the plan, and creates the loop. See [Set up wi
 | `environment.baseEphemeralEnvironment` | The alias or name of the environment a created ephemeral environment copies from. Only valid with `ephemeral: true`. Defaults to the environment for the pull request's base branch, then to the workspace's base environment. |
 | `deployTarget` | The URL the deployment serves, as an `http` or `https` URL. Required when `environment.name` names no existing environment; a report that would create one without it is refused. |
 | `environmentVariables` | Overrides for the runs this deployment requests, as a flat map of string to string. A report that sends them replaces the stored values; one that omits them keeps them. |
-| `service` | Which application was deployed, such as `checkout-api`, when several applications deploy into one environment, or when one pipeline ships more than one build such as an Android and an iOS build. A trigger's `servicePattern` matches on it. A report that omits it keeps the stored value. |
+| `service` | Which application was deployed, such as `checkout-api`, when several applications deploy into one environment, or when one pipeline ships more than one build such as an Android and an iOS build. A loop's `servicePattern` matches on it. A report that omits it keeps the stored value. |
 | `builds` | The ids of the [builds](/upload-builds) this deployment ships, at most 20. The runs this deployment starts install them. A report that omits it keeps the stored builds. |
 | `metadata` | Details about the deployed revision, such as the commit. |
 | `changes` | What the deployment changed, for a [Smart Smoke Suite](/smart-smoke-suites) on a deploy with no pull request. See [Changes](#changes). |
@@ -82,7 +82,7 @@ The input goes inside a `json` wrapper, and the reply carries the deployment und
 | --- | --- |
 | `commitSha` | The commit sha of the deployed revision. |
 | `ref` | The branch or ref that was deployed. |
-| `repository` | The `owner/name` of the repository, such as `acme/web`. A trigger's `repositoryPattern` matches it even when the repository isn't connected. |
+| `repository` | The `owner/name` of the repository, such as `acme/web`. A loop's `repositoryPattern` matches it even when the repository isn't connected. |
 | `pullRequestNumber` | The pull request the deployment belongs to. Requires `repository`, and a connected integration covering that repository. Without it, `repository` and `commitSha` find the pull request from the commit. |
 | `commitUrl` | A link to the deployed commit, as an `http` or `https` URL. |
 | `commitMessage` | The deployed commit's message. The deployments list shows its first line. |
@@ -117,7 +117,7 @@ The whole `changes` value is at most 256 KB. Text fields are trimmed, and a fiel
 
 - A report that omits `changes` keeps the stored value. A report that sends it replaces it.
 - A value with no `items`, no `releaseNotes`, and no `problems` counts as not sent. A value with only `problems` is stored, replaces the stored value, and raises the setup problem.
-- Triggers read it on the deployment's first `success` report, so send it on that report or an earlier one.
+- Loops read it on the deployment's first `success` report, so send it on that report or an earlier one.
 - QA Wolf redacts secrets, such as tokens, keys, and passwords, from the text when it arrives, before storing it.
 - When QA Wolf also reads the deploy's changes from your code host, it uses both and lists a change both name once. See [Combining CI changes with your code host](/smart-smoke-suites#combining-ci-changes-with-your-code-host).
 
@@ -143,12 +143,12 @@ From a Node.js pipeline, `deployment.collectDeployChanges` in `@qawolf/ci-sdk` b
 
 ## When a report starts a run
 
-- A deployment's first `success` report evaluates triggers, and it is the only report that does. To evaluate a deploy again, report it under a new `providerDeploymentId`.
+- A deployment's first `success` report evaluates loops, and it is the only report that does. To evaluate a deploy again, report it under a new `providerDeploymentId`.
 - The response carries the deployment only, never the resulting runs.
 - A deployment stays bound to the environment resolved on its first report, so later reports may omit the selector. Report a promotion as a new deployment under a new `providerDeploymentId`.
 
 How the environment name resolves, and what a preview deploy needs, is covered in [Deployments](/loops/deployments).
 
-## Create a trigger
+## Create a loop
 
-Reporting a deploy starts nothing on its own. Create a deployment trigger whose conditions match the deployments you now report. See [Loops](/loops/overview).
+Reporting a deploy starts nothing on its own. Create a loop that starts on deploys, with conditions that match the deployments you now report. See [Loops](/loops/overview).
