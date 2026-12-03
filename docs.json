@@ -511,7 +511,7 @@
     },
     {
       "source": "/qawolf/tags",
-      "destination": "/tags"
+      "destination": "/loops/overview#tags"
     },
     {
       "source": "/qawolf/test-automation",
@@ -692,6 +692,14 @@
     {
       "source": "/loops",
       "destination": "/loops/overview"
+    },
+    {
+      "source": "/loops/run-ai",
+      "destination": "/loops/overview#run-ai"
+    },
+    {
+      "source": "/tags",
+      "destination": "/loops/overview#tags"
     }
   ],
   "integrations": {
@@ -733,29 +741,27 @@
         "tab": "Features",
         "groups": [
           {
-            "group": "Agentic QA",
+            "group": "Agents",
             "pages": [
               "product-mapping",
               "test-automation",
               "ai-investigation",
-              "agent-in-your-tools",
               "custom-skills",
-              "clone-with-git",
-              "qawolf-mcp",
-              "fix-bugs-with-your-coding-agent",
-              "mcp-connections"
+              "agent-in-your-tools",
+              "qawolf-mcp"
             ]
           },
           {
             "group": "Run Orchestration",
             "pages": [
-              "loops/overview",
-              "loops/run-ai",
-              "smart-smoke-suites",
-              "Run-Rules",
-              "concurrency-limits",
-              "tags",
-              "run-events-webhooks"
+              {
+                "group": "Loops",
+                "root": "loops/overview",
+                "pages": [
+                  "smart-smoke-suites"
+                ]
+              },
+              "Run-Rules"
             ]
           },
           {
@@ -1009,6 +1015,7 @@
             "pages": [
               "local-execution/get-started",
               "local-execution/authenticate",
+              "clone-with-git",
               "local-execution/run-flows-locally",
               "local-execution/set-up-a-project",
               "local-execution/diagnose-problems"
@@ -1025,6 +1032,7 @@
             "group": "Loops",
             "pages": [
               "loops/reference",
+              "concurrency-limits",
               "loops/deployments",
               "loops/migrate-from-legacy-triggers"
             ]
@@ -1080,6 +1088,13 @@
             ]
           },
           {
+            "group": "Agents",
+            "pages": [
+              "fix-bugs-with-your-coding-agent",
+              "mcp-connections"
+            ]
+          },
+          {
             "group": "Security",
             "pages": [
               "security/github-code-access"
@@ -1115,7 +1130,8 @@
             "group": "Communication",
             "pages": [
               "Slack",
-              "MS-Teams"
+              "MS-Teams",
+              "run-events-webhooks"
             ]
           },
           {

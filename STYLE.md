@@ -241,10 +241,10 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 
 - **Each tab has one job.**
   - **Features:** one overview page per feature, and a feature is something QA Wolf would market that a customer uses, such as coverage mapping, AI investigation, or loops. Not a task done with the features, and not plumbing.
-  - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera.
+  - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera. The function comes first and the platform under it: Camera holds its Android, iOS, macOS, Windows, and Electron pages, never a platform holding its functions. Not every function has every platform.
   - **Integrations:** the steps for hooking QA Wolf up to another tool (Jira, Xray, GitHub, a coding agent) or for getting something into QA Wolf to test, such as a build. Setup walkthroughs go here (Deployment testing, for example).
   - **References:** field and API detail.
-- **A feature that's part of an existing object nests under it** instead of becoming a new Features group. Loops, Smart Smoke Suites, Run Rules, and Tags are one Run Orchestration group.
+- **A feature that's part of an existing object nests under it** instead of becoming a new page or Features group. Run AI, one of a loop's two actions, and Tags, which pick a loop's flows, are sections of the Loops page. Smart Smoke Suites, a kind of loop, is a page under Loops.
 - **Quick start is the home page** (`index.mdx`), and the old Welcome page is `why-qa-wolf.mdx`.
 
 ## 23. Public wording only

@@ -44,6 +44,12 @@ Anyone who can reach the agent in a connected tool can ask it for any of the abo
 - **Jira** users who can comment on a work item on the linked site.
 - **GitHub** — owners and members of the repository's organization, collaborators, and contributors with write access.
 
+## Let the agent look things up in your tools
+
+The agent can also read your other tools through their MCP servers while it creates and fixes flows. When a flow breaks because your app changed, for example, it checks your issue tracker to see whether the change was planned, which tells it whether to fix the flow or retire it.
+
+You can connect issue trackers, docs, feature flags, error monitoring, and product analytics, such as Linear, Jira, Notion, LaunchDarkly, Sentry, and PostHog. [Connect your tools with MCP](/mcp-connections) lists every server and how to connect one.
+
 ## If the agent doesn't answer
 
 The [Slack](/Slack#agent-notices), [Linear](/Linear#agent-notices), and [GitHub pull request](/github-pull-requests#agent-notices) guides explain what to do if the agent posts a notice or does not reply.
