@@ -19,6 +19,8 @@ Pick the canonical term and use it everywhere in prose. Don't rename actual API 
 | How an operation reports failure | **throws** (only if the function literally throws) or **returns a `failed`/`aborted` outcome** (if it's a result-object API) | Don't paper over this with one word — testkit throws, `@qawolf/ci-sdk` doesn't, and the docs should state which applies, not sound consistent at the cost of being wrong |
 | The Arrange, Act, Assert pattern | **Arrange-Act-Assert (AAA)** on first reference on a page, then **AAA** or **the AAA framework** as the sentence reads best | Arrange, Act, Assert; Arrange/Act/Assert; a bare **AAA** before the page has spelled it out once |
 
+This table is for the people writing the docs. A page defines a term by what it is ("A legacy trigger is the automation that came before loops"), never by quoting the table's rule ("As a noun, trigger means a legacy trigger").
+
 ## 2. Cut the filler — a concrete ban list
 
 These phrases showed up repeatedly and add nothing. Delete them; the sentence usually gets shorter and clearer with no rewrite needed.
@@ -244,6 +246,16 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 ## 23. Public wording only
 
 The docs repo is public, so pages, examples, commit messages, and pull request descriptions describe the docs change in customer-facing words. No internal feature-flag names, internal file paths, chat links or IDs, or customer names, in examples included.
+
+## 24. A change reaches every page that leans on it
+
+When a feature changes, the docs change everywhere it shows up, not only on its own page. A renamed or reshaped concept leaves pages, Glossary entries, navigation labels, examples, and keywords still describing the old way. Before a change is done, list what it touches:
+
+- **The words it renames or retires,** and every page that still uses them. Search the whole docs, not only the section you're in.
+- **What's now a kind of it.** When triggers became loops, a schedule, PR testing, and a Smart Smoke Suite each became a kind of loop, so every page and Glossary entry that described them on their own needed to say so.
+- **The Glossary, the navigation, and the pages that link in.**
+
+Then read those pages as a reader arriving cold would, and fix what no longer fits, in the same pull request or a follow-up one. Check the open pull requests on those pages first, so the fix doesn't collide with someone else's change.
 
 ---
 
