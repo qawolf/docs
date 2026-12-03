@@ -5,24 +5,41 @@ description: "Install the QA Wolf MCP to build and run your test suite from your
 
 import { ConnectAgent } from "/snippets/connect-agent.jsx";
 
+The QA Wolf MCP is a server your coding agent connects to. It gives the agent QA Wolf's tools for your workspace, so you can create flows, run them, and look into failures from a conversation, while QA Wolf's AI does the testing work in your workspace.
+
 ## Get started
 
 <ConnectAgent />
 
-## What can you do with QA Wolf
+## What you can do
 
-With QA Wolf MCP you can:
+Ask your agent in plain language, such as "create a checkout test" or "investigate this failing login flow." Each request works in one environment: the workspace's default, unless you name another.
 
-- Create and complete end-to-end browser test flows for user journeys.
-- Explore your staging or test app to turn real behavior into test coverage.
-- Run selected flows or tagged test suites and report pass/fail results.
-- Upload an iOS or Android build and run your mobile flows against it.
-- Investigate, diagnose, and repair failing or flaky flows.
-- Manage test environments and test-only variables.
-- Use test inboxes to validate email-driven journeys.
-- Create and manage coverage requests, bug reports, tags, and [loops](/loops/overview).
-- Set up [deployment testing](/deployment-testing/set-up-with-your-agent): run your flows on every deploy or pull request, and gate your release on the result.
-- Interact with a cloud browser for testing, including screenshots and visual-baseline updates.
+### Create flows
+
+You don't write test code. Describe the journey, and QA Wolf explores your app in a cloud browser, proposes a plan for you to approve, writes the flow, and runs it. A new flow starts as a draft and goes active once it passes. To cover many journeys at once, send your agent a file that lists them.
+
+Flows cover web apps, and iOS, Android, and desktop apps from a build you [upload](/upload-builds). A flow can use the workspace's test inboxes to check an email, such as a sign-up confirmation, a password reset, or an invitation. See [Use emails in tests](/Use-emails-in-tests).
+
+### Run flows
+
+Run any flows or [tags](/loops/overview#tags), such as a smoke suite, in an environment. A run uses the environment's latest build, or a build you upload for that run. Your agent gets each flow's result, with the attempt's video, trace, and logs.
+
+### Investigate failures
+
+When a flow fails, [AI investigation](/ai-investigation) works out why. Through your agent, you can read what it found, answer its questions, and ask QA Wolf to repair a flow or file a bug report. When a visual change is intended, your agent can accept the new screenshot as the flow's baseline.
+
+### Automate runs
+
+Your agent can create and change [loops](/loops/overview), so flows run on a schedule, on each deploy, or on pull requests. It can also [set up deployment testing](/deployment-testing/set-up-with-your-agent) in your CI, and a loop can send new bugs to [your coding agent](/fix-bugs-with-your-coding-agent) to fix.
+
+### Manage the workspace
+
+Your agent can manage environments and their variables, tags, bug reports, and coverage requests, and read the workspace's [coverage map](/product-mapping).
+
+### Use a cloud browser or device
+
+Your agent can open a cloud browser, or an Android, iOS, Windows, or Mac device, to explore your app, take screenshots, and try steps. A browser or device uses credits while it's open, so your agent closes it when the work is done.
 
 <Note>
   To let the QA Wolf agent read your own tools, such as your issue tracker or analytics, see [Connect your tools with MCP](/mcp-connections).
@@ -30,362 +47,40 @@ With QA Wolf MCP you can:
 
 ## How it works
 
-You describe the outcome you want in plain language, such as "create a checkout test" or "investigate this failing login flow."
-
-Then QA Wolf works like this:
-
-1. QA Wolf will choose the environment for the request (e.g., Staging or Production).
-2. For a new test, QA Wolf will explore the application in a cloud browser, identify the journey and expected outcomes, and prepare the flow.
-3. You approve the proposed test plan; QA Wolf builds and runs it.
-4. When the run is finished, QA Wolf will report the results, including links to run artifacts like video playbacks, Playwright traces, and logs.
-5. For an existing failure, QA Wolf reviews the run evidence, reproduces the problem, and proposes or carries out the repair.
-
-QA Wolf can also run a set of existing flows on demand or through loops, tag them into suites (like smoke tests), and manage test email inboxes and test environments.
+Your agent signs in to QA Wolf as you, and calls QA Wolf's tools on your behalf. Work that needs QA Wolf's AI, such as creating or repairing a flow, runs in a QA Wolf session. Your agent shares the session's link, and reports its progress, any question it asks, and the result. Everything your agent does through the MCP shows up in your QA Wolf workspace.
 
 ## FAQ
 
-### What is the QA Wolf MCP?
-
-It connects an AI assistant to your QA Wolf workspace, so you can create, run, inspect, and maintain end-to-end tests through a conversation instead of navigating the QA Wolf interface for every task.
-
-### What can it test?
-
-It is designed for end-to-end user journeys in web applications: sign-up, login, checkout, account settings, search, forms, email verification, and similar workflows. It can also work with test inboxes, screenshots, and visual checks.
-
-For an iOS or Android app, it can upload a build and run your mobile flows against it. See [Upload builds](/upload-builds).
-
-### Do I need to write test code myself?
-
-Not necessarily. You can describe the journey in plain language, for example, "Create a staging test that signs up a new user and verifies the welcome email." QA Wolf can explore the app, propose the test plan, and create the flow.
-
-### What information should I provide to create a first test?
-
-The target environment (usually staging), the user journey to test, its expected result, and any needed test account or safe test data. A URL or an existing QA Wolf flow link is also helpful.
-
-### Should I test production?
-
-Prefer a staging, preview, or dedicated test environment. Production tests can create real orders, accounts, emails, or other side effects, so they should be deliberately scoped and use safe test data.
-
-### How are multiple environments handled?
-
-QA Wolf keeps environments separate. If you have staging, preview, and production, you choose which one to use for a given task; it should not assume that a default environment is safe.
-
-### Can it run my existing tests?
-
-Yes. You can run individual flows, tagged suites such as smoke tests, or other selected groups. It can then retrieve the run status and per-flow results.
-
-### Can it help when a test fails?
-
-Yes. You can ask it to investigate a failing or flaky flow. It can inspect the run, reproduce the failure, identify likely causes, and coordinate a repair.
-
-### Can it test email-based workflows?
-
-Yes. QA Wolf supports workspace test inboxes, so flows can validate sign-up confirmations, password resets, receipts, invitations, and similar messages.
-
-### Can it schedule tests?
-
-Yes. QA Wolf can manage loops for recurring or event-driven runs. Setting up, changing, pausing, or deleting a loop changes your testing configuration and should be intentional.
-
-### Can it change my application code or repository?
-
-Not by default. QA Wolf manages test flows and related QA configuration. Any action that would commit, push, or automate code changes should be explicitly reviewed and approved first.
-
 ### How are secrets handled?
 
-Environment-variable values and credentials are treated as sensitive. Use test-only credentials where possible, and do not paste access tokens or production secrets into chat.
+A variable saved as a secret can't be read back by anyone, your agent included. It can only be replaced or deleted, and flows still use it when they run. Your agent can read the values of other variables, so save credentials as secrets, and don't paste them into the chat.
 
-### Will it make irreversible changes without asking?
+### Can it change my application code?
 
-It should ask before destructive or consequential actions, such as deleting an environment variable, changing automation configuration, or performing work that affects a repository. Normal staging exploration and disposable test-data cleanup are part of creating a new flow.
+No. QA Wolf works on flows, runs, and bug reports in your workspace, and doesn't change your application's code. Your coding agent changes code the way it always does. To have new bugs sent to your coding agent to fix in a pull request, see [Fix bugs with your coding agent](/fix-bugs-with-your-coding-agent).
 
-### Does browser testing cost anything?
+## Troubleshooting
 
-QA Wolf's cloud browser runners can consume billed usage, depending on your plan. Scope exploratory sessions and test runs appropriately, and ensure runners are shut down after use.
+### QA Wolf's tools don't show up
 
-### What is a good first test?
+Check that QA Wolf is enabled in your client and connects to `https://app.qawolf.com/api/mcp`, then start a new session. A client that loaded only QA Wolf's skills also needs the MCP server. See the [setup guide for your client](https://github.com/qawolf/agent-plugins/blob/main/plugins/qawolf/PLATFORMS.md).
 
-Choose a high-value, stable, repeatable path that represents your product's core promise, usually login, sign-up, checkout, or creating the primary object in your app. Avoid an edge case for the first flow.
+### Sign-in never starts
 
-### What should I ask first?
+The connection has an `Authorization` header configured, and it reports HTTP 401. Claude Code and Codex skip sign-in when a header is set. Remove it from your QA Wolf MCP entry, and reconnect.
 
-"Help me choose and create our first staging test. Our most important user journey is [journey], and the expected outcome is [outcome]."
+### Sign-in fails or the session expires
 
-## Troubleshooting Guide
+Sign in again: `claude mcp login plugin:qawolf:qawolf` in Claude Code, or `codex mcp login qawolf` in Codex.
 
-Use this guide when QA Wolf is not connecting, cannot find the right workspace or environment, a test run fails, or a browser session does not behave as expected.
+### The workspace you want is missing
 
-### Start with a quick triage
+Ask your agent to call `whoami`. It lists the account you're signed in as, and every workspace that account can reach. If the workspace isn't there, sign in with the right account, or ask a workspace admin to add you.
 
-Before changing anything, identify which layer is failing:
+### A browser tool reports an authorization error
 
-1. **Connection** — QA Wolf is unavailable or not signed in.
-2. **Access** — the expected workspace, environment, or flow is missing.
-3. **Test execution** — a flow fails, times out, or behaves inconsistently.
-4. **Application behavior** — the test exposed an actual product defect.
-5. **Configuration** — credentials, variables, emails, loops, or test data are incorrect.
+Your account reaches more than one workspace, so the connection isn't tied to one. Ask your agent to call `whoami`, then name the workspace in your request.
 
-Capture the QA Wolf flow or run link, the environment name, the time of the failure, and the exact error or unexpected behavior. Do not copy secrets into issue reports or chat.
+### A new flow is still a draft
 
-### Connection and sign-in
-
-#### QA Wolf tools are unavailable
-
-**Likely cause:** The QA Wolf connection was not installed, was disconnected, or is not enabled in the current client.
-
-**What to do:**
-
-- Confirm that the QA Wolf plugin is connected.
-- Complete the client's sign-in prompt if one appears.
-- If your client requires manual MCP configuration, add the QA Wolf MCP server at `https://app.qawolf.com/api/mcp`.
-- Retry after authentication is complete.
-
-Never share API keys, OAuth codes, callback URLs, or credentials in chat.
-
-#### Sign-in succeeds, but access is denied
-
-**Likely cause:** Your authenticated QA Wolf account does not have the required workspace permission.
-
-**What to do:**
-
-- Confirm the email/account used to sign in.
-- Ask a QA Wolf workspace administrator to add or update your access.
-- Verify that you are using the intended organization if you belong to more than one.
-
-### Workspace and environment selection
-
-#### I cannot find the expected workspace
-
-**Likely cause:** You are signed into a different QA Wolf account, lack access, or the workspace name/link is incorrect.
-
-**What to do:**
-
-- Verify the workspace name and organization.
-- If you shared a QA Wolf link, confirm that its workspace portion matches the intended workspace.
-- Ask an administrator to confirm your membership and permissions.
-
-Do not proceed by substituting a different workspace; test assets and environments are not interchangeable.
-
-#### The correct environment is unclear
-
-**Likely cause:** Multiple environments exist, such as preview, staging, and production.
-
-**What to do:**
-
-- Choose the environment explicitly by name.
-- Prefer staging or a dedicated test environment for test creation and debugging.
-- Use production only when the test is deliberately designed to avoid real-world side effects.
-
-#### A flow appears to be missing
-
-**Likely cause:** The flow exists in another environment, is on a different branch, is not reconciled, or you lack access.
-
-**What to do:**
-
-- Confirm the environment first.
-- Check whether the flow is a draft or active.
-- Confirm the flow's branch and reconciliation status if your setup uses version-controlled test flows.
-- Verify access before recreating a flow.
-
-### Test runs and failures
-
-#### A flow fails
-
-**Likely cause:** The application changed, test data is invalid, an external dependency failed, a selector no longer matches, or the test exposed a genuine defect.
-
-**What to do:**
-
-1. Review the failed run and the affected flow.
-2. Check the failure evidence: screenshots, browser state, logs, and the exact step that failed.
-3. Reproduce in the same environment.
-4. Determine whether the behavior is:
-   - an application bug,
-   - a changed user interface or workflow,
-   - a bad credential or missing variable,
-   - unavailable test data, or
-   - a temporary dependency issue.
-5. Ask QA Wolf to investigate or repair the specific failing flow, providing the flow or run link.
-
-Avoid repeatedly rerunning a failed test without reviewing the first failure; it can obscure the original evidence.
-
-#### A test times out
-
-**Likely cause:** The page is slow, a request never completes, an expected element never appears, or a third-party dependency is delayed.
-
-**What to do:**
-
-- Identify the last successful step.
-- Check whether the target page or service was available at the time.
-- Confirm that the expected element still exists and is reachable.
-- Review whether the application introduced a longer loading state or changed navigation behavior.
-- Investigate the flow before increasing waits; longer waits can hide real defects.
-
-#### A test is flaky
-
-**Likely cause:** Timing-sensitive steps, unstable test data, asynchronous UI updates, third-party dependencies, or shared account state.
-
-**What to do:**
-
-- Compare multiple failed and passed attempts.
-- Look for a consistent failing step or dependency.
-- Use unique or disposable test data where possible.
-- Ensure the flow waits for meaningful application state, not arbitrary delays.
-- Avoid relying on shared user accounts, race-prone data, or visual state that changes by design.
-- Create a maintenance report if the pattern persists.
-
-#### A rerun passes after an earlier failure
-
-**Likely cause:** A transient dependency issue, temporary application instability, or a flaky test.
-
-**What to do:**
-
-- Do not automatically close the issue.
-- Compare the failed and successful attempts.
-- Record whether the failure is reproducible.
-- If the same pattern recurs, treat it as a flake and investigate the underlying cause.
-
-### Credentials, variables, and test data
-
-#### Login fails
-
-**Likely cause:** Incorrect, expired, locked, or unauthorized test credentials.
-
-**What to do:**
-
-- Confirm that the credentials are intended for the selected environment.
-- Confirm the user account is active and has the permissions required by the test.
-- Use a dedicated test account rather than a personal or production account.
-- Check that the relevant environment variables exist without exposing their values.
-
-#### A required configuration variable is missing
-
-**Likely cause:** The variable was never created, was removed, or is set in another environment.
-
-**What to do:**
-
-- Check the variable name in the target environment.
-- Verify spelling, casing, and environment selection.
-- Add or update the variable only with the correct approved value.
-- Never paste secret values into a test report, chat, or source-control commit.
-
-#### The test data already exists or cannot be created
-
-**Likely cause:** A previous run left data behind, the environment has validation constraints, or the test is using non-unique values.
-
-**What to do:**
-
-- Use unique, disposable test data for each run where practical.
-- Clean up only the records created by the test.
-- Ensure the environment is safe for the data-creation behavior.
-- Avoid testing destructive actions against production.
-
-### Email-based tests
-
-#### An expected email never arrives
-
-**Likely cause:** The application did not send it, the selected test inbox is wrong, delivery is delayed, or the triggering action failed.
-
-**What to do:**
-
-- Verify the action that should have sent the email.
-- Confirm the flow uses the correct QA Wolf inbox address.
-- Check the test inbox for delivery and timing.
-- Confirm the selected environment is configured to send email.
-- Inspect the application's email provider or event-processing logs if available.
-
-#### The email arrives but the test fails
-
-**Likely cause:** The subject, sender, content, link, or delivery timing changed.
-
-**What to do:**
-
-- Review the received message and the exact assertion that failed.
-- Confirm whether the product change was intentional.
-- Update the flow only when the new behavior is the accepted product behavior.
-- Keep assertions focused on durable behavior rather than incidental formatting.
-
-### Browser runner issues
-
-#### The browser runner is not responding
-
-**Likely cause:** The runner did not launch, is no longer active, or is blocked on a page or dialog.
-
-**What to do:**
-
-- Confirm that the runner is active.
-- Take a screenshot and inspect the current page state.
-- Check for modal dialogs, authentication screens, cookie banners, or navigation errors.
-- Stop the active run if it is stuck, then retry after addressing the cause.
-
-#### The browser is on an unexpected page
-
-**Likely cause:** A redirect, expired session, authentication issue, feature flag, locale difference, or application error.
-
-**What to do:**
-
-- Inspect the current URL and visible page content.
-- Confirm authentication state and test account access.
-- Check for environment-specific redirects or feature flags.
-- Update the test only after confirming the expected application journey.
-
-#### Keep runners from accruing unnecessary usage
-
-Cloud runners may consume billed usage while active.
-
-**What to do:**
-
-- Launch runners only for active exploration or diagnosis.
-- Stop stuck runs promptly.
-- Terminate the runner when the work is complete.
-- Avoid keeping a runner alive while waiting for unrelated decisions or changes.
-
-### Loops and scheduled runs
-
-[Deployments](/loops/deployments#evaluation) covers the verdicts recorded for a deploy that started no run.
-
-#### A scheduled test does not run
-
-**Likely cause:** The loop is paused, misconfigured, lacks access, targets the wrong environment, or the selected flows are unavailable.
-
-**What to do:**
-
-- Confirm the loop is active.
-- Check its environment, selected flows or tags, and schedule/event configuration.
-- Verify that the target flows are active and accessible.
-- Review recent run history for configuration or execution errors.
-
-#### A loop runs the wrong suite
-
-**Likely cause:** Tags or flow selection changed after the loop was created.
-
-**What to do:**
-
-- Review the loop's current selection.
-- Confirm the intended tags and flows.
-- Update the loop deliberately and document the expected suite.
-
-### When to escalate
-
-Escalate to your QA Wolf administrator or application team when:
-
-- You cannot access the correct workspace or environment.
-- A required test credential or configuration variable is unavailable.
-- The failure indicates a likely production-impacting defect.
-- A third-party service, authentication provider, or email provider is unavailable.
-- Repeated investigations show a systemic flaky-test or environment-stability issue.
-
-When escalating, include the environment name, flow or run link, timestamp, observed behavior, expected behavior, and any screenshots or logs. Exclude secrets and personal data.
-
-<AccordionGroup>
-  <Accordion title="The agent cannot find QA Wolf tools">
-    Confirm that the plugin is enabled and start a fresh client session. Skill-only clients also need MCP configuration. Follow your client's section in the [setup guide](https://github.com/qawolf/agent-plugins/blob/main/plugins/qawolf/PLATFORMS.md); missing tools alone do not mean authentication failed.
-  </Accordion>
-  <Accordion title="Sign-in fails or the session expires">
-    Use the client's authentication controls and check `whoami` again. A manually configured Authorization header can prevent OAuth sign-in. Follow the [authentication troubleshooting guide](https://github.com/qawolf/agent-plugins/blob/main/plugins/qawolf/README.md#troubleshooting) without sharing credentials in chat.
-  </Accordion>
-  <Accordion title="Browser tools report an authorization error">
-    Ask the agent to check `whoami` and confirm that the connection is bound to the intended workspace. Follow the client setup guide to resolve workspace binding; selecting an environment alone does not fix it.
-  </Accordion>
-  <Accordion title="Creation is waiting or the flow is still a draft">
-    Open the session link and check for a question or blocker. Answer in the existing conversation rather than starting another creation request. A completed implementation, published code, and active readiness are separate states; ask the agent which step remains.
-  </Accordion>
-</AccordionGroup>
+QA Wolf may be waiting on an answer. Open the session link your agent shared, and answer in that session rather than starting a new request. A flow goes active once it passes a run.
