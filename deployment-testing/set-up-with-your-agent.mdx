@@ -5,10 +5,8 @@ sidebarTitle: "Set up with your agent"
 keywords: "coding agent, Claude Code, Codex, Cursor, QA Wolf MCP, run tests on every deploy, deployment trigger, CI setup, PR testing, release gate, deploy_success replacement"
 ---
 
-The fastest way to set up deployment testing is to ask your coding agent, such as Claude Code, Codex, or Cursor. Through the [QA Wolf MCP](/qawolf-mcp), it reads how your application deploys, chooses how QA Wolf hears about each deploy, and creates the [trigger](/loops/overview) that runs your flows.
-
 <Check>
-  Your coding agent is connected to QA Wolf. Follow [QA Wolf MCP](/qawolf-mcp), or install the plugin for your agent from [qawolf/agent-plugins](https://github.com/qawolf/agent-plugins). Open the agent in the repository that deploys your application, so it can read your pipeline.
+  Your coding agent, such as Claude Code, Codex, or Cursor, is connected to QA Wolf. Follow [QA Wolf MCP](/qawolf-mcp), or install the plugin for your agent from [qawolf/agent-plugins](https://github.com/qawolf/agent-plugins). Open the agent in the repository that deploys your application.
 </Check>
 
 <Steps>
@@ -49,7 +47,7 @@ The MCP includes a trigger setup skill. Your agent follows it:
   2. A `deployment.reportStatus` call from CI, through [GitHub Actions](/deployment-testing/github-actions), the [Node.js SDK](/deployment-testing/ci-sdk), or the [Webhook](/deployment-testing/webhook).
   3. A schedule, when the pipeline can't change.
 - **Agrees on what runs**, a list of flows or a tag, and on which deploys, before it creates anything. Ask for the trigger to be created paused if you want to read it first.
-- **Creates the trigger** and tells you the pipeline change, if any.
+- **Creates the [trigger](/loops/overview)** and tells you the pipeline change, if any.
 - **Gates your release** on the result if you ask, after a real deploy has produced a run.
 
 If a deploy starts no run, ask your agent why. It reads the deployments QA Wolf received and each trigger's verdict, and explains what didn't match.
