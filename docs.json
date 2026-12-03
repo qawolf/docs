@@ -724,6 +724,7 @@
             "group": "Guides",
             "pages": [
               "prepare-environments-for-qa-wolf",
+              "fix-bugs-with-your-coding-agent",
               "Glossary"
             ]
           }
@@ -740,9 +741,7 @@
               "ai-investigation",
               "agent-in-your-tools",
               "custom-skills",
-              "clone-with-git",
               "qawolf-mcp",
-              "fix-bugs-with-your-coding-agent",
               "mcp-connections"
             ]
           },
@@ -754,8 +753,7 @@
               "smart-smoke-suites",
               "Run-Rules",
               "concurrency-limits",
-              "tags",
-              "run-events-webhooks"
+              "tags"
             ]
           },
           {
@@ -1011,7 +1009,8 @@
               "local-execution/authenticate",
               "local-execution/run-flows-locally",
               "local-execution/set-up-a-project",
-              "local-execution/diagnose-problems"
+              "local-execution/diagnose-problems",
+              "clone-with-git"
             ]
           },
           {
@@ -1115,7 +1114,8 @@
             "group": "Communication",
             "pages": [
               "Slack",
-              "MS-Teams"
+              "MS-Teams",
+              "run-events-webhooks"
             ]
           },
           {
