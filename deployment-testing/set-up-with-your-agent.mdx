@@ -1,6 +1,6 @@
 ---
 title: "Set up deployment testing with your coding agent"
-description: "Connect your coding agent to the QA Wolf MCP and ask it to run your flows on every deploy. It reads your pipeline, picks the setup, and creates the trigger."
+description: "Connect your coding agent to the QA Wolf MCP and ask it to run your flows on every deploy. It reads your pipeline, picks the setup, and creates the loop."
 sidebarTitle: "Set up with your agent"
 keywords: "coding agent, Claude Code, Codex, Cursor, QA Wolf MCP, run tests on every deploy, deployment trigger, CI setup, PR testing, release gate, deploy_success replacement"
 ---
@@ -36,19 +36,19 @@ keywords: "coding agent, Claude Code, Codex, Cursor, QA Wolf MCP, run tests on e
 
 ## What your agent does
 
-The QA Wolf MCP includes a trigger setup skill, and your agent follows it:
+The QA Wolf MCP includes a skill for setting up loops, and your agent follows it:
 
-- **Checks your workspace first:** It looks for triggers that already cover the request. If the workspace still runs [legacy triggers](/legacy-triggers/overview), it switches to the [migration](/loops/migrate-from-legacy-triggers) instead, because the first new trigger stops the legacy deployment triggers.
+- **Checks your workspace first:** It looks for loops that already cover the request. If the workspace still runs [legacy triggers](/legacy-triggers/overview), it switches to the [migration](/loops/migrate-from-legacy-triggers) instead, because the first new loop stops the legacy deployment triggers.
 - **Reads your pipeline:** It looks for deploy jobs that create GitHub or GitLab deployments, an existing `deployment.reportStatus` call, and the version of `qawolf/notify-qawolf-on-deploy-action` or `fastlane-plugin-qawolf` you use. If no repository is open, it asks you instead.
 - **Picks the best path your pipeline can reach:** It ranks the paths in this order.
   1. [GitHub](/deployment-testing/github) or [GitLab](/deployment-testing/gitlab) deployments, which may need no pipeline change at all.
   2. A `deployment.reportStatus` call from CI, through [GitHub Actions](/deployment-testing/github-actions), the [Node.js SDK](/deployment-testing/ci-sdk), or a [webhook](/deployment-testing/webhook).
   3. A schedule, when the pipeline can't change.
-- **Agrees with you on what runs:** It confirms a list of flows or a tag, and which deploys to run them on, before it creates anything. To read the trigger before it runs, ask the agent to create it paused.
-- **Creates the [trigger](/loops/overview):** It also tells you what to change in your pipeline, if anything.
+- **Agrees with you on what runs:** It confirms a list of flows or a tag, and which deploys to run them on, before it creates anything. To read the loop before it runs, ask the agent to create it paused.
+- **Creates the [loop](/loops/overview):** It also tells you what to change in your pipeline, if anything.
 - **Gates your release on the result, if you ask:** It sets up the gate after a real deploy has produced a run.
 
-If a deploy doesn't start a run, ask your agent why. It reads the deployments QA Wolf received and each trigger's verdict, and explains what didn't match.
+If a deploy doesn't start a run, ask your agent why. It reads the deployments QA Wolf received and each loop's verdict, and explains what didn't match.
 
 ## Set it up by hand
 
