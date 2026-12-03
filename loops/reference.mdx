@@ -5,9 +5,9 @@ sidebarTitle: "Loop fields"
 keywords: "trigger fields, environmentPattern, deployTargetPattern, branchPattern, servicePattern, repositoryPattern, pattern syntax, brace list, cadence, weekly, monthly, every, startDate, dayOfMonth, dayOfWeek, daysOfWeek, timezoneId, createSuite, generativeSuite, flowIds, tagNames, investigateFailures, runConcurrencyLimit, startAgent, instructions, isPaused, pausedReason, definition, loops"
 ---
 
-Every loop has a name, a paused state, deployment conditions or a schedule, and one action. It can also carry a `description` of up to 500 characters.
+Every [loop](/loops/overview) has a name, a paused state, deployment conditions or a schedule, and one action. It can also carry a `description` of up to 500 characters.
 
-The public API and CLI call a [loop](/loops/overview) a trigger, through `trigger.*`. The API creates loops that start on a deploy or a schedule, and that run flows or [Run AI](/loops/run-ai). It can't create a loop that starts on a pull request or a QA Wolf event, and reports one with a `configuration.kind` of `advanced`.
+The API and CLI call a loop a trigger, through `trigger.*`. The API creates loops that start on a deploy or a schedule, and that run flows or [Run AI](/loops/run-ai). It can't create a loop that starts on a pull request or a QA Wolf event, and reports one with a `configuration.kind` of `advanced`.
 
 ## Deployment conditions
 
@@ -68,7 +68,7 @@ A created schedule reports `nextScheduledAt`.
 An action names at least one flow or tag, or is a `generativeSuite` or a `startAgent`. A `startAgent` action refuses `flowIds`, `tagNames`, `investigateFailures`, and `runConcurrencyLimit`. A `generativeSuite` action:
 
 - Refuses `flowIds` and `tagNames`.
-- Is only valid on a deploy loop.
+- Is only valid on a loop that starts on deploys.
 - On a deploy that isn't tied to a pull request, reads what changed since the environment's previous deploy. When there's nothing to read and no `instructions`, the run outcome is `did-not-run` with reason `skipped`. See [When QA Wolf has nothing to read](/smart-smoke-suites#when-qa-wolf-has-nothing-to-read).
 
 ## Paused

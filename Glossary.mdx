@@ -83,11 +83,11 @@ A **Run Rule**, defined in your repository's `rules.yaml`, orders flows (`run-af
 
 ## Schedule
 
-A **schedule** is a loop that fires in one environment every few hours, days, weeks, or months. Hourly and daily schedules can be limited to chosen days of the week. To run flows when a build deploys, use a deploy loop instead. See [Loops](/loops/overview).
+A **schedule** starts a loop in one environment every few hours, days, weeks, or months. Hourly and daily schedules can be limited to chosen days of the week. To run flows when a build deploys, start the loop on deploys instead. See [Loops](/loops/overview).
 
 ## Loop
 
-A **loop** tells QA Wolf what to do when something happens: a deploy, a schedule, a pull request, or a QA Wolf bug, blocker, or request. Each time it fires, it runs a set of flows or starts a QA Wolf AI session with your instructions. Loops belong to the workspace, so one loop can cover every environment a deployment reaches. The public API and CLI call a loop a trigger, through `trigger.*`.
+A **loop** tells QA Wolf what to do when something happens: a deploy, a schedule, a pull request, or a QA Wolf bug, blocker, or request. Each time it fires, it runs a set of flows or starts a QA Wolf AI session with your instructions. Loops belong to the workspace, so one loop can cover every environment a deployment reaches.
 
 <Note>
   Older workspaces may still run legacy triggers, which attach to a single environment. See [Legacy triggers](/legacy-triggers/overview).
@@ -95,9 +95,9 @@ A **loop** tells QA Wolf what to do when something happens: a deploy, a schedule
 
 See [Loops](/loops/overview).
 
-## Legacy trigger
+## Trigger
 
-A **legacy trigger** is the older automation that attached to a single environment. Loops replace them. See [Legacy triggers](/legacy-triggers/overview) and [Migrate from legacy triggers](/loops/migrate-from-legacy-triggers).
+As a noun, **trigger** means a legacy trigger, the per-environment automation that [loops](#loop) replaced. See [Legacy triggers](/legacy-triggers/overview). The API and CLI call a loop a trigger, through `trigger.*`.
 
 ## PR testing
 

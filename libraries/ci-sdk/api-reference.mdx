@@ -749,9 +749,9 @@ const runId = result.runId;
 | `outcome` | `"success"`, `"skipped"`, `"failed"` or `"aborted"`. |
 | `runId` | Id of the created run. Present on `"success"`; `undefined` for a preview deployment. |
 | `environmentId` | The environment the deployment resolved to. Present on `"success"`. |
-| `skippedDeployment` | Present on `"skipped"`: no trigger matched. Carries the server's `reason` and `message` when sent. |
+| `skippedDeployment` | Present on `"skipped"`: no legacy trigger matched. Carries the server's `reason` and `message` when sent. |
 | `failReason` | Present on `"failed"`: `"no-environment"`, `"run-could-not-be-created"`, `"trigger-skipped"` or `"unknown-result"`. |
-| `skippedTriggers` | Present with `failReason: "trigger-skipped"`: the triggers that matched but could not run, each with `reason` and `message`. |
+| `skippedTriggers` | Present with `failReason: "trigger-skipped"`: the legacy triggers that matched but could not run, each with `reason` and `message`. |
 | `abortReason` | Present on `"aborted"`: `"401-unauthorized"`, `"403-forbidden"`, `"4XX-client-error"`, `"5XX-server-error"`, `"network-error"` or `"invalid-response-body"`. |
 | `httpStatus` | HTTP status code on an HTTP abort. |
 
