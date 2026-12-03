@@ -10,29 +10,27 @@ keywords: "coding agent, Claude Code, Codex, Cursor, QA Wolf MCP, run tests on e
 </Check>
 
 <Steps>
-  <Step title="Ask your agent to set it up">
-    Example:
+  <Step title="Prompt your agent">
+    For every deploy:
 
-    ```text
-    Set up QA Wolf to run my flows on every deploy. Read how this repository
-    deploys, and show me the plan before you create or change anything.
+    ```text wrap
+    Set up QA Wolf to run my flows on every deploy. Read how this repository deploys, and show me the plan before you create or change anything.
     ```
 
-    For pull requests, ask for PR testing instead:
+    For every pull request:
 
-    ```text
-    Set up QA Wolf PR testing for this repository. Read how this repository
-    deploys previews, and show me the plan before you create or change anything.
+    ```text wrap
+    Set up QA Wolf to run my flows on every pull request. Read how this repository deploys previews, and show me the plan before you create or change anything.
     ```
   </Step>
-  <Step title="Review the plan">
+  <Step title="Approve the agent's plan">
     The agent says how your pipeline will report deploys, which flows or tag run, and on which deploys. Confirm the environment names and, for PR testing, that each pull request gets its own preview name and URL.
   </Step>
-  <Step title="Do the steps only you can do">
-    Connect GitHub or GitLab under **Workspace settings → Integrations** when the agent asks, and ship the pipeline change if your pipeline needs one.
+  <Step title="Connect your CI">
+    Go to **Settings → Integrations** to connect GitHub or GitLab.
   </Step>
   <Step title="Confirm the first run">
-    Deploy, or wait for your next deploy. A run should appear for it.
+    Deploy, or wait for your next deploy. A run for it appears under **Runs** in QA Wolf.
   </Step>
 </Steps>
 
