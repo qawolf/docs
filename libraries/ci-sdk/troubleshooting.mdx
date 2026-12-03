@@ -8,14 +8,14 @@ Common issues when integrating `@qawolf/ci-sdk` into your CI pipeline. The legac
 
 ## `outcome` is `"reported"` but no run was created
 
-Cause: QA Wolf recorded the deployment and no trigger created a run from it.
+Cause: QA Wolf recorded the deployment and no loop created a run from it.
 
 Check:
 
-- Only a deployment's first `success` report evaluates triggers. A re-run that reuses the same `providerDeploymentId` reports into a deployment that already evaluated, and creates nothing. Use [`detectProviderDeploymentId`](/libraries/ci-sdk/api-reference#detectproviderdeploymentid), or compose an id that changes on every re-run.
-- `environment.name` resolves against the workspace's environments by alias or slugified name, and a name nothing matches creates a new environment that no trigger targets. Send the QA Wolf environment's name, or add the name you send as an alias.
-- A deployment trigger exists whose conditions match this deployment. See [Loops](/loops/overview).
-- Call `deployment.waitForVerdict` with the deployment id: a `not-tested` result carries one note per trigger saying what it did with the deployment. `deployment.listTriggerEvaluations` in the public API returns the same verdicts. See [Deployments](/loops/deployments#evaluation).
+- Only a deployment's first `success` report evaluates loops. A re-run that reuses the same `providerDeploymentId` reports into a deployment that already evaluated, and creates nothing. Use [`detectProviderDeploymentId`](/libraries/ci-sdk/api-reference#detectproviderdeploymentid), or compose an id that changes on every re-run.
+- `environment.name` resolves against the workspace's environments by alias or slugified name, and a name nothing matches creates a new environment that no loop targets. Send the QA Wolf environment's name, or add the name you send as an alias.
+- A deploy loop exists whose conditions match this deployment. See [Loops](/loops/overview).
+- Call `deployment.waitForVerdict` with the deployment id: a `not-tested` result carries one note per loop saying what it did with the deployment. `deployment.listTriggerEvaluations` in the public API returns the same verdicts. See [Deployments](/loops/deployments#evaluation).
 
 ## `outcome` is `"invalid-request"` on `deployment.reportStatus`
 
@@ -53,7 +53,7 @@ Cause: The budget ran out before every run reached a terminal status. `lastStage
 
 Check:
 
-- `lastStage.stage` is `"waiting-for-evaluation"` or `"waiting-for-run"`: no trigger produced a run within `runAppearanceTimeout`, five minutes by default. Treat it as the "no run was created" case above.
+- `lastStage.stage` is `"waiting-for-evaluation"` or `"waiting-for-run"`: no loop produced a run within `runAppearanceTimeout`, five minutes by default. Treat it as the "no run was created" case above.
 - `lastStage.stage` is `"waiting-for-verdict"`: a run is still executing or under investigation. Open the run from `runs[].runUrl`, and raise `timeout` if the suite legitimately takes longer than the budget.
 - The package is 3.6.0 or later. Earlier versions keep waiting on a run whose failures need a person, until `timeout` fires, instead of answering `needs-review`.
 - `timeout` is below your CI job's own time limit. When the job is killed first, there is no verdict at all.
@@ -64,8 +64,8 @@ Cause: No run tested the deployment. This is distinct from `passed`.
 
 Check:
 
-- `reason` is `"no-trigger-matched"`: every trigger was evaluated and none matched. Each entry in `triggers` says which condition failed.
-- `reason` is `"no-run-created"`: a trigger matched and something stopped the run. Each entry in `triggers` carries a stable `reason` code, such as `no-flows-to-run` or `environment-not-ready`, and a `message`.
+- `reason` is `"no-trigger-matched"`: every loop was evaluated and none matched. Each entry in `triggers` says which condition failed.
+- `reason` is `"no-run-created"`: a loop matched and something stopped the run. Each entry in `triggers` carries a stable `reason` code, such as `no-flows-to-run` or `environment-not-ready`, and a `message`.
 - Decide in the pipeline whether `not-tested` passes the step. A pipeline that expects a run every time should fail on it.
 
 ## `deployment.waitForVerdict` returns `"needs-review"`
@@ -123,7 +123,7 @@ Check:
 
 ## Legacy functions
 
-`attemptNotifyDeploy` and `pollCiGreenlightStatus` were deprecated in 3.1.0 and are still exported in 3.3.0, so these symptoms apply on every version, current releases included. They report through the legacy `deploy_success` webhook, which [triggers](/loops/overview) never see.
+`attemptNotifyDeploy` and `pollCiGreenlightStatus` were deprecated in 3.1.0 and are still exported in 3.3.0, so these symptoms apply on every version, current releases included. They report through the legacy `deploy_success` webhook, which [loops](/loops/overview) never see.
 
 ### `outcome` is `"skipped"` on `attemptNotifyDeploy`
 

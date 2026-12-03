@@ -80,7 +80,7 @@ It reads your pipeline, shows you the plan, and creates the loop. See [Set up wi
     process.exit(["passed", "not-tested"].includes(verdict.outcome) ? 0 : 1);
     ```
 
-    - `environment.name` is the QA Wolf environment the deploy belongs to. Send the environment's name or one of its aliases; a name nothing matches creates a new environment that no trigger targets.
+    - `environment.name` is the QA Wolf environment the deploy belongs to. Send the environment's name or one of its aliases; a name nothing matches creates a new environment that no loop targets.
     - `deployTarget` is the URL the deploy serves and the address the flows run against.
     - `GIT_COMMIT` and `GIT_BRANCH` are the variables Jenkins sets through the Git plugin. Replace them with the ones your CI system provides.
     - `detectProviderDeploymentId()` reads the CI system's own variables, so a re-run of the job reports a new deployment rather than updating one that already ran. On Jenkins it uses `BUILD_TAG`. On a CI system it does not recognize, compose `providerDeploymentId` yourself from a value that changes on every re-run.
@@ -114,7 +114,7 @@ It reads your pipeline, shows you the plan, and creates the loop. See [Set up wi
   </Step>
 
   <Step title="Verify the integration">
-    Run the pipeline with a new deployment. The step logs the deployment's URL, and the deployment appears on the workspace's deployments page. Once a trigger matches it, a run appears under the environment, and the step waits for the run.
+    Run the pipeline with a new deployment. The step logs the deployment's URL, and the deployment appears on the workspace's deployments page. Once a loop matches it, a run appears under the environment, and the step waits for the run.
   </Step>
 </Steps>
 
@@ -123,7 +123,7 @@ It reads your pipeline, shows you the plan, and creates the loop. See [Set up wi
 `deployment.waitForVerdict` never throws. The script above maps its outcomes to exit codes:
 
 - **`passed`** — every run passed. Exit `0`.
-- **`not-tested`** — no trigger matched the deployment, or a trigger matched and created no run. The result says which, per trigger. The script exits `0`; change that when you expect a run on every deploy.
+- **`not-tested`** — no loop matched the deployment, or a loop matched and created no run. The result says which, per loop. The script exits `0`; change that when you expect a run on every deploy.
 - **`superseded`** — a newer deploy to the same branch and environment replaced the run, and that deploy's step carries the verdict. The script exits `3`, so the stage can be marked as skipped rather than failed.
 - **`needs-review`** — every run finished, and its failures wait for a person to answer QA Wolf's questions on the run page. There is no verdict yet, and it is not a pass. The script exits `1`, and the log carries the run URLs. Once someone answers, the run settles to `passed` or `failed`.
 - **`failed`**, **`run-canceled`**, **`timed-out`** and the transport outcomes — exit `1`. The log carries the run URLs.
@@ -160,9 +160,9 @@ await deployment.reportStatus({
 
 A [Smart Smoke Suite](/smart-smoke-suites) on a deploy with no pull request reads what the deploy changed. QA Wolf reads what changed through its GitHub or GitLab integration. On GitHub it reads merged pull requests, but not commits pushed straight to a branch. It reads nothing of repositories the integration doesn't cover. Send those in `changes`, built from your git history with `deployment.collectDeployChanges`. QA Wolf combines them with what it reads from your code host. See [Sending changes from your CI](/smart-smoke-suites#sending-changes-from-your-ci).
 
-## Create a trigger
+## Create a loop
 
-Reporting a deploy starts nothing on its own. Create a deployment trigger whose conditions match the deployments you now report. See [Loops](/loops/overview).
+Reporting a deploy starts nothing on its own. Create a deploy loop whose conditions match the deployments you now report. See [Loops](/loops/overview).
 
 ## Related
 

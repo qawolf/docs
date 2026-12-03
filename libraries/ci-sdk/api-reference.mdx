@@ -51,7 +51,7 @@ A second argument injects dependencies. Each is optional:
 
 Returns an object with these functions:
 
-- **`deployment.reportStatus`** — reports a deployment. A deployment's first `success` report is what evaluates triggers and starts a run.
+- **`deployment.reportStatus`** — reports a deployment. A deployment's first `success` report is what evaluates loops and starts a run.
 - **`deployment.collectDeployChanges`** — builds a deployment's `changes` from the deploy's commits, carrying ids, with secrets redacted.
 - **`deployment.findLastDeployedCommit`** — reads the commit of an environment's last successful deploy.
 - **`deployment.collectCommitChanges`** — builds a deployment's `changes` from the commits after a given one, without ids or redaction.
@@ -62,7 +62,7 @@ Returns an object with these functions:
 - **`uploadBuild`** — uploads an Android or iOS app build.
 - **`generateSignedUrlForRunInputsExecutablesStorage`** and **`generateSignedUrlForTempTeamStorage`** — signed upload URLs for files a run needs.
 - **`notifyTerminatedEphemeralEnvironment`** — deprecated; performs a promote through the legacy webhook.
-- **`attemptNotifyDeploy`**, **`pollCiGreenlightStatus`** and **`makePollCiGreenlightStatusIterator`** — the [legacy functions](#legacy-functions). They report through the `deploy_success` webhook, which triggers do not see.
+- **`attemptNotifyDeploy`**, **`pollCiGreenlightStatus`** and **`makePollCiGreenlightStatusIterator`** — the [legacy functions](#legacy-functions). They report through the `deploy_success` webhook, which loops do not see.
 
 `detectProviderDeploymentId` is a standalone export rather than a method; see [below](#detectproviderdeploymentid).
 
@@ -111,13 +111,13 @@ console.log(result.deployment.url);
 | --- | --- | --- |
 | `workspaceId` | string | The workspace to report into. Required. |
 | `providerDeploymentId` | string | Your identifier for the deployment. Reports carrying the same one update a single deployment. Required. See [`detectProviderDeploymentId`](#detectproviderdeploymentid). |
-| `status` | `"pending"`, `"success"`, `"failure"` or `"inactive"` | The deployment's lifecycle status. Only the first `success` report evaluates triggers. Required. |
+| `status` | `"pending"`, `"success"`, `"failure"` or `"inactive"` | The deployment's lifecycle status. Only the first `success` report evaluates loops. Required. |
 | `environment` | object | `{ id }` for an existing environment, or `{ name }`, which resolves by alias or name and creates an environment when nothing matches. Required on the first report; later reports may omit it. |
 | `environment.ephemeral` | boolean | With `{ name }` only. `true` for a preview deploy. Defaults to `false`, which creates a permanent environment. |
 | `environment.baseEphemeralEnvironment` | string | With `{ name }` and `ephemeral: true` only. Alias or name of the environment a created ephemeral environment copies from. |
 | `deployTarget` | string | The URL the deployment serves. Required whenever the report creates an environment. |
 | `environmentVariables` | object | String-to-string overrides for the runs this deployment requests. Sending it replaces the stored values; omitting it keeps them. |
-| `service` | string | Which application was deployed, when several deploy into one environment. A trigger's `servicePattern` matches on it. |
+| `service` | string | Which application was deployed, when several deploy into one environment. A loop's `servicePattern` matches on it. |
 | `builds` | string[] | The ids of the builds this deployment ships, at most 20, such as the `build.id` that [`uploadBuild`](#uploadbuild) returns. The runs this deployment starts install them. Omitting it keeps the stored builds. Requires 3.5.0. |
 | `metadata` | object | Details about the deployed revision. Every field is optional. |
 | `metadata.commitSha` | string | The deployed commit. |
@@ -154,7 +154,7 @@ Branch on `outcome`:
 The response carries the deployment only, never the resulting runs. `deployment.waitForVerdict` is how a pipeline learns what the runs decided.
 
 <Note>
-  `outcome: "reported"` means QA Wolf recorded the deployment, not that a trigger matched it. Whether a run starts is decided afterwards, by your [triggers](/loops/overview).
+  `outcome: "reported"` means QA Wolf recorded the deployment, not that a loop matched it. Whether a run starts is decided afterwards, by your [loops](/loops/overview).
 </Note>
 
 ## deployment.collectDeployChanges
@@ -237,7 +237,7 @@ const last = await deployment.findLastDeployedCommit({
 if (last.outcome === "found") console.log(`Last deployed: ${last.commitSha}`);
 ```
 
-The commit is a hint. QA Wolf still decides which changes count for each trigger, from the deploys that trigger already checked, so a range that starts a little early is trimmed.
+The commit is a hint. QA Wolf still decides which changes count for each loop, from the deploys that loop already checked, so a range that starts a little early is trimmed.
 
 ### Parameters
 
@@ -331,7 +331,7 @@ Branch on `outcome`:
 
 ## detectProviderDeploymentId
 
-Composes a `providerDeploymentId` from the variables your CI system already sets. The id is distinct for every job definition and every re-run, so a retried job or a second job deploying alongside the first gets its own deployment rather than reporting into one whose first `success` already evaluated triggers.
+Composes a `providerDeploymentId` from the variables your CI system already sets. The id is distinct for every job definition and every re-run, so a retried job or a second job deploying alongside the first gets its own deployment rather than reporting into one whose first `success` already evaluated loops.
 
 Example:
 
@@ -371,7 +371,7 @@ The helper is optional. `providerDeploymentId` is always required on the report,
 
 ## deployment.waitForVerdict
 
-Blocks until QA Wolf can say whether a deployment's tests passed. Give it the `deployment.id` the report returned; resolving that to the runs the triggers created, and those runs to a status, happens inside.
+Blocks until QA Wolf can say whether a deployment's tests passed. Give it the `deployment.id` the report returned; resolving that to the runs the loops created, and those runs to a status, happens inside.
 
 On GitHub Actions, `qawolf/wait-for-verdict-action` runs this wait as a workflow step. See [GitHub Actions](/deployment-testing/github-actions).
 
@@ -401,8 +401,8 @@ Every field except `deploymentId` is optional. Durations are in milliseconds.
 | --- | --- | --- |
 | `deploymentId` | — | The `deployment.id` from `deployment.reportStatus`. Required. |
 | `timeout` | 2 hours | Whole-operation budget. |
-| `runAppearanceTimeout` | 5 minutes | Gives up if no trigger has produced a run by then. Runs that did appear are still waited on. |
-| `triggerPollInterval` | 3 seconds | Between polls while a trigger is still producing a run. |
+| `runAppearanceTimeout` | 5 minutes | Gives up if no loop has produced a run by then. Runs that did appear are still waited on. |
+| `triggerPollInterval` | 3 seconds | Between polls while a loop is still producing a run. |
 | `runPollInterval` | 30 seconds | Between polls while a run executes. |
 | `maxRetries` | 10 | Network and server-error retries before giving up. |
 | `retryInterval` | 10 seconds | Between those retries. |
@@ -411,8 +411,8 @@ Every field except `deploymentId` is optional. Durations are in milliseconds.
 
 The stages `onProgress` receives, in order:
 
-- **`waiting-for-evaluation`** — QA Wolf has not yet evaluated the deployment's triggers.
-- **`waiting-for-run`** — triggers matched and at least one is still creating a run. Carries `matchedTriggerCount`.
+- **`waiting-for-evaluation`** — QA Wolf has not yet evaluated the deployment's loops.
+- **`waiting-for-run`** — loops matched and at least one is still creating a run. Carries `matchedTriggerCount`.
 - **`waiting-for-verdict`** — every run is known and at least one is still executing. Carries `runs`.
 
 ### Result
@@ -423,7 +423,7 @@ Branch on `outcome`:
 | --- | --- |
 | `"passed"` | Every run QA Wolf started passed. Carries `runs`. |
 | `"failed"` | A run failed, or found a bug that is still open and serious enough to block. Carries `runs` and `blockingBugCount`. |
-| `"not-tested"` | Nothing tested this deployment. Carries `reason` and `triggers`, one note per trigger saying why. |
+| `"not-tested"` | Nothing tested this deployment. Carries `reason` and `triggers`, one note per loop saying why. |
 | `"run-canceled"` | A run was canceled, so there is no verdict. Not a pass. Carries `runs`. |
 | `"superseded"` | A newer deployment to the same branch and environment replaced the run before it finished, so there is no verdict for this deployment. Not a pass. Carries `runs` and `supersededBy` with the replacement's `runId` and `url`. |
 | `"needs-review"` | Every run finished, and its failures wait for a person on the run page. There is no verdict yet. Not a pass. Carries `runs`, where such a run reads `running`. |
@@ -436,7 +436,7 @@ Branch on `outcome`:
 | `"network-error"` | The connection never came back within the retries. |
 | `"invalid-response-body"` | QA Wolf answered with a body the contract rejects. |
 
-`not-tested` is a separate answer from `passed`. A deployment no trigger matched was not tested, which is a different fact from tests passing, and your pipeline decides what it is worth. `reason` is `"no-trigger-matched"` when every trigger was evaluated and none matched, or `"no-run-created"` when a trigger matched and something stopped it from creating a run; each entry in `triggers` then carries `triggerName`, a `message` for the log and, for `no-run-created`, a stable `reason` code to branch on.
+`not-tested` is a separate answer from `passed`. A deployment no loop matched was not tested, which is a different fact from tests passing, and your pipeline decides what it is worth. `reason` is `"no-trigger-matched"` when every loop was evaluated and none matched, or `"no-run-created"` when a loop matched and something stopped it from creating a run; each entry in `triggers` then carries `triggerName`, a `message` for the log and, for `no-run-created`, a stable `reason` code to branch on.
 
 `needs-review` means a person must answer before QA Wolf can decide: QA Wolf does not call a run passed or failed while a failure still waits for a diagnosis. The wait returns as soon as only a person can move the run, either because QA Wolf asked a question about each failure without a diagnosis or because the workspace does not investigate runs. Each run's `runUrl` takes your build log to the run page, where someone answers the questions. After that the run settles to `passed` or `failed`. The example above exits `1` on it.
 
@@ -451,7 +451,7 @@ Each entry in `runs`:
 | `status` | `"queued"`, `"running"`, `"passed"`, `"failed"`, `"canceled"` or `"superseded"`. Terminal on every outcome except `timed-out` and `needs-review`, where a run waiting for a person reads `"running"`. |
 | `blockingBugCount` | Open bugs serious enough to block the build. |
 | `supersededBy` | The replacing run's `runId` and `url`. Present only when `status` is `"superseded"`. |
-| `triggerName` | The trigger that created the run. |
+| `triggerName` | The loop that created the run. |
 
 `DeploymentVerdict`, `VerdictRun`, `VerdictStage`, `TriggerNote` and `NotTestedReason` are the exported types. The same shape is published as `deploymentVerdictSchema` in `@qawolf/api-contracts`.
 
@@ -688,10 +688,10 @@ await fetch(signed.uploadUrl, {
 ## Legacy functions
 
 <Warning>
-  `attemptNotifyDeploy` and `pollCiGreenlightStatus` report through the legacy `deploy_success` webhook, which feeds [legacy triggers](/legacy-triggers/overview) only. A [trigger](/loops/overview) never sees a deployment they send. They were deprecated in 3.1.0 and are still exported in 3.6.0: legacy describes the path they report through, not an old version of the package. They keep working unchanged, print no warning, and have no removal date. A new integration uses `deployment.reportStatus` and `deployment.waitForVerdict`.
+  `attemptNotifyDeploy` and `pollCiGreenlightStatus` report through the legacy `deploy_success` webhook, which feeds [legacy triggers](/legacy-triggers/overview) only. A [loop](/loops/overview) never sees a deployment they send. They were deprecated in 3.1.0 and are still exported in 3.6.0: legacy describes the path they report through, not an old version of the package. They keep working unchanged, print no warning, and have no removal date. A new integration uses `deployment.reportStatus` and `deployment.waitForVerdict`.
 </Warning>
 
-Moving a pipeline off them: `deploymentType` becomes `environment.name`; `branch` and `sha` move into `metadata`; `providerDeploymentId` is new and required, and subsumes `deduplicationKey`; `hostingService` disappears, since the code host comes from your integration; `variables` becomes `environmentVariables`. There is no `skipped` outcome, because whether a trigger matched is not known at report time; `deployment.waitForVerdict` answers `not-tested` instead.
+Moving a pipeline off them: `deploymentType` becomes `environment.name`; `branch` and `sha` move into `metadata`; `providerDeploymentId` is new and required, and subsumes `deduplicationKey`; `hostingService` disappears, since the code host comes from your integration; `variables` becomes `environmentVariables`. There is no `skipped` outcome, because whether a loop matched is not known at report time; `deployment.waitForVerdict` answers `not-tested` instead.
 
 ### attemptNotifyDeploy
 

@@ -1,11 +1,11 @@
 ---
 title: "Deployments"
-description: "What a deployment carries when it reaches QA Wolf, how it resolves to an environment and a pull request, and the verdict recorded for each trigger."
+description: "What a deployment carries when it reaches QA Wolf, how it resolves to an environment and a pull request, and the verdict recorded for each loop."
 sidebarTitle: "Deployments"
 keywords: "deployment, environment name, deploy target, preview environment, transient environment, ephemeral, pull request, trigger evaluation, trigger did not fire, no run for my deploy"
 ---
 
-A deployment trigger fires on a deployment QA Wolf received. Deployments arrive through the [GitHub](/deployment-testing/github) or [GitLab](/deployment-testing/gitlab) integration, or through [`deployment.reportStatus`](/deployment-testing/webhook).
+A deploy loop fires on a deployment QA Wolf received. Deployments arrive through the [GitHub](/deployment-testing/github) or [GitLab](/deployment-testing/gitlab) integration, or through [`deployment.reportStatus`](/deployment-testing/webhook).
 
 ## What a deployment carries
 
@@ -19,15 +19,15 @@ A deployment trigger fires on a deployment QA Wolf received. Deployments arrive 
 | Pull request | Resolved from the deployed commit | Resolved from the deployed commit | `metadata.repository` with `metadata.pullRequestNumber` or `metadata.commitSha` |
 | Service | Not reported | Not reported | `service` |
 
-A deployment names a service when several applications deploy into one environment, or when one pipeline ships more than one build — an Android and an iOS build, say. `service` is what tells those deploys apart, and it is what a trigger's `servicePattern` matches on. A deployment that names no service never matches a trigger carrying a service pattern.
+A deployment names a service when several applications deploy into one environment, or when one pipeline ships more than one build — an Android and an iOS build, say. `service` is what tells those deploys apart, and it is what a loop's `servicePattern` matches on. A deployment that names no service never matches a loop carrying a service pattern.
 
-On `deployment.reportStatus`, the branch comes only from `metadata.ref`. A report with no `ref`, or with a commit sha as its `ref`, has no branch, and never matches a trigger's `branchPattern`.
+On `deployment.reportStatus`, the branch comes only from `metadata.ref`. A report with no `ref`, or with a commit sha as its `ref`, has no branch, and never matches a loop's `branchPattern`.
 
 ## Environment
 
 QA Wolf matches the environment name against the workspace's environments by alias or by slugified name. When nothing matches, it creates a new environment under that name.
 
-A pipeline sending `prod-us` while the QA Wolf environment is named `production` creates a second environment that no trigger targets. Make the pipeline send the QA Wolf environment's name, or add the name it sends as an alias.
+A pipeline sending `prod-us` while the QA Wolf environment is named `production` creates a second environment that no loop targets. Make the pipeline send the QA Wolf environment's name, or add the name it sends as an alias.
 
 The preview flag decides what kind of environment gets created. A preview environment is torn down when its pull request closes. A permanent one is not. The flag defaults to permanent on every path, so a preview deploy that omits it leaves a permanent environment behind, once per pull request.
 
@@ -35,7 +35,7 @@ A `deployment.reportStatus` report that would create an environment needs `deplo
 
 ## Previews
 
-Each pull request needs its own environment name (`preview/pr-42`, `review/pr-42`) and its own deploy target URL. A shared environment name puts every pull request into the same QA Wolf environment. A shared URL under per-pull-request names passes silently: the trigger matches and the run executes against whatever was deployed last.
+Each pull request needs its own environment name (`preview/pr-42`, `review/pr-42`) and its own deploy target URL. A shared environment name puts every pull request into the same QA Wolf environment. A shared URL under per-pull-request names passes silently: the loop matches and the run executes against whatever was deployed last.
 
 ## Pull request
 
@@ -43,27 +43,27 @@ Linking a deployment to its pull request requires a connected GitHub or GitLab i
 
 ## Evaluation
 
-A deployment's first `success` status evaluates every trigger in the workspace. No later status does, and a trigger created or resumed afterwards is not evaluated against it. To evaluate a `deployment.reportStatus` deploy again, report it under a new `providerDeploymentId`.
+A deployment's first `success` status evaluates every loop in the workspace. No later status does, and a loop created or resumed afterwards is not evaluated against it. To evaluate a `deployment.reportStatus` deploy again, report it under a new `providerDeploymentId`.
 
-QA Wolf records one verdict per trigger. `deployment.listTriggerEvaluations` returns them.
+QA Wolf records one verdict per loop. `deployment.listTriggerEvaluations` returns them.
 
 | State | Meaning |
 | --- | --- |
-| `not-evaluated` | No verdicts were recorded. No `success` status has arrived, evaluation is still in progress, the environment was terminated, or the workspace had no active trigger when the deploy succeeded. |
-| `evaluated` | One verdict per trigger that existed at the time. |
+| `not-evaluated` | No verdicts were recorded. No `success` status has arrived, evaluation is still in progress, the environment was terminated, or the workspace had no active loop when the deploy succeeded. |
+| `evaluated` | One verdict per loop that existed at the time. |
 
 | Verdict | Meaning |
 | --- | --- |
-| `not-considered`, `trigger-paused` | The trigger was paused. |
-| `not-considered`, `not-a-deployment-trigger` | The trigger is a schedule. |
+| `not-considered`, `trigger-paused` | The loop was paused. |
+| `not-considered`, `not-a-deployment-trigger` | The loop runs on a schedule. |
 | `did-not-match` | A condition failed. Each condition is listed as `matched` or `did-not-match`, and each failure carries a reason. |
-| `matched` | The trigger fired. The verdict carries a run outcome. |
+| `matched` | The loop fired. The verdict carries a run outcome. |
 
 | Run outcome | Meaning |
 | --- | --- |
-| `ran` | Names the run the trigger created. |
+| `ran` | Names the run the loop created. |
 | `starting` | Run creation is in progress. |
 | `did-not-run` | Carries a reason and a message. For a Smart Smoke Suite, the reasons are listed under [When no run starts](/smart-smoke-suites#when-no-run-starts). `supersededByRunId` names a run an earlier delivery of the same deployment already created. |
 | `unknown` | No record of what followed the match. |
 
-Verdicts are a snapshot. Editing or deleting a trigger later does not change them. A verdict with no trigger id belongs to a trigger deleted since.
+Verdicts are a snapshot. Editing or deleting a loop later does not change them. A verdict with no loop id belongs to a loop deleted since.
