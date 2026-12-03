@@ -27,6 +27,7 @@ These phrases showed up repeatedly and add nothing. Delete them; the sentence us
 - "Current" / "currently" as a reflexive hedge ("Current `GetInboxOptions`," "the current code exposes this," "there is no top-level helper today"). If something is genuinely unstable, say so specifically (e.g. an `<Info>` callout: "This may change before v1") — don't hedge every heading by default.
 - "It's worth noting that...", "This is because...", "Reach for X when..." as a soft substitute for a direct instruction.
 - Throat-clearing about the document itself: "This page explains...", "The sections below describe..." — cut it, start with the actual content.
+- An opening paragraph that repeats the `description`. Mintlify shows the description under the title, so the first thing on the page already says it. Start with what the description doesn't say, and when a paragraph would only restate it, cut it. A `<Check>` right below says the prerequisite, not the description again.
 - First-person "we"/"us" where QA Wolf is the product (found in lint-rules.mdx: "ask, and we will look at adding it"). See rule 19 — the product is third person, the service team is not.
 
 ## 3. One idea per sentence
