@@ -223,7 +223,7 @@ Shipping both platforms into one environment needs two loops, one per `servicePa
 
 `deployTargetPattern` matches on the deploy target URL, which a mobile build has none of, so it is not a way to tell builds apart.
 
-See [Trigger fields](/loops/reference) for every condition and for the action that selects which flows run.
+See [Loop fields](/loops/reference) for every condition and for the action that selects which flows run.
 
 <Tip>
   You can create and manage loops from your own coding agent instead of the **Loops** page. Add the [QA Wolf MCP](/qawolf-mcp) and ask it to set up the loops for your mobile environments. It can also list recent deployments and show why a loop did or did not fire.
@@ -270,7 +270,7 @@ The flow installs the run's build of that app: the deployment's build, or else t
 ## Related
 
 - [Upload builds](/upload-builds) — every way to upload a build, and how to move from legacy uploads.
-- [Loops](/loops/overview) and [Trigger fields](/loops/reference)
+- [Loops](/loops/overview) and [Loop fields](/loops/reference)
 - [Deployments](/loops/deployments) — how a deployment resolves to an environment, and the verdict per loop.
 - [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference)
 - [Legacy build uploads](/legacy-build-uploads)

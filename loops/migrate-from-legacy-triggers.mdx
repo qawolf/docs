@@ -10,7 +10,7 @@ keywords: "legacy triggers, trigger migration, move off legacy triggers, deploy_
 ## What changes
 
 - **Where automation lives.** A legacy trigger sits on one environment, so covering staging and production takes one in each. A loop sits on the workspace, so one loop can cover staging, production and every preview environment.
-- **How deploys are matched.** A legacy deployment trigger matched an opaque deployment type your pipeline sent. A loop matches what the deploy actually carries: its environment, URL, branch, repository and service. See [Trigger fields](/loops/reference).
+- **How deploys are matched.** A legacy deployment trigger matched an opaque deployment type your pipeline sent. A loop matches what the deploy actually carries: its environment, URL, branch, repository and service. See [Loop fields](/loops/reference).
 - **Who manages it.** You create, edit and pause loops yourself, on the workspace's **Loops** page, through the API and CLI, or through your coding agent.
 
 Loops also add things legacy triggers can't express, such as schedules that run on weekdays only, and a Smart Smoke Suite for pull requests.
@@ -24,7 +24,7 @@ The recommended path is to let your coding agent do the migration through the [Q
 </Check>
 
 <Steps>
-  <Step title="Ask your agent to migrate your triggers">
+  <Step title="Ask your agent to migrate your legacy triggers">
     Example:
 
     ```text
@@ -41,7 +41,7 @@ The recommended path is to let your coding agent do the migration through the [Q
     The agent creates the replacement loops, then pauses the legacy triggers they replace. Nothing is deleted. See [When legacy triggers stop](#when-legacy-triggers-stop) for the order.
   </Step>
   <Step title="Confirm the first runs">
-    Check that each schedule's next run time is right. For deploy loops, the next real deploy should produce a run.
+    Check that each schedule's next run time is right. For loops that start on deploys, the next real deploy should produce a run.
   </Step>
 </Steps>
 
@@ -50,7 +50,7 @@ The recommended path is to let your coding agent do the migration through the [Q
 - **Times and timezones.** Each schedule shows the time and timezone it will run in. Confirm them.
 - **Weekend runs.** The plan may suggest running hourly and daily schedules on weekdays only. It calls that change out, so say so if you want to keep weekend runs.
 - **What runs.** A legacy trigger with no tags ran every flow in its environment. A loop has to name a tag or a list of flows, so pick one. A tag lets flows tagged later join.
-- **Deploy loops created together.** Every legacy deployment trigger has a replacement in the plan, or a decision to drop it. See [When legacy triggers stop](#when-legacy-triggers-stop).
+- **Replacements created together.** Every legacy deployment trigger has a replacement in the plan, or a decision to drop it. See [When legacy triggers stop](#when-legacy-triggers-stop).
 - **Pipeline changes.** Any change your deploy pipeline needs, and which legacy triggers stay on until that change ships. See [Move your deploy reporting first](#move-your-deploy-reporting-first).
 - **Behavior changes.** Anything that won't work exactly as before, such as on-demand pull request testing becoming automatic. See [What doesn't map one to one](#what-doesnt-map-one-to-one).
 
@@ -60,10 +60,10 @@ If you don't use a coding agent, you can follow the same steps by hand. You crea
 
 <Steps>
   <Step title="Move your schedules">
-    For each legacy schedule, create the new scheduled loop, then pause the legacy schedule. You can do this one schedule at a time. See [Schedules](#schedules).
+    For each legacy schedule, create a loop on the same schedule, then pause the legacy schedule. You can do this one schedule at a time. See [Schedules](#schedules).
   </Step>
-  <Step title="Create every replacement deploy loop">
-    Create one deploy loop for each legacy deployment trigger, all in one sitting. See [How legacy setups map](#how-legacy-setups-map) and [When legacy triggers stop](#when-legacy-triggers-stop).
+  <Step title="Create every replacement for a legacy deployment trigger">
+    Create one loop for each legacy deployment trigger, all in one sitting. See [How legacy setups map](#how-legacy-setups-map) and [When legacy triggers stop](#when-legacy-triggers-stop).
   </Step>
   <Step title="Change how your pipeline reports deploys">
     See [Move your deploy reporting first](#move-your-deploy-reporting-first).
@@ -80,11 +80,11 @@ If you don't use a coding agent, you can follow the same steps by hand. You crea
 
 Only one thing switches legacy triggers off on its own: the first active loop that runs on deploys. From then on, GitHub deployment events for your workspace go to your loops instead of to legacy deployment triggers and legacy PR testing. Pausing every loop that runs on deploys switches them back.
 
-- **Legacy deployment triggers fed by GitHub deployment events stop running** at that moment, replaced or not. Create every replacement deploy loop in one sitting, so none is missing once the first is active. Any you haven't replaced leave a gap.
-- **Legacy schedules keep running until you pause them.** A scheduled loop doesn't switch anything, so you can move schedules one at a time. Create the new schedule, then pause the legacy one, or both run.
+- **Legacy deployment triggers fed by GitHub deployment events stop running** at that moment, replaced or not. Create every replacement loop in one sitting, so none is missing once the first is active. Any you haven't replaced leave a gap.
+- **Legacy schedules keep running until you pause them.** A loop on a schedule doesn't switch anything, so you can move schedules one at a time. Create the new schedule, then pause the legacy one, or both run.
 - **Legacy deployment triggers fed by `deploy_success` keep running until you pause them.** Pause each one once your pipeline reports deploys the new way and a real deploy has started runs through the new loops.
 
-If one legacy deployment trigger can't be mapped, resolve it before any deploy loop is created.
+If one legacy deployment trigger can't be mapped, resolve it before any replacement loop is created.
 
 ## Move your deploy reporting first
 
@@ -247,15 +247,15 @@ If your deploys already create GitHub or GitLab deployments, and QA Wolf's integ
 
 For any other interval, ask your QA Wolf team.
 
-### Deployment triggers
+### Legacy deployment triggers
 
-Each legacy deployment trigger becomes a deploy loop that matches the same deploys. Usually that means its environment, plus its repository when the legacy trigger was limited to one. Its tags, failure investigation setting and run concurrency limit carry across.
+Each legacy deployment trigger becomes a loop that matches the same deploys. Usually that means its environment, plus its repository when the legacy trigger was limited to one. Its tags, failure investigation setting and run concurrency limit carry across.
 
-A legacy trigger limited to several branch patterns becomes one brace list, such as `{main,hotfix/*}`. Legacy branch patterns were case-sensitive, and loop patterns ignore case. See [Trigger fields](/loops/reference#deployment-conditions).
+A legacy trigger limited to several branch patterns becomes one brace list, such as `{main,hotfix/*}`. Legacy branch patterns were case-sensitive, and loop patterns ignore case. See [Loop fields](/loops/reference#deployment-conditions).
 
 ### PR testing and adaptive flow selection
 
-- **The PR testing button** becomes automatic PR testing: a deploy loop for your preview deploys that runs a [Smart Smoke Suite](/smart-smoke-suites). Tests run on every matching preview deploy instead of when someone presses the button.
+- **The PR testing button** becomes automatic PR testing: a loop on your preview deploys that runs a [Smart Smoke Suite](/smart-smoke-suites). Tests run on every matching preview deploy instead of when someone presses the button.
 - **Adaptive flow selection** becomes a Smart Smoke Suite on a loop for preview deploys. A tag limit on the legacy trigger becomes an instruction to the Smart Smoke Suite.
 
 Both need a connected GitHub or GitLab integration covering the deploying repository. See [PR testing](/deployment-testing/pr-testing).
@@ -266,8 +266,8 @@ The agent stops and asks about these rather than guessing. Ask your QA Wolf team
 
 - A schedule interval none of the above covers, such as every 90 minutes or every 5 hours.
 - A deployment type that mixes an environment with something else, such as `staging-smoke`.
-- A deployment trigger whose branch patterns mix branches to include with branches to exclude.
-- A deployment trigger that ran when someone added a label to a pull request.
+- A legacy deployment trigger whose branch patterns mix branches to include with branches to exclude.
+- A legacy deployment trigger that ran when someone added a label to a pull request.
 
 ## FAQ
 
@@ -281,7 +281,7 @@ You can create the loops yourself on the **Loops** page, or your QA Wolf team ca
 
 ### Will I lose runs or coverage during the switch?
 
-Not when every replacement deploy loop is created in one sitting, and each legacy trigger is paused only after its replacement works. A schedule can run twice in the short window between its replacement being created and the legacy schedule being paused.
+Not when every replacement loop is created in one sitting, and each legacy trigger is paused only after its replacement works. A schedule can run twice in the short window between its replacement being created and the legacy schedule being paused.
 
 ### What happens to my legacy triggers?
 
@@ -293,4 +293,4 @@ Yes. Pause the new loops, then resume the legacy ones. Pausing every loop that r
 
 ### How do I know it worked?
 
-Each schedule shows its next run time on the loop's page. For a deploy loop, the next real deploy should produce a run. If it doesn't, [Deployments](/loops/deployments#evaluation) explains how to see why the loop didn't fire.
+Each schedule shows its next run time on the loop's page. For a loop that starts on deploys, the next real deploy should produce a run. If it doesn't, [Deployments](/loops/deployments#evaluation) explains how to see why the loop didn't fire.

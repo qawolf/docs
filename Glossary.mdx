@@ -75,7 +75,7 @@ QA Wolf will attempt to run a flow up to three times: the first attempt runs all
 
 ## Tag
 
-A **tag** groups flows so a trigger can run them together, and so a Run Rule can order or co-schedule every flow carrying it. Tags are intended to express **run intent** (test type, expected duration) rather than application structure — QA Wolf runs with full concurrency by default, so organizing flows by feature area rarely adds value.
+A **tag** groups flows so a loop can run them together, and so a Run Rule can order or co-schedule every flow carrying it. Tags are intended to express **run intent** (test type, expected duration) rather than application structure — QA Wolf runs with full concurrency by default, so organizing flows by feature area rarely adds value.
 
 ## Run Rule
 
@@ -83,21 +83,21 @@ A **Run Rule**, defined in your repository's `rules.yaml`, orders flows (`run-af
 
 ## Schedule
 
-A **schedule** is a trigger that fires in one environment every few hours, days, weeks, or months. Hourly and daily schedules can be limited to chosen days of the week. To run flows when a build deploys, use a deployment trigger instead. See [Loops](/loops/overview).
+A **schedule** starts a loop in one environment every few hours, days, weeks, or months. Hourly and daily schedules can be limited to chosen days of the week. To run flows when a build deploys, start the loop on deploys instead. See [Loops](/loops/overview).
 
 ## Loop
 
-A **loop** is what the app calls a [trigger](#trigger).
-
-## Trigger
-
-A **trigger** tells QA Wolf what to do when something happens: a deploy, a schedule, a pull request, or a QA Wolf bug, blocker, or request. Each time it fires, it runs a set of flows or starts a QA Wolf AI session with your instructions. Triggers belong to the workspace, so one trigger can cover every environment a deployment reaches. The app calls a trigger a **loop**.
+A **loop** tells QA Wolf what to do when something happens: a deploy, a schedule, a pull request, or a QA Wolf bug, blocker, or request. Each time it fires, it runs a set of flows or starts a QA Wolf AI session with your instructions. Loops belong to the workspace, so one loop can cover every environment a deployment reaches.
 
 <Note>
   Older workspaces may still run legacy triggers, which attach to a single environment. See [Legacy triggers](/legacy-triggers/overview).
 </Note>
 
 See [Loops](/loops/overview).
+
+## Trigger
+
+As a noun, **trigger** means a legacy trigger, the per-environment automation that [loops](#loop) replaced. See [Legacy triggers](/legacy-triggers/overview). The API and CLI call a loop a trigger, through `trigger.*`.
 
 ## PR testing
 
