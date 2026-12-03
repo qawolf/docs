@@ -5,15 +5,11 @@ description: "Definitions of QA Wolf's terms, grouped by workspace, flow, run, a
 
 ## Workspace
 
-A **workspace** is the top-level container in QA Wolf. Its environments, flows, loops, and settings all live inside it.
-
-### Build
-
-A [**build**](/upload-builds) is an iOS `.ipa`, or an Android `.apk` or `.aab`, that you upload to QA Wolf. Mobile flows install a build of your app rather than opening a URL, and each run records which build it installed.
+**Workspaces** are the top level of QA Wolf. A workspace holds your environments, flows, loops, and settings.
 
 ### Coverage map
 
-The [**coverage map**](/product-mapping) shows the flows in an environment and the groups they're in, so you can see the shape of your coverage and find its gaps. The agent drafts it by exploring your app and proposing a group for each main area and a flow for each user journey, before any flow has test code.
+[**Coverage maps**](/product-mapping) show the flows in an environment and the groups they're in, so you can see the shape of your coverage and find its gaps. The agent drafts one by exploring your app and proposing a group for each main area and a flow for each user journey, before any flow has test code.
 
 ### Environment
 
@@ -31,7 +27,7 @@ A **flow** is a sequence of tests that checks one user journey in your app. Flow
 
 ### Arrange-Act-Assert (AAA)
 
-[**Arrange-Act-Assert**](/anatomy-of-a-flow) is the format QA Wolf flows follow. The tests inside a flow divide into three parts:
+QA Wolf flows follow [**Arrange-Act-Assert**](/anatomy-of-a-flow), which divides the tests inside a flow into three parts:
 
 - **Arrange** — sets up state before the interaction.
 - **Act** — performs the interaction being tested.
@@ -39,15 +35,15 @@ A **flow** is a sequence of tests that checks one user journey in your app. Flow
 
 ### Tag
 
-A [**tag**](/tags) groups flows so a loop can run them together and a Run Rule can order or co-schedule them. Tag flows by the kind of run they belong in, such as their test type or how long they take, rather than by feature area. QA Wolf runs flows with full concurrency by default, so grouping them by feature rarely adds anything.
+[**Tags**](/tags) group flows so a loop can run them together and a Run Rule can order or co-schedule them. Tag flows by the kind of run they belong in, such as their test type or how long they take, rather than by feature area. QA Wolf runs flows with full concurrency by default, so grouping them by feature rarely adds anything.
 
 ### Test
 
-A **test** checks one behavior or step in your app. A flow's tests together check a whole user journey.
+**Tests** check one behavior or step in your app, and a flow's tests together check a whole user journey.
 
 ## Run
 
-A **run** is one execution of one or more flows. You start a run by hand, or a loop starts it. QA Wolf records the results of every flow in the run, and the run ends in one of three statuses:
+A **run** executes one or more flows, started by you or by a loop. QA Wolf records the results of every flow in it, and the run ends in one of three statuses:
 
 - **Completed** — every flow in the run passed or was marked as not needing investigation.
 - **Needs investigation** — one or more flows failed and haven't been resolved.
@@ -57,11 +53,11 @@ A failed flow is resolved once it passes on a later attempt, the flow is fixed a
 
 ### Attempt
 
-An **attempt** is one try at a flow within a run. QA Wolf attempts a failed flow up to three times, so a one-off failure such as a flake doesn't fail the run. The first attempt runs every flow at once, the second retries failures in batches of five, and the third runs what still fails one at a time, which shows whether the environment is at fault. Each attempt has its own video, logs, and results.
+QA Wolf gives a failed flow up to three **attempts** in a run, so a one-off failure such as a flake doesn't fail the run. The first attempt runs every flow at once, the second retries failures in batches of five, and the third runs what still fails one at a time, which shows whether the environment is at fault. Each attempt has its own video, logs, and results.
 
 ### Run Rule
 
-A [**Run Rule**](/Run-Rules), defined in your repository's `rules.yaml`, orders flows (`run-after`, `run-before`) or co-schedules them (`run-with`, `run-without`). A rule names flows or tags. By default, when an earlier flow fails, the later flows are marked failed without running, which keeps the failure list on the root cause.
+[**Run Rules**](/Run-Rules) order the flows in a run (`run-after`, `run-before`) or co-schedule them (`run-with`, `run-without`), whether you or a loop started it. You define them in your repository's `rules.yaml`, where each rule names flows or tags. By default, when an earlier flow fails, the later flows are marked failed without running, which keeps the failure list on the root cause.
 
 ## Loop
 
@@ -69,4 +65,4 @@ A [**loop**](/loops/overview) tells QA Wolf what to do when something happens: a
 
 ### Legacy trigger
 
-A [**legacy trigger**](/legacy-triggers/overview) is the automation that came before loops. Each one belongs to a single environment. Older workspaces may still run legacy triggers until they [move to loops](/loops/migrate-from-legacy-triggers).
+Before loops, each environment ran its own [**legacy triggers**](/legacy-triggers/overview). Older workspaces may still run them until they [move to loops](/loops/migrate-from-legacy-triggers).
