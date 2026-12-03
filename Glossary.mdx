@@ -11,6 +11,10 @@ A **workspace** is the top-level container in QA Wolf. Its environments, flows, 
 
 A [**build**](/upload-builds) is an iOS `.ipa`, or an Android `.apk` or `.aab`, that you upload to QA Wolf. Mobile flows install a build of your app rather than opening a URL, and each run records which build it installed.
 
+### Coverage map
+
+The [**coverage map**](/product-mapping) shows the flows in an environment and the groups they're in, so you can see the shape of your coverage and find its gaps. The agent drafts it by exploring your app and proposing a group for each main area and a flow for each user journey, before any flow has test code.
+
 ### Environment
 
 An **environment** is one version of your app that QA Wolf tests, such as development, staging, or production. Each environment has its own flows and its own settings, such as variables (the base URL, users, etc.) and concurrency.
@@ -34,14 +38,6 @@ A **flow** is a sequence of tests that checks one user journey in your app. Flow
 - **Arrange** — sets up state before the interaction.
 - **Act** — performs the interaction being tested.
 - **Assert** — verifies the expected outcome.
-
-### Coverage map
-
-The [**coverage map**](/product-mapping) is the visual form of a coverage outline. It shows the flows in an environment and the groups they're in, so you can see the shape of your coverage and find its gaps.
-
-### Coverage outline
-
-A [**coverage outline**](/product-mapping) is the set of groups and flow stubs that define what to test in an environment. The agent produces one by exploring your app and proposing a group for each main area and a flow for each user journey. An outline records scope, and holds no test code until the flows are created.
 
 ### Tag
 
@@ -80,15 +76,3 @@ A [**loop**](/loops/overview) tells QA Wolf what to do when something happens: a
 ### Legacy trigger
 
 A [**legacy trigger**](/legacy-triggers/overview) is the automation that came before loops. Each one belongs to a single environment. Older workspaces may still run legacy triggers until they [move to loops](/loops/migrate-from-legacy-triggers).
-
-### PR testing
-
-[**PR testing**](/deployment-testing/pr-testing) is a loop that runs your flows on every pull request, against its preview deploy, and reports the result on the pull request: as checks on GitHub, and as a commit status on GitLab. It needs a GitHub or GitLab integration covering the repository that deploys.
-
-### Schedule
-
-A [**schedule**](/loops/overview#when) starts a loop in one environment every few hours, days, weeks, or months. An hourly or daily schedule can be limited to chosen days of the week.
-
-### Smart Smoke Suite
-
-A [**Smart Smoke Suite**](/smart-smoke-suites) is a loop that has the QA Wolf agent pick the flows a deploy affects, instead of running flows you named in advance. The agent reads what the deploy changed, from its pull request or from what reached the environment since its previous deploy. When no flow is affected, no run starts.
