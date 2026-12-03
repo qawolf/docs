@@ -5,7 +5,7 @@ sidebarTitle: "Loops"
 keywords: "Test each pull request, Nightly regression, Fix new bugs, UX review, full regression, triggers, describe a loop, loop description, automatic test runs, run on deploy, PR testing, nightly runs, deployment trigger, scheduled trigger, Smart Smoke Suite, Run AI, Run now, run history, automation, QA Wolf events, bug events, pull request events, rate limits, MCP, runNow, listFirings"
 ---
 
-A loop starts work in QA Wolf whenever something happens, so your flows keep up with every pull request and deploy without anyone starting a run. Each loop has two parts:
+A loop tells QA Wolf what to do when something happens, such as running your flows each time you deploy. Each loop has two parts:
 
 - **When** — what starts it: a deploy, a pull request, a schedule, or a QA Wolf bug, blocker, or request.
 - **Then** — what QA Wolf does: run your flows, or give QA Wolf's agent a task.
@@ -16,27 +16,27 @@ Loops belong to the workspace, so one loop can cover staging, production, and ev
 
 ### Test every pull request
 
-A loop on your pull request previews runs the flows each pull request could affect, on its preview, before it merges, and reports the result on the pull request. QA Wolf picks the flows from the pull request's changes with a [Smart Smoke Suite](/smart-smoke-suites). Start from **Test each pull request**. It needs a preview deploy per pull request and a GitHub or GitLab integration; see [PR testing](/deployment-testing/pr-testing).
+When a pull request's preview deploys, a loop can run the flows the change could affect against it, and post the result on the pull request. QA Wolf reads the pull request to pick the flows, which is called a [Smart Smoke Suite](/smart-smoke-suites). You need a preview environment for each pull request and the GitHub or GitLab integration. See [PR testing](/deployment-testing/pr-testing).
 
 ### Test every deploy
 
-A loop on deploys to an environment, such as staging, runs the flows you pick, or a Smart Smoke Suite, against each new deploy there. Start from **Smart smoke suite**, or from **Blank slate** to pick the flows yourself. Your deploys need to reach QA Wolf; see [Deployments](/loops/deployments). For a mobile app, each build your pipeline uploads counts as a deploy; see [Mobile build testing](/mobile-build-testing).
+When you deploy to an environment, such as staging, a loop can run your flows against it: the flows you choose, or a Smart Smoke Suite of the flows the deploy could affect. QA Wolf hears about each deploy from GitHub, GitLab, or your pipeline. See [Deployments](/loops/deployments). Each mobile build your pipeline uploads counts as a deploy. See [Mobile build testing](/mobile-build-testing).
 
 ### Run your full suite on a schedule
 
-A schedule loop runs the flows you pick at any interval you want, such as your whole suite every night. Start from **Nightly regression**.
+A loop can run the flows you choose on a schedule, such as your whole suite every night.
 
 ### Send new bugs to your coding agent
 
-When QA Wolf reports a bug, a loop can send it to your coding agent, which fixes the code in a pull request. QA Wolf then runs the bug's flows on the pull request's preview and shows the result on the bug. Start from **Fix new bugs**, once your coding agent is set up; see [Fix bugs with your coding agent](/fix-bugs-with-your-coding-agent).
+When QA Wolf reports a bug, a loop can send it to your coding agent, which fixes the code and opens a pull request. QA Wolf then runs the bug's flows on that pull request's preview to check the fix. See [Fix bugs with your coding agent](/fix-bugs-with-your-coding-agent).
 
 ### Give QA Wolf's agent a recurring job
 
-A loop can give QA Wolf's agent a task in your own words each time it fires, such as finding the week's flakiest flows, checking which open bugs still reproduce, or reviewing the UX of your app's main tasks. Start from **UX review**, which runs every Monday, or see [Run AI](#run-ai).
+A loop can also give QA Wolf's agent a task in your own words, such as finding the week's flakiest flows, checking which open bugs still happen, or trying your app's main tasks as a new user would and reporting each UX problem it hits. See [Run AI](#run-ai).
 
 ## Create a loop
 
-Describe the loop you want, or start from one of the starting points above. To have your coding agent set up deploy and pull request testing from your pipeline, see [Set up with your agent](/deployment-testing/set-up-with-your-agent).
+Describe the loop you want in a sentence, or start from one of QA Wolf's ready-made loops, which cover most of the goals above, and change what you need. To have your coding agent set up deploy and pull request testing from your pipeline, see [Set up with your agent](/deployment-testing/set-up-with-your-agent).
 
 ### Describe a loop
 
@@ -46,7 +46,7 @@ Describe what the loop should do, and QA Wolf fills in its name, **When**, and *
 Every weekday at 9:30am New York time, check that the dashboard and the Runs page load, and tell me what looks broken.
 ```
 
-When QA Wolf writes a loop's Run AI instructions, a `/smart-smoke-suite` command included, the loop is created paused. Read the instructions, then turn the loop on. Creating it makes you its [owner](#owner). A loop that runs specific flows is created enabled.
+A loop that gives QA Wolf's agent a task, a Smart Smoke Suite included, is created paused, so you can read the instructions QA Wolf wrote before you turn it on. Creating it makes you its [owner](#owner). A loop that runs the flows you choose is created on.
 
 ### Run now
 
@@ -113,7 +113,7 @@ A loop's **Run history** has one row per firing, newest first, with the run or s
 
 ## Use loops well
 
-- Run your full suite often, on a schedule and before each release, alongside a Smart Smoke Suite on each pull request. The pull request loop runs only the flows a change could affect, which keeps each pull request fast, and the schedule loop still runs everything.
+- Run a Smart Smoke Suite on each pull request, and your full suite on a schedule and before each release. Each pull request then runs only the flows it could affect, which keeps it fast, and the schedule still runs everything.
 - Pick flows by [tag](#tags), so a flow tagged later joins every loop that names its tag.
 - When Android and iOS builds report into one environment, give each platform its own loop, with a service condition.
 
