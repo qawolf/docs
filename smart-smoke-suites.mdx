@@ -1,7 +1,7 @@
 ---
 title: "Smart Smoke Suites"
 description: "Let a loop use the QA Wolf agent to pick and run the flows affected by each deploy, from its pull request or from what changed since the environment's last deploy."
-keywords: "Smart Smoke Suite, smoke tests, smoke suite, generativeSuite, PR testing, adaptive flow selection, staging deploy, release deploy, no pull request, changes, collectDeployChanges, collectCommitChanges, findLastDeployedCommit, Why these flows, instructions"
+keywords: "Smart Smoke Suite, smoke tests, smoke suite, generativeSuite, PR testing, adaptive flow selection, staging deploy, release deploy, no pull request, changes, collectDeployChanges, collectCommitChanges, findLastDeployedCommit, collect-changes, since-last-deploy, Fastlane, notify_deploy_qawolf, Why these flows, instructions"
 ---
 
 A Smart Smoke Suite is one way for a [loop](/loops/overview) to choose its flows, instead of running flows you name in advance.
@@ -19,7 +19,7 @@ The suite has no fixed size. The agent selects the flows it judges affected by t
 1. QA Wolf works out what the deploy changed, in this order:
    1. **The pull request** — on a deploy tied to a pull request, QA Wolf reads the pull request.
    2. **Changes since the last deploy** — on a deploy with no pull request, QA Wolf reads what changed since the environment's previous deploy, through its GitHub or GitLab integration. On GitHub, that's the pull requests merged into the deployed branch. On GitLab, QA Wolf compares the two deploys' commits, so it also lists commits pushed straight to the branch.
-   3. **Changes your CI sends** — on a deploy with no pull request, QA Wolf also reads the changes your pipeline sends with the deploy report. When it reads changes from your code host too, it uses both. See [Combining CI changes with your code host](#combining-ci-changes-with-your-code-host).
+   3. **Changes your CI sends** — on a deploy with no pull request, QA Wolf also reads the changes your pipeline sends with the deploy report. When it reads changes from your code host too, it uses both. See [Combining CI changes with your code host](#combining-ci-changes-with-your-code-host). On a deploy that names a pull request QA Wolf can't read, such as one in a repository its integration doesn't cover, QA Wolf reads the pull request your CI sends instead.
    4. **The loop's instructions** — when there's nothing to read, the instructions decide what runs. Without instructions, the deploy is skipped. See [When QA Wolf has nothing to read](#when-qa-wolf-has-nothing-to-read).
 2. The agent compares the changes with your existing flows, along with any instructions on the loop, and picks the flows the change affects.
 3. The selected flows run against the deploy's URL.
@@ -42,7 +42,7 @@ A Smart Smoke Suite is a [loop](/loops/overview) that starts on deploys. The API
 
 ## What QA Wolf reads
 
-On a deploy tied to a pull request, QA Wolf reads the pull request's title and description, plus its changed files and diff on GitHub. On GitLab it reads the merge request's title and description only.
+On a deploy tied to a pull request, QA Wolf reads the pull request's title and description, plus its changed files and diff on GitHub. On GitLab it reads the merge request's title and description only. When your CI sends the pull request instead, QA Wolf reads its title, description, and changed file paths, never the diff.
 
 On a deploy with no pull request, QA Wolf reads, for each change the deploy ships:
 
@@ -70,13 +70,22 @@ When your CI sends changes and QA Wolf also reads the deploy's changes from your
 
 Your pipeline can send what a deploy changed in the `changes` field of its [`deployment.reportStatus`](/deployment-testing/webhook#changes) report. This works on any CI system and code host, with or without QA Wolf's GitHub or GitLab integration. List every change the deploy ships, not only the ones the integration can't see.
 
-Sending changes is opt-in in every client. QA Wolf only reads the changes your pipeline sends: the GitHub Action sends them only with `send-changes: true`, and the SDK helpers below build the value and send nothing themselves.
+Sending changes is optional and opt-in in every client. The GitHub Action and the Fastlane plugin send them only when you set `changes`, and the SDK helpers and the `collect-changes` command build the value and send nothing themselves. In the GitHub Action and the Fastlane plugin, collecting changes never fails the deploy: when it goes wrong, the log says why, and the deploy is still reported without them.
 
 Send `changes` on the deploy's first `success` report, or on an earlier `pending` report. Loops are evaluated on the first `success` report, so changes sent later are not read.
 
+### Since the last deploy, or the pull request
+
+There are two kinds of changes to send. The GitHub Action and the Fastlane plugin name them `since-last-deploy` and `pull-request`. The SDK and the `collect-changes` command pick them with `environment` (`--environment`) or `pullRequest` (`--pull-request-number`).
+
+- **`since-last-deploy`** — the commits since the one QA Wolf last saw deployed to the environment. Each merged pull request or commit is its own change. Use it for staging, release, and other long-lived environments.
+- **`pull-request`** — the pull request the deploy builds, as one change: its title, description, and changed file paths. Use it for pull request builds, especially ones deployed into their own environment. That environment has no earlier deploy to compare with, so `since-last-deploy` sends nothing on its first deploy.
+
+A `pull-request` report must name its pull request, with the repository and the pull request number, so QA Wolf knows the deploy belongs to it. On a repository hosted on GitHub, the pull request is read with a GitHub token that can read pull requests. The token is only sent to GitHub, never to QA Wolf. When QA Wolf reads the repository's pull requests itself, through its GitHub or GitLab integration, nothing is sent, and QA Wolf reads the pull request on its side.
+
 ### With the GitHub Action
 
-On GitHub Actions, set `send-changes: true` on [`qawolf/notify-qawolf-on-deploy-action@v3`](/deployment-testing/github-actions#send-what-changed), version 3.3.0 or later. The action compares the commit QA Wolf last saw deployed to the environment with the deployed one through GitHub's API, with the workflow's `GITHUB_TOKEN`, so it needs no checkout and no deeper `fetch-depth`. When it can't compare, it sends the commits the `push` event lists. It needs `contents: read`, and `pull-requests: read` to look up the pull requests behind the commits. Collecting changes never fails the step: the deploy is still reported, without them.
+On GitHub Actions, set `changes` on [`qawolf/notify-qawolf-on-deploy-action@v3`](/deployment-testing/github-actions#send-what-changed), version 3.4.0 or later: `none` (the default), `since-last-deploy`, or `pull-request`. Both modes read through GitHub's API with the workflow's `GITHUB_TOKEN`, so they need no checkout and no deeper `fetch-depth`. The step needs `contents: read`, and `pull-requests: read` to read pull requests.
 
 ```yaml
 - name: Notify QA Wolf
@@ -88,10 +97,76 @@ On GitHub Actions, set `send-changes: true` on [`qawolf/notify-qawolf-on-deploy-
     workspace-id: ${{ secrets.QAWOLF_WORKSPACE_ID }}
     environment: staging
     deployment-url: https://staging.example.com
-    send-changes: true
+    changes: since-last-deploy
 ```
 
-It sends up to the 250 newest changes from the newest 300 commits, with the changed paths of the 50 newest commits, and removes secrets before anything leaves the job. In a `pull_request_target` workflow, see the [warning](/deployment-testing/github-actions#send-what-changed) on the GitHub Actions page.
+- **`since-last-deploy`** — compares the commit QA Wolf last saw deployed to the environment with the deployed one. When it can't compare, it sends the commits the `push` event lists. It sends up to the 250 newest changes from the newest 300 commits, with the changed paths of the 50 newest commits.
+- **`pull-request`** — sends the pull request the event carries, or the one `pull-request-number` names. On a `merge_group` event there's no single pull request, so the deploy is reported without changes.
+
+The action removes secrets before anything leaves the job.
+
+`send-changes: true`, from version 3.3.0, still works and sends the same changes as `changes: since-last-deploy`, with a warning in the log. Replace it with `changes`. In a `pull_request_target` workflow, see the [warning](/deployment-testing/github-actions#send-what-changed) on the GitHub Actions page.
+
+### With Fastlane
+
+Pass `changes` to `notify_deploy_qawolf` in the [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf) 1.4.0 or later: `none` (the default), `since-last-deploy`, or `pull-request`. Collecting changes never fails the lane. When it goes wrong, or takes more than 3 minutes, the plugin logs a warning and reports the deploy without changes.
+
+```ruby
+# A release build: the commits since the last deploy QA Wolf saw to this environment
+notify_deploy_qawolf(
+  environment: "Staging",
+  service: "ios",
+  changes: "since-last-deploy"
+)
+
+# A pull request build: the pull request, with its title, description, and changed files
+notify_deploy_qawolf(
+  environment: "pr-#{ENV.fetch('PR_NUMBER')}",
+  repository: "my-org/my-app",
+  pull_request_number: ENV.fetch("PR_NUMBER").to_i,
+  changes: "pull-request"
+)
+```
+
+The plugin collects the changes with the [`collect-changes` command](#from-any-ci-with-the-command), which it runs with `npx`. That needs:
+
+- **Node.js 24.14.1 or later** on the runner, with access to the npm registry. On GitHub Actions, add `actions/setup-node` with `node-version: 24` before the lane.
+- **For `since-last-deploy`, the full git history** in the checkout, such as `fetch-depth: 0` on `actions/checkout`. A shallow clone sends no commits, and the Inbox shows a [setup problem](#problems-collecting-changes). On github.com, a GitHub token also adds the titles and descriptions of the pull requests behind the commits.
+- **For `pull-request`, the pull request number.** On a repository hosted on github.com, a GitHub token that can read pull requests is enough. Elsewhere, pass `pull_request_title`, and `pull_request_base`, the branch it merges into, such as `origin/main`, with the full history, so the changed files are read from git. `pull_request_description` adds its description.
+
+The plugin reads the GitHub token from `github_token` or the `GITHUB_TOKEN` environment variable. On GitHub Actions, pass it to the step that runs the lane:
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: read
+# ...
+    steps:
+      - run: bundle exec fastlane deploy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+```
+
+`ci_sdk_version` pins the `@qawolf/ci-sdk` version the plugin runs. The plugin's [README](https://github.com/qawolf/fastlane-plugin-qawolf#sending-a-deployments-changes) lists where each CI system keeps the pull request number, title, and base.
+
+### From any CI with the command
+
+When your pipeline doesn't run JavaScript, such as a shell script, the `collect-changes` command in `@qawolf/ci-sdk` 3.13.0 or later collects a deploy's changes and prints them as JSON. It only collects: add the result's `changes` to the [`deployment.reportStatus`](/deployment-testing/webhook#changes) report you send. It needs Node.js 24.14.1 or later, below 25, and a git clone with the history it reads, unless everything is read from GitHub. A shallow clone collects nothing.
+
+```sh
+npx --yes @qawolf/ci-sdk@3.13.0 collect-changes --environment staging > collected.json
+if [ "$(jq -r .outcome collected.json)" = "collected" ]; then
+  jq .changes collected.json > changes.json
+fi
+```
+
+Pick what to collect with one flag:
+
+- **`--environment <name>`** — the commits since the one QA Wolf last saw deployed to the environment. Add `--service <name>` when several applications deploy into it.
+- **`--since <commit>`** — the commits after this commit or tag, such as the previous release tag.
+- **`--pull-request-number <n>`** — the pull request the deploy builds, as one change. Add `--pull-request-title`, `--pull-request-description`, and `--pull-request-base` when it isn't read from GitHub.
+
+It reads `QAWOLF_API_KEY`, and the optional `GITHUB_TOKEN`, from environment variables only, never from flags. It exits `0` whenever it prints a result, whatever the `outcome`. Any outcome other than `collected` means there's nothing to send, so report the deploy without `changes`. Always name a version, as in the example. See [`collect-changes`](/libraries/ci-sdk/api-reference#collect-changes) for every flag.
 
 ### With the Node.js SDK
 
@@ -201,6 +276,23 @@ pipelines:
 
 To start from a commit or tag you choose, pass `since` in place of `environment`, such as `since: "v1.2.0"`.
 
+#### The pull request a deploy builds
+
+On a pull request build, pass `pullRequest` in place of `since` and `environment`. It needs `@qawolf/ci-sdk` 3.12.0 or later. The deploy's changes are then that pull request, as one change:
+
+```javascript
+const collected = await deployment.collectDeployChanges({
+  pullRequest: { number: Number(process.env.PR_NUMBER) },
+  pullRequests: { token: process.env.GITHUB_TOKEN },
+});
+```
+
+- **On GitHub**, the title, description, and changed file paths are read with `pullRequests.token`.
+- **Elsewhere**, pass `title`, `description`, and `base`, the commit or branch the pull request merges into, from your CI's variables. With `base`, the changed file paths are read from the local clone, which needs the history back to where the pull request left `base`.
+- **Without a title**, given or read, the result is `pull-request-unavailable`. Report the deploy without `changes` then.
+
+Report the deploy with the same pull request as `metadata.pullRequestNumber`, and with `metadata.repository`.
+
 #### Pull request titles and descriptions
 
 A pull request's title and description say what a change was meant to do better than its commit messages. When QA Wolf doesn't read your repository's pull requests itself, pass your pipeline's own token as `pullRequests.token`, and the SDK looks up the merged pull request behind each commit. Use `GITHUB_TOKEN` on GitHub Actions, with `pull-requests: read` permission, or `System.AccessToken` on Azure Pipelines.
@@ -218,7 +310,7 @@ To clean or leave out changes, pass a `filter`. It gets the changes and returns 
 
 ### Without Node.js
 
-Send `changes` as JSON in the [`deployment.reportStatus`](/deployment-testing/webhook#changes) request. The fields and their limits are on that page.
+Send `changes` as JSON in the [`deployment.reportStatus`](/deployment-testing/webhook#changes) request. The fields and their limits are on that page. When the runner has Node.js but your pipeline doesn't run JavaScript, the [`collect-changes` command](#from-any-ci-with-the-command) builds the value for you.
 
 ## Problems collecting changes
 
