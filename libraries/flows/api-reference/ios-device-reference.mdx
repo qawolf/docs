@@ -3,7 +3,7 @@ title: "iOS Device Controls"
 description: "Reference notes for the `device` object from `@qawolf/flows/ios`."
 ---
 
-`device` is a runtime proxy over the iOS simulator and device API. Use it for device-level operations — such as injecting camera or audio input, managing photos, recording audio, simulating network conditions, or installing configuration profiles — that sit outside app UI interactions. Use `driver` for interacting with the app itself.
+`device` is a runtime proxy over the iOS device API. Use it for device-level operations — such as injecting camera or audio input, managing photos, recording audio, simulating network conditions, or installing configuration profiles — that sit outside app UI interactions. Use `driver` for interacting with the app itself.
 
 `device` is only available while a flow is running.
 
@@ -216,7 +216,7 @@ export default flow(
 
 ## `installConfigurationProfile`
 
-Installs a configuration profile on the iOS simulator or device. Returns a cleanup function that removes the profile when called.
+Installs a configuration profile on the iOS device. Returns a cleanup function that removes the profile when called.
 
 ```typescript
 function installConfigurationProfile(
