@@ -159,7 +159,7 @@ The response carries the deployment only, never the resulting runs. `deployment.
 
 ## deployment.collectDeployChanges
 
-Builds the `changes` value for `deployment.reportStatus` from the deploy's commits in the local git history. It sends nothing itself, so you pass what it returns to `deployment.reportStatus`. Requires 3.8.0. Starting from the last deployed commit, with `environment` in place of `since`, requires 3.10.0 and `@qawolf/api-contracts` 0.155.0.
+Builds the `changes` value for `deployment.reportStatus` from the deploy's commits in the local git history, or from the pull request the deploy builds. It sends nothing itself, so you pass what it returns to `deployment.reportStatus`. Requires 3.8.0. Starting from the last deployed commit, with `environment` in place of `since`, requires 3.10.0 and `@qawolf/api-contracts` 0.155.0. Sending the deploy's pull request, with `pullRequest`, requires 3.12.0.
 
 Example:
 
@@ -188,6 +188,7 @@ On a shallow clone, or when `since` names no commit, it returns `collected` with
 | --- | --- | --- |
 | `since` | string | The commit or tag the environment ran before, such as the previous release tag. Without it, pass `environment`. |
 | `environment` | object | `{ name }` or `{ id }`, as you pass it to `deployment.reportStatus`. Without `since`, the commits after the one QA Wolf last saw deployed there are collected. |
+| `pullRequest` | object | `{ number, title, description, base, paths, url }`. The pull request the deploy builds, sent as its one change. Only `number` is required. Can't be combined with `since` or `environment`. Requires 3.12.0. See [Pull request builds](#pull-request-builds). |
 | `service` | string | With `environment`, which application this deploy is, as you pass it to `deployment.reportStatus`. Without it, only deploys that named no service count. |
 | `repository` | object | `{ type: "url", url }` or `{ type: "full-name", fullName, host }`. Defaults to the repository your CI names, else the clone's `origin` remote. Credentials in a URL are removed before it's sent. |
 | `workspaceId` | string | Only needed with an organization or user API key. |
@@ -210,6 +211,15 @@ When QA Wolf doesn't read your repository's pull requests itself, `pullRequests.
 - **Limits.** At most the 50 newest commits are looked up. A permission error, a rate limit, or a failed request stops the lookups, and the commits without a pull request are sent as commits.
 - When QA Wolf reads the pull requests itself, through its GitHub or GitLab integration, nothing is looked up. Without a token, the commits are sent as they are.
 
+### Pull request builds
+
+With `pullRequest`, the deploy's changes are that pull request as one change: its number, title, description, and the file paths it changes, from its base to its head. Never code or diffs. What you don't pass is read, first match wins:
+
+- **Title and description** — `title` and `description`, else read from GitHub with `pullRequests.token`.
+- **Changed paths** — `paths`, else read from GitHub with the token, at most 1,000 of them, else read from the local clone with `base`, the commit or branch the pull request merges into. That needs history back to where the pull request left `base`.
+
+Only GitHub is read for what's missing, so on another code host pass `title` from your CI's variables. Report the deploy with the same pull request as `metadata.pullRequestNumber`, and with `metadata.repository`. When QA Wolf reads the repository's pull requests itself, through its GitHub or GitLab integration, the result is `collected` with no changes, and QA Wolf reads the pull request on its side.
+
 ### Result
 
 Every result carries `coverage`, what QA Wolf said it reads of the repository, and `repository`, the URL it checked and where the URL came from. See [codeHostIntegration.findForRepository](#codehostintegration-findforrepository). Branch on `outcome`:
@@ -218,10 +228,58 @@ Every result carries `coverage`, what QA Wolf said it reads of the repository, a
 | --- | --- |
 | `"collected"` | Carries `changes`, ready to pass to `deployment.reportStatus`. When collecting went wrong, `changes.problems` says what. |
 | `"no-starting-commit"` | Without `since`, no commit could start the range, so nothing is collected. Carries `message` and `reason`: `no-earlier-deploy` on the environment's first deploy, `not-in-history` when the clone doesn't hold that commit, `lookup-failed` when asking QA Wolf failed, or `environment-required` when neither `since` nor `environment` was given. Report the deploy without `changes`. |
+| `"pull-request-unavailable"` | With `pullRequest`, no title was given or found, or `number` isn't a positive integer. Carries `message`. Report the deploy without `changes`. |
 | `"git-failed"` | Git failed reading the history. Carries `message`. |
 | `"outdated-contracts"` | The installed `@qawolf/api-contracts` is older than 0.148.0, so it can't redact the changes, or, without `since`, older than 0.155.0. Carries `message`. |
 
 More outcomes and reasons may be added in minor versions.
+
+## collect-changes
+
+A command that runs `deployment.collectDeployChanges` and prints its result as JSON, for pipelines that don't run JavaScript, such as a Fastlane lane or a shell script. Like the function, it only collects: add the result's `changes` to the deploy report you send. Requires 3.13.0, and Node.js 24.14.1 or later, below 25.
+
+Example:
+
+```sh
+npx --yes @qawolf/ci-sdk@3.13.0 collect-changes --environment staging --service ios
+```
+
+Always name a version. A bare `@qawolf/ci-sdk` or `@3` can run an older copy already on the runner, which may not have the command.
+
+Pick what to collect with one of these flags:
+
+| Flag | Collects |
+| --- | --- |
+| `--environment <name>` | The commits after the one QA Wolf last saw deployed to this environment. Add `--service <name>` when several applications deploy into it. |
+| `--environment-id <id>` | The same, naming the environment by id. |
+| `--since <commit>` | The commits after this commit or tag, such as the previous release tag. |
+| `--pull-request-number <n>` | The pull request this deploy builds, as its one change. |
+
+Other flags:
+
+| Flag | Description |
+| --- | --- |
+| `--pull-request-title <text>` | With `--pull-request-number`, the pull request's title. Needed when it isn't read from GitHub. |
+| `--pull-request-description <text>` | With `--pull-request-number`, its description. |
+| `--pull-request-base <commit>` | With `--pull-request-number`, the commit or branch it merges into, such as `origin/main`, to read its changed paths from the local clone. |
+| `--pull-request-url <url>` | With `--pull-request-number`, a link to it. |
+| `--repository <owner/name or url>` | The repository. Defaults to the repository your CI names, else the clone's `origin` remote. |
+| `--workspace-id <id>` | Only needed with an organization or user API key. |
+| `--include <list>` | Comma-separated: `titles`, `descriptions`, `paths`. All of them by default. |
+| `--release-notes <text>` | Notes written for the release, redacted and sent with the changes. |
+
+Secrets are read from environment variables only, never from flags:
+
+| Variable | Description |
+| --- | --- |
+| `QAWOLF_API_KEY` | Required. Your QA Wolf API key. |
+| `GITHUB_TOKEN` | Optional. Passed as `pullRequests.token`. On Azure Pipelines, `SYSTEM_ACCESSTOKEN` is read instead. |
+
+Stdout holds only the result's JSON, on one line: the same object `deployment.collectDeployChanges` returns. Logs go to stderr. The exit code is:
+
+- `0` when the result was printed, whatever its `outcome`. An outcome other than `collected` means there are no changes to send.
+- `2` for bad flags or a missing `QAWOLF_API_KEY`. Nothing is printed on stdout.
+- `1` when the command failed unexpectedly.
 
 ## deployment.findLastDeployedCommit
 
@@ -868,6 +926,9 @@ Minimum versions for the functions on this page:
 | `environment.promote`, `environment.terminate`, `promotion.get` | 3.4.0 |
 | `uploadBuild` | 3.5.0 |
 | `deployment.waitForVerdict` answering `needs-review` | 3.6.0 |
+| `deployment.collectDeployChanges` | 3.8.0 |
+| `deployment.collectDeployChanges` with `pullRequest` | 3.12.0 |
+| `collect-changes` command | 3.13.0 |
 | ESM-only package, Node.js 24.14.1 or later | 3.0.0 |
 | `workspaceId` on the signed URL functions | 2.2.0 |
 | `attemptNotifyDeploy` and `pollCiGreenlightStatus` deprecated, still exported | 3.1.0 |
