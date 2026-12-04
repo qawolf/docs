@@ -76,7 +76,7 @@ Send `changes` on the deploy's first `success` report, or on an earlier `pending
 
 ### Since the last deploy, or the pull request
 
-Every client collects one of two things:
+There are two kinds of changes to send. The GitHub Action and the Fastlane plugin name them `since-last-deploy` and `pull-request`. The SDK and the `collect-changes` command pick them with `environment` (`--environment`) or `pullRequest` (`--pull-request-number`).
 
 - **`since-last-deploy`** — the commits since the one QA Wolf last saw deployed to the environment. Each merged pull request or commit is its own change. Use it for staging, release, and other long-lived environments.
 - **`pull-request`** — the pull request the deploy builds, as one change: its title, description, and changed file paths. Use it for pull request builds, especially ones deployed into their own environment. That environment has no earlier deploy to compare with, so `since-last-deploy` sends nothing on its first deploy.
@@ -100,9 +100,10 @@ On GitHub Actions, set `changes` on [`qawolf/notify-qawolf-on-deploy-action@v3`]
     changes: since-last-deploy
 ```
 
-- **`since-last-deploy`** compares the commit QA Wolf last saw deployed to the environment with the deployed one. When it can't compare, it sends the commits the `push` event lists. It sends up to the 250 newest changes from the newest 300 commits, with the changed paths of the 50 newest commits.
-- **`pull-request`** sends the pull request the event carries, or the one `pull-request-number` names. On a `merge_group` event there's no single pull request, so the deploy is reported without changes.
-- **It removes secrets** before anything leaves the job.
+- **`since-last-deploy`** — compares the commit QA Wolf last saw deployed to the environment with the deployed one. When it can't compare, it sends the commits the `push` event lists. It sends up to the 250 newest changes from the newest 300 commits, with the changed paths of the 50 newest commits.
+- **`pull-request`** — sends the pull request the event carries, or the one `pull-request-number` names. On a `merge_group` event there's no single pull request, so the deploy is reported without changes.
+
+The action removes secrets before anything leaves the job.
 
 `send-changes: true`, from version 3.3.0, still works and sends the same changes as `changes: since-last-deploy`, with a warning in the log. Replace it with `changes`. In a `pull_request_target` workflow, see the [warning](/deployment-testing/github-actions#send-what-changed) on the GitHub Actions page.
 
@@ -150,7 +151,7 @@ permissions:
 
 ### From any CI with the command
 
-When your pipeline doesn't run JavaScript, such as a shell script, the `collect-changes` command in `@qawolf/ci-sdk` 3.13.0 or later collects a deploy's changes and prints them as JSON. It only collects: add the result's `changes` to the [`deployment.reportStatus`](/deployment-testing/webhook#changes) report you send. It needs Node.js 24.14.1 or later, below 25.
+When your pipeline doesn't run JavaScript, such as a shell script, the `collect-changes` command in `@qawolf/ci-sdk` 3.13.0 or later collects a deploy's changes and prints them as JSON. It only collects: add the result's `changes` to the [`deployment.reportStatus`](/deployment-testing/webhook#changes) report you send. It needs Node.js 24.14.1 or later, below 25, and a git clone with the history it reads, unless everything is read from GitHub. A shallow clone collects nothing.
 
 ```sh
 npx --yes @qawolf/ci-sdk@3.13.0 collect-changes --environment staging > collected.json

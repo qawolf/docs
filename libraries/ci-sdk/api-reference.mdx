@@ -236,7 +236,7 @@ More outcomes and reasons may be added in minor versions.
 
 ## collect-changes
 
-A command that runs `deployment.collectDeployChanges` and prints its result as JSON, for pipelines that don't run JavaScript, such as a Fastlane lane or a shell script. Like the function, it only collects: add the result's `changes` to the deploy report you send. Requires 3.13.0, and Node.js 24.14.1 or later, below 25.
+A command that runs `deployment.collectDeployChanges` and prints its result as JSON, for pipelines that don't run JavaScript, such as a Fastlane lane or a shell script. Like the function, it only collects: add the result's `changes` to the deploy report you send. Requires 3.13.0, Node.js 24.14.1 or later, below 25, and a git clone with the history it reads, unless everything is read from GitHub.
 
 Example:
 
