@@ -12,7 +12,7 @@ The **Fix new bugs** loop sends each new bug to your coding agent:
 | | |
 | --- | --- |
 | **When** | A bug is reported. |
-| **Then** | Run AI: `Fix the bug using /coding-agent. Keep the change small.` |
+| **Then** | Give the agent a task (Run AI): `Fix the bug using /coding-agent. Keep the change small.` |
 
 For each bug, the loop sends your agent the bug report, the failure, and links to the trace and the video. Your agent fixes the code and opens a pull request. QA Wolf runs the bug's flows on the preview of the pull request, and shows the result on the bug.
 
@@ -433,9 +433,9 @@ The check is a run, and it uses credits.
 
 ## Fix new bugs automatically
 
-Create a [loop](/loops/overview) that starts when a bug is reported and does **Run AI** with the **Fix new bugs** instructions: `Fix the bug using /coding-agent. Keep the change small.`
+Create a [loop](/loops/overview) that starts when a bug is reported and gives the agent a task (Run AI) with the **Fix new bugs** instructions: `Fix the bug using /coding-agent. Keep the change small.`
 
-The `/coding-agent` command tells the loop's session to send the bug to your agent. You can use it in your own instructions. See [Run AI](/loops/overview#write-instructions). Until a coding agent is set up, the loop doesn't save.
+The `/coding-agent` command tells the loop's session to send the bug to your agent. You can use it in your own instructions. See [Write instructions](/loops/overview#write-instructions). Until a coding agent is set up, the loop doesn't save.
 
 A bug has one open fix. A second request for the same bug joins the open fix. A loop starts the first fix only. When the check still shows the bug, you can send your agent one more try from the bug.
 

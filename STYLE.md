@@ -16,6 +16,7 @@ Pick the canonical term and use it everywhere in prose. Don't rename actual API 
 | The object returned by `createXClient(...)` | **client** | instance — and always name *which* client in prose ("the testkit client," "the emails client") since three packages each have one |
 | Workspace-level automation that runs flows on a deployment or a schedule | **loop** | trigger as a noun, or any qualified variant of either word. "Trigger" stays fine as a verb ("a deploy triggers a run") |
 | The superseded per-environment automation | **legacy trigger**, the only thing "trigger" names as a noun | old trigger, legacy model, legacy loop |
+| A loop action that gives QA Wolf's agent instructions to carry out | **give the agent a task**, with the app's label in parentheses where a reader needs to find it: "give the agent a task (Run AI)" | Run AI as the name in prose, "runs AI", a Run AI loop |
 | How an operation reports failure | **throws** (only if the function literally throws) or **returns a `failed`/`aborted` outcome** (if it's a result-object API) | Don't paper over this with one word — testkit throws, `@qawolf/ci-sdk` doesn't, and the docs should state which applies, not sound consistent at the cost of being wrong |
 | The Arrange, Act, Assert pattern | **Arrange-Act-Assert (AAA)** on first reference on a page, then **AAA** or **the AAA framework** as the sentence reads best | Arrange, Act, Assert; Arrange/Act/Assert; a bare **AAA** before the page has spelled it out once |
 

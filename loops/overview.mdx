@@ -2,7 +2,7 @@
 title: "Loops"
 description: "Run your flows on every pull request, every deploy, and a schedule, and give QA Wolf's agent recurring work, such as sending each new bug to your coding agent."
 sidebarTitle: "Loops"
-keywords: "Test each pull request, Nightly regression, Fix new bugs, UX review, full regression, triggers, describe a loop, loop description, automatic test runs, run on deploy, PR testing, nightly runs, deployment trigger, scheduled trigger, Smart Smoke Suite, Run AI, Run now, run history, automation, QA Wolf events, bug events, pull request events, rate limits, MCP, runNow, listFirings"
+keywords: "give the agent a task, agent task, Test each pull request, Nightly regression, Fix new bugs, UX review, full regression, triggers, describe a loop, loop description, automatic test runs, run on deploy, PR testing, nightly runs, deployment trigger, scheduled trigger, Smart Smoke Suite, Run AI, Run now, run history, automation, QA Wolf events, bug events, pull request events, rate limits, MCP, runNow, listFirings"
 ---
 
 A loop tells QA Wolf what to do when something happens. For example:
@@ -69,9 +69,9 @@ A loop that names a tag runs every flow with that tag, including flows tagged la
 
 ### Smart Smoke Suites
 
-A [Smart Smoke Suite](/smart-smoke-suites) runs the flows a deploy's changes could affect, which QA Wolf picks from the deploy's pull request or from what changed since the environment's previous deploy. It's a Run AI loop whose instructions start with `/smart-smoke-suite`, and it takes the same run options as Run specific flows.
+A [Smart Smoke Suite](/smart-smoke-suites) runs the flows a deploy's changes could affect, which QA Wolf picks from the deploy's pull request or from what changed since the environment's previous deploy. It's a loop that gives the agent a task whose instructions start with `/smart-smoke-suite`, and it takes the same run options as Run specific flows.
 
-### Run AI
+### Give the agent a task (Run AI)
 
 QA Wolf's agent starts a session with the loop's instructions, the same kind of session you open in chat. For example:
 
@@ -87,7 +87,7 @@ Give the session one task with a clear finish line, as you would a teammate. Ins
 
 #### Owner
 
-A loop that runs AI has an owner, and its sessions run with the owner's access. Whoever creates the loop, or last saves its instructions, owns it, and anyone who can manage loops can take it over. A loop with no owner, or whose owner has left the workspace, is paused until someone takes it over. A loop made with a workspace API key starts that way.
+A loop that gives the agent a task has an owner, and its sessions run with the owner's access. Whoever creates the loop, or last saves its instructions, owns it, and anyone who can manage loops can take it over. A loop with no owner, or whose owner has left the workspace, is paused until someone takes it over. A loop made with a workspace API key starts that way.
 
 Each session shows in [Run history](#run-history). When one asks a question or fails, it goes to the owner's Inbox.
 
@@ -125,7 +125,7 @@ They stay on the Runs page, and its sessions stay in the chat.
 
 A deploy is checked against every loop once, when it first reports success, so a loop created or resumed after that never fires on it. Unless the loop is a Smart Smoke Suite, fire it on that deploy with **Run now**. QA Wolf records whether each loop matched each deploy, and which condition failed. See [Evaluation](/loops/deployments#evaluation).
 
-### A Run AI loop is paused and won't fire
+### A loop that gives the agent a task is paused
 
 It has no owner, or its owner left the workspace. Take it over, then resume it. See [Owner](#owner).
 
