@@ -17,7 +17,11 @@ Loops belong to the workspace, so one loop can cover staging, production, and ev
 
 ## Create a loop
 
-QA Wolf has ready-made loops for the common cases. Pick one, and change what you need:
+QA Wolf has ready-made loops for the common cases, or you can describe your own.
+
+### Ready-made loops
+
+Pick one, and change what you need:
 
 - **Test each pull request** — runs the flows each pull request could affect, on its preview.
 - **Smart smoke suite** — runs the flows each deploy to an environment could affect.
@@ -27,23 +31,13 @@ QA Wolf has ready-made loops for the common cases. Pick one, and change what you
 
 ### Describe a loop
 
-Or describe the loop you want, and QA Wolf sets it up for you to check. Nothing is saved until you create the loop.
+Describe the loop you want, and QA Wolf sets it up for you to check. Nothing is saved until you create the loop.
 
 ```text
 Every weekday at 9:30am New York time, check that the dashboard and the Runs page load, and tell me what looks broken.
 ```
 
-A loop that gives QA Wolf's agent a task, a Smart Smoke Suite included, is created paused, so you can read the instructions QA Wolf wrote before you turn it on. Creating it makes you its [owner](#owner). A loop that runs the flows you choose is created on.
-
-A loop on deploys needs QA Wolf to hear about each deploy, from GitHub, GitLab, or your pipeline. See [Deployments](/loops/deployments). To have your coding agent set that up from your pipeline, see [Set up with your agent](/deployment-testing/set-up-with-your-agent).
-
-### Try a loop
-
-**Run now** runs a loop once, by hand, so you can check it works before it runs on its own. It works on a paused loop, so you can create a loop paused, try it, then turn it on. It isn't available for a Smart Smoke Suite, a pull request loop, or a loop on a QA Wolf event.
-
-## What can start a loop
-
-A loop starts on one of these:
+A loop can start on any of these:
 
 - A [deploy](/loops/deployments) to an environment
 - A schedule, at any interval you want
@@ -53,63 +47,39 @@ A loop starts on one of these:
 - A blocker that's opened or closed
 - A request that's made or moves to a status
 
-You can narrow a loop to a repository, a branch, a service, or a deploy URL, each by name or by [pattern](/loops/reference#deployment-conditions), and a bug, blocker, or request loop by priority. A change made by a loop's own session never starts a loop. Each mobile build your pipeline uploads counts as a deploy. See [Mobile build testing](/mobile-build-testing).
+<Tip>
+  You can narrow a loop to a repository, a branch, a service, or a deploy URL, each by name or by [pattern](/loops/reference#deployment-conditions), and a bug, blocker, or request loop by priority. Each mobile build your pipeline uploads counts as a deploy. See [Mobile build testing](/mobile-build-testing).
+</Tip>
 
-## What a loop can do
+### What a loop can do
 
-Each time a loop fires, it runs specific flows, runs a Smart Smoke Suite, or gives QA Wolf's agent a task (Run AI).
+Each time a loop starts, it does one of these:
 
-### Run specific flows
+- **Run the flows you choose** — by tag, by name, or both.
+- **Run a Smart Smoke Suite** — the flows a deploy's changes could affect, picked by QA Wolf, on a loop that starts on a deploy. See [Smart Smoke Suites](/smart-smoke-suites).
+- **Give the agent a task (Run AI)** — an open-ended prompt to QA Wolf's agent, up to 10,000 characters. The agent knows what started the loop, and `/coding-agent` in the prompt sends a bug to [your coding agent](/fix-bugs-with-your-coding-agent).
 
-The loop runs the flows you pick, by tag, by name, or both. A loop on a deploy or a schedule runs them in that environment, and any other loop runs them in the environment you pick, the workspace's default unless you choose another. Failures get [AI investigation](/ai-investigation) unless you turn it off, and you can cap how many flows run at once with a [concurrency limit](/concurrency-limits).
+<Tip>
+  Pick flows by tag, so a flow tagged later joins every loop that names its tag.
+</Tip>
 
-#### Tags
+### Try a loop
 
-A loop that names a tag runs every flow with that tag, including flows tagged later, and leaves out drafts and flows in maintenance. Loops and [`rules.yaml`](/Run-Rules#rules-file) refer to a tag by its name, so renaming a tag disconnects it from its loops, and leaves a `rules.yaml` that names it invalid. QA Wolf runs every flow in parallel, so you don't need tags to shard them.
-
-### Smart Smoke Suites
-
-A [Smart Smoke Suite](/smart-smoke-suites) runs the flows a deploy's changes could affect, which QA Wolf picks from the deploy's pull request or from what changed since the environment's previous deploy. It's a loop that gives the agent a task whose instructions start with `/smart-smoke-suite`, and it takes the same run options as Run specific flows.
-
-### Give the agent a task (Run AI)
-
-QA Wolf's agent starts a session with the loop's instructions, the same kind of session you open in chat. For example:
-
-```text
-Look at last week's runs. Find the five flakiest flows, say why each one flakes, and fix the ones you can.
-```
-
-The session knows what fired the loop: the deploy and the changes your CI reported, the schedule, the pull request and its changes, or the bug, blocker, or request. A session on a deploy or a schedule works in that environment, and any other session works in the workspace's default environment. On GitHub, a pull request session replies with a comment on the pull request.
-
-#### Write instructions
-
-Give the session one task with a clear finish line, as you would a teammate. Instructions can be up to 10,000 characters, and can name a tag, a flow, or an environment with `@`. `/coding-agent` sends the bug to [your own coding agent](/fix-bugs-with-your-coding-agent), which fixes it in a pull request. A loop that uses it doesn't save until a coding agent is set up, and it starts only the first fix for each bug.
-
-#### Owner
-
-A loop that gives the agent a task has an owner, and its sessions run with the owner's access. Whoever creates the loop, or last saves its instructions, owns it, and anyone who can manage loops can take it over. A loop with no owner, or whose owner has left the workspace, is paused until someone takes it over. A loop made with a workspace API key starts that way.
-
-Each session shows in [Run history](#run-history). When one asks a question or fails, it goes to the owner's Inbox.
-
-## Run history
-
-A loop's **Run history** has one row per firing, newest first, with the run or session it started, or the reason nothing started, such as the loop having no owner or reaching its daily limit of sessions. A firing started with **Run now** says who started it.
-
-## Use loops well
-
-- Run a Smart Smoke Suite on each pull request, and your full suite on a schedule and before each release. Each pull request then runs only the flows it could affect, which keeps it fast, and the schedule still runs everything.
-- Pick flows by [tag](#tags), so a flow tagged later joins every loop that names its tag.
-- When Android and iOS builds report into one environment, give each platform its own loop, with a service condition.
+**Run now** runs a loop once, by hand, so you can check it works before it runs on its own. It works on a paused loop, so you can create a loop paused, try it, then turn it on. It isn't available for a Smart Smoke Suite, a pull request loop, or a loop on a QA Wolf event.
 
 ## FAQ
 
+### Where do I see what a loop did?
+
+In its **Run history**, which has one row each time the loop started, newest first, with the run or session it started, or why nothing started.
+
 ### Can I pause a loop?
 
-Yes. A paused loop never fires on its own, though **Run now** still works. Resuming it brings back the same configuration, and a resumed schedule picks up at its next slot without running the ones it missed.
+Yes. A paused loop never starts on its own, though **Run now** still works. Resuming it brings back the same configuration, and a resumed schedule picks up at its next slot without running the ones it missed.
 
-### Is there a limit on how often a loop fires?
+### Is there a limit on how often a loop starts?
 
-Loops have daily and hourly caps, to keep a loop from running away. A firing a cap skips shows its reason in Run history, and Run now says when a loop was run by hand too often.
+Loops have daily and hourly caps, to keep a loop from running away. When a cap stops a loop, its Run history says so, and Run now says when a loop was run by hand too often.
 
 ### Can my coding agent manage loops?
 
@@ -123,11 +93,11 @@ They stay on the Runs page, and its sessions stay in the chat.
 
 ### A deploy didn't start the loop
 
-A deploy is checked against every loop once, when it first reports success, so a loop created or resumed after that never fires on it. Unless the loop is a Smart Smoke Suite, fire it on that deploy with **Run now**. QA Wolf records whether each loop matched each deploy, and which condition failed. See [Evaluation](/loops/deployments#evaluation).
+A deploy is checked against every loop once, when it first reports success, so a loop created or resumed after that never starts on it. Unless the loop is a Smart Smoke Suite, run it on that deploy with **Run now**. QA Wolf records whether each loop matched each deploy, and which condition failed. See [Evaluation](/loops/deployments#evaluation).
 
 ### A loop that gives the agent a task is paused
 
-It has no owner, or its owner left the workspace. Take it over, then resume it. See [Owner](#owner).
+When QA Wolf writes the task for a loop you describe, it creates the loop paused, so you can read the task before you turn it on. A loop that gives the agent a task also pauses when it has no owner, or its owner left the workspace, because its sessions run with its owner's access. Someone who can manage loops takes it over, then resumes it.
 
 ### A loop stopped running a tag's flows after a rename
 
