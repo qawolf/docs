@@ -1,12 +1,12 @@
 ---
 title: "iOS"
-description: "Reference for @qawolf/flows/ios, the entry point for defining iOS flows with simulator and device controls, launch options, and assertions."
+description: "Reference for @qawolf/flows/ios, the entry point for defining iOS flows with device controls, launch options, and assertions."
 sidebarTitle: "iOS"
 ---
 
-`@qawolf/flows/ios` defines iOS flows and advanced simulator or device control.
+`@qawolf/flows/ios` defines iOS flows and advanced device control.
 
-QA Wolf runs iOS flows on a shared device pool, resigning your app during install so it can run unreleased builds. See [iOS Device Pools](/libraries/flows/api-reference/ios-device-pools) for how that works and when you need different device access.
+QA Wolf runs iOS flows on real iPhones and iPads shared across customers, resigning your app during install so it can run unreleased builds. For private and allowlisted devices, see [Shared and private devices](/libraries/flows/api-reference/shared-and-private-devices#ios).
 
 ## Primary exports
 
@@ -358,7 +358,7 @@ export default flow(
 
 ## `device`
 
-`device` is a runtime proxy over the iOS simulator or device API. Use it for device-level operations — such as installing configuration profiles, simulating sensors, or managing device state — that sit outside app UI interactions. Use `driver` for interacting with the app itself. See [iOS Device Controls](/libraries/flows/api-reference/ios-device-reference) for the full method list.
+`device` is a runtime proxy over the iOS device API. Use it for device-level operations — such as installing configuration profiles, simulating sensors, or managing device state — that sit outside app UI interactions. Use `driver` for interacting with the app itself. See [iOS Device Controls](/libraries/flows/api-reference/ios-device-reference) for the full method list.
 
 ## `expect`
 
