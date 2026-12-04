@@ -359,7 +359,7 @@
     },
     {
       "source": "/qawolf/libraries/flows/api-reference/ios-device-pools",
-      "destination": "/libraries/flows/api-reference/ios-device-pools"
+      "destination": "/libraries/flows/api-reference/shared-and-private-devices"
     },
     {
       "source": "/qawolf/libraries/flows/api-reference/ios-device-reference",
@@ -700,6 +700,14 @@
     {
       "source": "/tags",
       "destination": "/loops/overview#what-a-loop-can-do"
+    },
+    {
+      "source": "/libraries/flows/api-reference/ios-device-pools",
+      "destination": "/libraries/flows/api-reference/shared-and-private-devices"
+    },
+    {
+      "source": "/libraries/flows/api-reference/windows",
+      "destination": "/libraries/flows/api-reference/desktop"
     }
   ],
   "integrations": {
@@ -969,9 +977,8 @@
               "libraries/flows/api-reference/android-device-reference",
               "libraries/flows/api-reference/ios",
               "libraries/flows/api-reference/ios-device-reference",
-              "libraries/flows/api-reference/ios-device-pools",
-              "libraries/flows/api-reference/windows",
               "libraries/flows/api-reference/desktop",
+              "libraries/flows/api-reference/shared-and-private-devices",
               "libraries/flows/troubleshooting"
             ]
           },
