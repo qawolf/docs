@@ -16,6 +16,7 @@ Pick the canonical term and use it everywhere in prose. Don't rename actual API 
 | The object returned by `createXClient(...)` | **client** | instance — and always name *which* client in prose ("the testkit client," "the emails client") since three packages each have one |
 | Workspace-level automation that runs flows on a deployment or a schedule | **loop** | trigger as a noun, or any qualified variant of either word. "Trigger" stays fine as a verb ("a deploy triggers a run") |
 | The superseded per-environment automation | **legacy trigger**, the only thing "trigger" names as a noun | old trigger, legacy model, legacy loop |
+| A loop action that gives QA Wolf's agent instructions to carry out | **give the agent a task**, with the app's label in parentheses where a reader needs to find it: "give the agent a task (Run AI)" | Run AI as the name in prose, "runs AI", a Run AI loop |
 | How an operation reports failure | **throws** (only if the function literally throws) or **returns a `failed`/`aborted` outcome** (if it's a result-object API) | Don't paper over this with one word — testkit throws, `@qawolf/ci-sdk` doesn't, and the docs should state which applies, not sound consistent at the cost of being wrong |
 | The Arrange, Act, Assert pattern | **Arrange-Act-Assert (AAA)** on first reference on a page, then **AAA** or **the AAA framework** as the sentence reads best | Arrange, Act, Assert; Arrange/Act/Assert; a bare **AAA** before the page has spelled it out once |
 
@@ -76,11 +77,11 @@ The left rail is the exception: every label in it is title case, so they all mat
 
 Troubleshooting headings are the one place content should stay maximally precise: name the exact symptom, in backticks if it's a literal error message or command (`` `outcome` is `"failed"` or `"aborted"` ``), otherwise a short sentence-case phrase. Don't title-case an error message ("Unknown Page: `<name>` When Calling Create") — quote it exactly as it appears, then describe it in sentence case if paraphrasing.
 
-## 8. Examples: labeled, and never a made-up story
+## 8. Examples: labeled, and each one self-contained
 
 Some files introduce a code sample with a bare "Example:" line, others just let a sentence run into a code block with no label, and one file invents a one-off label ("Real-world example — jump the device clock..."). Standardize: every standalone code sample gets its own "Example:" line (or "Examples:" for multiple). Skip the label only when the code is the direct continuation of a sentence ending in a colon.
 
-Don't invent a flow and carry it through a page as a story. The AI investigation page followed a made-up checkout from section to section: a checkout skill, a checkout total that changed, a **Place order** button renamed to **Confirm order**. It read like a case study of an app nobody has, and the one invented case stood in for what the feature does in general. Say what the feature does in general terms. Where an example helps, show what the reader would type or ask, once, in the section it belongs to.
+A made-up example is fine when it's self-contained and makes the point better than the page could without it. It never carries through a page. Readers scan docs, and an example set up at the top that later sections lean on makes them read the whole page to follow any part of it. The AI investigation page followed a made-up checkout from section to section: a checkout skill, a checkout total that changed, a **Place order** button renamed to **Confirm order**. Say what the feature does in general terms, and give each example its own section's context, so it reads on its own.
 
 ## 9. Field-table descriptions: fragments, not sentences
 
@@ -112,7 +113,7 @@ A prose-level style pass doesn't catch a page whose *sections* are out of order.
 
 ## 12. Steps — only what the reader does themselves, in `<Steps>`
 
-A page says what a feature does, what it needs (access, permissions, limits), and what to ask the agent for. It doesn't explain how to use the app's screens, whether in steps, a table, or a sentence: which button to select, which menu holds a setting, how to answer a question in each tool. The screens should explain themselves, QA Wolf's agents do that work in the app, and a click path goes stale every time a screen changes. Keep steps for what the reader has to do themselves: installing an app in another tool, creating a key, setting an environment variable, or running a command.
+A page says what a feature does, what it needs (access, permissions, limits), and what to ask the agent for. It doesn't explain how to use the app's screens, whether in steps, a table, or a sentence: which button to select, what to pick in a dialog, how to answer a question in each tool. The screens should explain themselves, QA Wolf's agents do that work in the app, and a click path goes stale every time a screen changes. One line saying where the reader sets something up themselves is fine: "Go to **Settings → Integrations** to connect GitHub or GitLab." Keep steps for what the reader has to do themselves: installing an app in another tool, creating a key, setting an environment variable, or running a command.
 
 When a page does have a procedure, Mintlify's `<Steps>`/`<Step>` component renders it as a numbered visual sequence, but a `<Step>` gets no heading anchor and never appears in the page's "On this page" table of contents — only `##`/`###` headings do (verified by inspecting rendered output). That fact is what should decide which one a piece of content gets:
 
@@ -244,7 +245,7 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 ## 22. Where a page goes
 
 - **Each tab has one job.**
-  - **Features:** one overview page per feature, and a feature is something QA Wolf would market that a customer uses, such as coverage mapping, AI investigation, or loops. Not a task done with the features, and not plumbing. A feature page has the shape of Coverage Mapping and QA Wolf MCP: what the feature does, how it works, and an FAQ for the questions a reader brings, such as whether they can turn it off.
+  - **Features:** one overview page per feature, and a feature is something QA Wolf would market that a customer uses, such as coverage mapping, AI investigation, or loops. Not a task done with the features, and not plumbing. A feature page has the shape of Coverage Mapping and QA Wolf MCP: what the feature does, how it works, and an FAQ for the questions a reader brings, such as whether they can turn it off. It's organized around what the reader wants to get done with the feature, not the feature's parts, and it says what each use gets them, so they know why it's worth learning. That's a concrete outcome in a sentence ("the result shows on the pull request before it merges"), never an advertisement.
   - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera. The function comes first and the platform under it: Camera holds its Android, iOS, macOS, Windows, and Electron pages, never a platform holding its functions. Not every function has every platform.
   - **Integrations:** the steps for hooking QA Wolf up to another tool (Jira, Xray, GitHub, a coding agent) or for getting something into QA Wolf to test, such as a build. Setup walkthroughs go here (Deployment testing, for example).
   - **References:** field and API detail.

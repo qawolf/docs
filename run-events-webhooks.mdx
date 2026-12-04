@@ -19,22 +19,19 @@ This is separate from the issue tracker [Webhook](/Integrate-with-webhooks) inte
 
 <Steps>
   <Step>
-    Open **Workspace settings → Integrations** and find the **Run events webhook** section.
+    Copy the webhook's signing secret from **Workspace settings → Integrations**, and store it where your endpoint can read it. Your endpoint uses it to [verify each request](#verify-the-signature).
   </Step>
   <Step>
-    Select **Reveal signing secret**, then **Copy signing secret**. Store the secret where your endpoint can read it. Your endpoint uses it to [verify each request](#verify-the-signature).
+    Save your endpoint's address as the **Webhook URL**. The URL must use HTTPS, must not include a username or password, and must resolve only to public internet addresses.
   </Step>
   <Step>
-    Enter your endpoint's address in **Webhook URL** and select **Save**. The URL must use HTTPS, must not include a username or password, and must resolve only to public internet addresses.
-  </Step>
-  <Step>
-    Select **Send test event**. QA Wolf sends a signed sample event and shows your endpoint's response. A test event is sent once: QA Wolf doesn't retry it, and it never turns the webhook off. You can send one test event every 10 seconds. The sample is a `run.status-changed` event with `runId` `test-run` and `environmentId` `test-environment`, so your endpoint can tell it apart from real events.
+    Send a test event. QA Wolf sends a signed sample event and shows your endpoint's response. A test event is sent once: QA Wolf doesn't retry it, and it never turns the webhook off. You can send one test event every 10 seconds. The sample is a `run.status-changed` event with `runId` `test-run` and `environmentId` `test-environment`, so your endpoint can tell it apart from real events.
   </Step>
 </Steps>
 
-To stop the events, clear **Webhook URL** and select **Save**. Events waiting to be sent are dropped.
+To stop the events, save an empty **Webhook URL**. Events waiting to be sent are dropped.
 
-To replace the secret, select **Rotate signing secret**. New requests are signed with the new secret. A request already in progress can still carry a signature made with the old one. If your endpoint rejects it, QA Wolf retries it, signed with the new secret.
+Rotating the signing secret replaces it. New requests are signed with the new secret. A request already in progress can still carry a signature made with the old one. If your endpoint rejects it, QA Wolf retries it, signed with the new secret.
 
 ## The request
 
@@ -322,7 +319,7 @@ If deliveries keep failing for 8 hours, QA Wolf turns the webhook off. Any succe
   QA Wolf doesn't skip an event that your endpoint keeps rejecting. Every request that carries it fails instead, and after 8 hours the webhook turns off. Answer `2xx` for any event you can't process, and handle it on your side.
 </Warning>
 
-When the webhook turns off, QA Wolf drops the events that were waiting and doesn't send them later. The **Run events webhook** section shows when it turned off and why, with a **Turn back on** button that keeps your URL. QA Wolf sends no other notice. After you turn it back on, the next event for each run or flow carries its whole status history.
+When the webhook turns off, QA Wolf drops the events that were waiting and doesn't send them later. The **Run events webhook** section shows when it turned off and why, and turning it back on keeps your URL. QA Wolf sends no other notice. After you turn it back on, the next event for each run or flow carries its whole status history.
 
 ## Which runs send events
 

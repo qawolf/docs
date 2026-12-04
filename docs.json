@@ -511,7 +511,7 @@
     },
     {
       "source": "/qawolf/tags",
-      "destination": "/loops/overview#tags"
+      "destination": "/loops/overview#what-a-loop-can-do"
     },
     {
       "source": "/qawolf/test-automation",
@@ -695,11 +695,11 @@
     },
     {
       "source": "/loops/run-ai",
-      "destination": "/loops/overview#run-ai"
+      "destination": "/loops/overview#what-a-loop-can-do"
     },
     {
       "source": "/tags",
-      "destination": "/loops/overview#tags"
+      "destination": "/loops/overview#what-a-loop-can-do"
     }
   ],
   "integrations": {

@@ -22,13 +22,10 @@ Connecting Slack installs the QA Wolf app in your Slack workspace. That app is t
 
 <Steps>
   <Step>
-    Open **Workspace settings → Integrations**. Under **Notifications**, select **Connect** on the **Slack** card.
+    Connect Slack from **Workspace settings → Integrations**.
   </Step>
   <Step>
-    Follow the prompts to sign in to Slack and allow the QA Wolf app in your Slack workspace.
-  </Step>
-  <Step>
-    Back in QA Wolf, confirm the Slack card reads **Connected**.
+    Sign in to Slack and allow the QA Wolf app in your Slack workspace.
   </Step>
 </Steps>
 
@@ -79,7 +76,7 @@ If the agent doesn't reply at all, check these:
 |---|---|
 | The message doesn't mention the agent. | In a channel, mention `@QA Wolf` in your message. Replies in a thread it's already answering don't need the mention. |
 | The agent isn't in the channel. | Send `/invite @QA Wolf` in the channel, then ask again. |
-| Slack isn't connected. | Check that the Slack card under **Workspace settings → Integrations** reads **Connected**. |
+| Slack isn't connected. | Check that Slack is connected under **Workspace settings → Integrations**. |
 | A bot or a Slack workflow posted the message. | Post the request yourself. The agent answers people only. |
 | The message was edited. | Post the request again as a new message. The agent doesn't read edits. |
 | The agent took the message as meant for someone else, for example a reply that tags another person. | Mention `@QA Wolf` in your message. |
@@ -87,13 +84,13 @@ If the agent doesn't reply at all, check these:
 
 ## Disconnect Slack
 
-Under **Workspace settings → Integrations**, open the Slack card's menu and select **Disconnect**. The agent stops answering in your Slack workspace, except in shared channels with QA Wolf where your QA Wolf representative turned it on.
+Disconnect Slack under **Workspace settings → Integrations**. The agent stops answering in your Slack workspace, except in shared channels with QA Wolf where your QA Wolf representative turned it on.
 
 ## Run alerts and bug reports
 
 QA Wolf can post run alerts, new bugs, new blockers, and questions to the Slack channels you choose. These come from QA Wolf, not from the agent, and connecting Slack doesn't turn them on.
 
-An organization admin sets them up under **Workspace settings → Notifications**, in the **Slack** section: turn on each type you want and choose its channel. A run alert also links that run's new bugs, blockers, and questions in its thread.
+An organization admin turns them on under **Workspace settings → Notifications**, each type separately and with its own channel. A run alert also links that run's new bugs, blockers, and questions in its thread.
 
 To post in one of your own channels, first add the agent to it with `/invite @QA Wolf`. If you haven't connected Slack, you can choose your shared channels with QA Wolf instead.
 

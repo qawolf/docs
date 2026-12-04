@@ -32,11 +32,9 @@ The suite has no fixed size. The agent selects the flows it judges affected by t
   - **A pull request** — GitHub deployments and GitLab deployment jobs are tied to their pull request automatically. A `deployment.reportStatus` report is tied when it sends `metadata.repository` with `metadata.pullRequestNumber`, or with `metadata.commitSha` while that pull request is still open. See [Deployments](/loops/deployments#pull-request).
   - **A GitHub or GitLab integration** covering the deploying repository. QA Wolf reads what changed since the environment's previous deploy, with no change to your pipeline. A `deployment.reportStatus` report needs `metadata.repository` and `metadata.commitSha` for this. Send `metadata.ref` to name the deployed branch too. Without it, QA Wolf works out the branch from the code host's merges. See [PR testing](/deployment-testing/pr-testing).
   - **Changes your CI sends** with the deploy report, from any CI system and any code host. See [Sending changes from your CI](#sending-changes-from-your-ci).
-- **A loop that starts on those deploys.** On the [Loops](/loops/overview) page, select **New loop**, then pick a starting point:
-  - **Smart smoke suite** — for staging, release, or any long-lived environment. The loop starts on **Deploys to an environment**.
-  - **Test each pull request** — for pull request previews. The loop starts on **Pull request previews**. Enter the environment name pattern, such as `pr-*`. The pattern isn't limited to previews, so `dev-*` covers several static dev environments.
-
-  Under **Then**, the loop runs AI with instructions that start with `/smart-smoke-suite`. From **Blank slate**, choose **Run AI** and type `/` for the `/smart-smoke-suite` command.
+- **A loop that starts on those deploys**, and gives the agent a task (Run AI) whose instructions start with `/smart-smoke-suite`. Two of a new loop's [starting points](/loops/overview#create-a-loop) set one up:
+  - **Smart smoke suite** — for staging, release, or any long-lived environment. The loop starts on a deploy to an environment.
+  - **Test each pull request** — for pull request previews. The loop starts on a deploy to a pull request preview, matched by an environment name pattern such as `pr-*`. The pattern isn't limited to previews, so `dev-*` covers several static dev environments.
 
 Once it's set up, each matching deploy gets its own selection. To stop, switch the loop to **Run specific flows**, or pause it. The change applies to deploys that arrive afterwards.
 
@@ -250,7 +248,7 @@ Example:
 /smart-smoke-suite If nothing looks affected, run the Smoke tag
 ```
 
-Without instructions, the deploy is skipped and no run starts. The deployment shows **Skipped** with the cause, and a **How to send changes** link. When the cause is one you can fix, such as a repository that isn't connected, QA Wolf also raises a setup problem in the Inbox saying the loop can't see what changed. It clears once a deploy has something to read, or the loop gets instructions.
+Without instructions, the deploy is skipped and no run starts. The deployment shows **Skipped** with the cause. When the cause is one you can fix, such as a repository that isn't connected, QA Wolf also raises a setup problem in the Inbox saying the loop can't see what changed. It clears once a deploy has something to read, or the loop gets instructions.
 
 Instructions guide the agent's selection. They don't guarantee a flow runs.
 

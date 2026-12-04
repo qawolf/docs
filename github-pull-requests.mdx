@@ -23,19 +23,7 @@ GitLab merge request comments aren't supported.
 
 ## Give the agent access to each repository
 
-The agent answers only on pull requests in repositories the QA Wolf GitHub App can access.
-
-<Steps>
-  <Step>
-    Open **Workspace settings → Integrations**. Under **Code hosting**, open the GitHub card's menu and select **Configure**.
-  </Step>
-  <Step>
-    Select **Configure GitHub App**, and in GitHub, give the app access to each repository where the agent should answer.
-  </Step>
-  <Step>
-    Back in QA Wolf, select **Refresh repositories** and confirm the repositories are listed.
-  </Step>
-</Steps>
+The agent answers only on pull requests in repositories the QA Wolf GitHub App can access. Go to **Workspace settings → Integrations** to configure the app, and in GitHub, give it access to each repository where the agent should answer. Then refresh the repository list in QA Wolf, so it picks up the repositories you added.
 
 ## What you can ask the agent
 
@@ -64,9 +52,9 @@ If the agent posts this notice, here's what to do:
 
 | Notice | What to do |
 |---|---|
-| "QA Wolf can't answer `@qawolf` comments for this GitHub organization because more than one QA Wolf workspace is connected." | In the QA Wolf workspace that should answer, open **Workspace settings → Integrations**, open the GitHub card's menu, and select **Configure**. Check **Answer @qawolf comments for this GitHub organization**, then mention `@qawolf` again. |
+| "QA Wolf can't answer `@qawolf` comments for this GitHub organization because more than one QA Wolf workspace is connected." | In the GitHub settings of the QA Wolf workspace that should answer, turn on **Answer @qawolf comments for this GitHub organization**, then mention `@qawolf` again. |
 
-Checking the box in another workspace in your organization moves the answering to that workspace.
+Turning it on in another workspace in your organization moves the answering to that workspace.
 
 ## Agent doesn't respond
 
