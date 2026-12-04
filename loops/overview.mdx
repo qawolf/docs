@@ -63,19 +63,17 @@ Each time a loop starts, it does one of these:
   Pick flows by tag, so a flow tagged later joins every loop that names its tag.
 </Tip>
 
-### Try a loop
+## Running loops
 
-**Run now** runs a loop once, by hand, so you can check it works before it runs on its own. It works on a paused loop, so you can create a loop paused, try it, then turn it on. It isn't available for a Smart Smoke Suite, a pull request loop, or a loop on a QA Wolf event.
+An **enabled** loop starts on its own whenever what it's waiting for happens. A **paused** loop never starts on its own. Enable it again and it keeps its configuration, though a schedule doesn't run the slots it missed while paused.
+
+**Run now** runs a loop once, by hand, whether it's enabled or paused, so you can create a loop paused, try it, then enable it. It isn't available for a Smart Smoke Suite, a pull request loop, or a loop on a QA Wolf event.
 
 ## FAQ
 
 ### Where do I see what a loop did?
 
 In its **Run history**, which has one row each time the loop started, newest first, with the run or session it started, or why nothing started.
-
-### Can I pause a loop?
-
-Yes. A paused loop never starts on its own, though **Run now** still works. Resuming it brings back the same configuration, and a resumed schedule picks up at its next slot without running the ones it missed.
 
 ### Is there a limit on how often a loop starts?
 
@@ -97,7 +95,7 @@ A deploy is checked against every loop once, when it first reports success, so a
 
 ### A loop that gives the agent a task is paused
 
-When QA Wolf writes the task for a loop you describe, it creates the loop paused, so you can read the task before you turn it on. A loop that gives the agent a task also pauses when it has no owner, or its owner left the workspace, because its sessions run with its owner's access. Someone who can manage loops takes it over, then resumes it.
+When QA Wolf writes the task for a loop you describe, it creates the loop paused, so you can read the task before you enable it. A loop that gives the agent a task also pauses when it has no owner, or its owner left the workspace, because its sessions run with its owner's access. Someone who can manage loops takes it over, then resumes it.
 
 ### A loop stopped running a tag's flows after a rename
 
