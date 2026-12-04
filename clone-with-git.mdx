@@ -1,7 +1,7 @@
 ---
 title: "Clone your workspace with Git"
 description: "Clone your QA Wolf flow repository, edit files locally, and push changes to your workspace."
-sidebarTitle: "Git access"
+sidebarTitle: "Git Access"
 ---
 
 The repository holds your flows, helpers, and [custom skills](/custom-skills), so you can edit them with your own tools.
@@ -52,12 +52,8 @@ Choose one authentication method before cloning.
 ## Clone the repository
 
 <Steps>
-  <Step title="Copy the clone command">
-    Open **Settings > Git** in your workspace.
-    Under **Clone**, select **Copy clone command**.
-  </Step>
-  <Step title="Run the command">
-    Paste the copied command into your terminal.
+  <Step title="Run the clone command">
+    Copy the clone command from **Settings > Git** in your workspace and run it in your terminal.
     It uses your workspace's slug:
 
     ```bash
@@ -127,24 +123,11 @@ Git pushes support branches. QA Wolf rejects tags and other non-branch writes.
 
 ### Associate a new branch with an environment
 
-A branch created through Git has no environment until you associate it.
+A branch created through Git has no environment until you associate it with one under **Settings > Git > Branches**.
 This makes it available under that environment on the **Flows** page.
-
-<Steps>
-  <Step title="Find the branch">
-    Open **Settings > Git** and find your pushed branch under **Branches**.
-  </Step>
-  <Step title="Choose the environment">
-    Select **Associate…** for the branch, then choose its environment.
-  </Step>
-  <Step title="Confirm the association">
-    Select **Associate** in the dialog.
-  </Step>
-</Steps>
 
 <Warning>
   You cannot change a branch's environment association later.
-  Check the selected environment before confirming.
 </Warning>
 
 ## Troubleshoot Git access

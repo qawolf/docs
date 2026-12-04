@@ -1,7 +1,7 @@
 ---
 title: "Let QA Wolf read your code on GitHub"
 description: "Turn on code access through the QA Wolf Code GitHub App, so QA Wolf's AI reads the code in the repositories you choose."
-sidebarTitle: "GitHub code access"
+sidebarTitle: "GitHub Code Access"
 keywords: "code access, QA Wolf Code, GitHub App, repository contents, read code, app permissions, required status checks, organization owner"
 ---
 
@@ -23,7 +23,7 @@ See [GitHub code access security](/security/github-code-access) for details.
 ## Requirements
 
 - Code access turned on for your workspace. Ask your QA Wolf representative to turn it on. Until then, the GitHub settings have no **Read your code** option.
-- An organization admin in QA Wolf. Other members see the state and the note "Only an organization admin can change this."
+- An organization admin in QA Wolf. Other members can see whether code access is on, but can't change it.
 - An owner of the GitHub organization that installs the app. For a personal account, the owner of that account.
 
 ## Turn on code access for a new connection
@@ -32,10 +32,7 @@ For a self-hosted GitHub organization, choose **Read your code** during [GitHub 
 
 <Steps>
   <Step>
-    Open **Workspace settings → Integrations** and select **Connect** on the GitHub card.
-  </Step>
-  <Step>
-    In the **Connect GitHub** dialog, keep **Read your code** selected, then select **Continue to GitHub**.
+    Go to **Workspace settings → Integrations** to connect GitHub, with **Read your code** selected.
   </Step>
   <Step>
     In GitHub, install the QA Wolf Code app and choose the repositories.
@@ -45,16 +42,13 @@ For a self-hosted GitHub organization, choose **Read your code** during [GitHub 
   </Step>
 </Steps>
 
-If you clear **Read your code**, GitHub asks you to install the QA Wolf app, and code access stays off. You can change the repositories and code access later.
+Without **Read your code**, GitHub asks you to install the QA Wolf app, and code access stays off. You can change the repositories and code access later.
 
 ## Turn on code access for a workspace on the QA Wolf app
 
 <Steps>
   <Step>
-    Open **Workspace settings → Integrations**. Open the GitHub card's menu and select **Configure**.
-  </Step>
-  <Step>
-    Under **What QA Wolf does**, find "Read your code (off)" and select **Turn on**.
+    Turn on **Read your code** in the GitHub integration's settings, under **Workspace settings → Integrations**.
   </Step>
   <Step>
     In GitHub, install the QA Wolf Code app and choose the repositories.
@@ -95,10 +89,7 @@ Do the opposite when you turn code access off.
 
 <Steps>
   <Step>
-    Open **Workspace settings → Integrations**. Open the GitHub card's menu and select **Configure**.
-  </Step>
-  <Step>
-    Under **What QA Wolf does**, select **Turn off**.
+    Turn off **Read your code** in the GitHub integration's settings, under **Workspace settings → Integrations**.
   </Step>
   <Step>
     In GitHub, install the QA Wolf app and choose the repositories.
@@ -150,16 +141,13 @@ If your organization installed QA Wolf Code before it asked for the `actions` pe
 
 In GitHub, an owner opens the organization's installed GitHub Apps, opens QA Wolf Code, and accepts the new permissions.
 
-## States of code access
+## Troubleshooting
 
 | What you see | What to do |
 | --- | --- |
-| "Read your code (off)" with **Turn on**. | Turn on code access when you want it. |
-| "Read your code" with **Turn off**. | Nothing. Code access is on. |
 | "GitHub suspended QA Wolf Code. Unsuspend it on GitHub to restore code access." | Ask an owner to unsuspend the app in the GitHub organization's settings. |
 | "QA Wolf Code can't read your GitHub organization membership. Ask an owner of the organization to accept QA Wolf Code's updated permissions on GitHub, then connect again." | Ask an owner to accept the updated permissions in GitHub, then connect again. |
 | "Only an owner of the GitHub organization that installed QA Wolf Code can connect it." | Ask an owner of the GitHub organization to connect the app. |
 | "The GitHub authorization expired. Connect GitHub again." | Connect GitHub again. |
-| "Code access could not be loaded." with **Retry**. | Select **Retry**. |
 
 While GitHub has the app suspended, it sends QA Wolf no events, so the tests of deployments and pull requests also stop.

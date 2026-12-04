@@ -1,7 +1,7 @@
 ---
 title: "Use the QA Wolf agent in your tools"
 description: "Set up the QA Wolf agent in Slack, Linear, Jira, and GitHub pull requests, and see what you can ask it there."
-sidebarTitle: "Agent in your tools"
+sidebarTitle: "Agent in Your Tools"
 keywords:
   - "QA Wolf agent"
   - "AI agent"
@@ -26,7 +26,7 @@ The agent in these tools is the same one you work with inside QA Wolf. In each t
 The agent works from your QA Wolf workspace: its flows, runs, environments, and bug reports. From any of these tools you can ask it to:
 
 - Explain why a run failed, or what changed since the last one.
-- List open investigation questions for a run and record your answers. [Answer an investigation question](/ai-investigation#answer-an-investigation-question)
+- List open investigation questions for a run and record your answers. [AI investigation](/ai-investigation)
 - Check the status of your latest runs.
 - Report a bug in your application.
 - Create a flow, fix a failing one, or run flows.
@@ -43,6 +43,12 @@ Anyone who can reach the agent in a connected tool can ask it for any of the abo
 - **Linear** — anyone with access to a Linear team the agent can use.
 - **Jira** users who can comment on a work item on the linked site.
 - **GitHub** — owners and members of the repository's organization, collaborators, and contributors with write access.
+
+## Let the agent look things up in your tools
+
+The agent can also read your other tools through their MCP servers while it creates and fixes flows. When a flow breaks because your app changed, for example, it checks your issue tracker to see whether the change was planned, which tells it whether to fix the flow or retire it.
+
+You can connect issue trackers, docs, feature flags, error monitoring, and product analytics, such as Linear, Jira, Notion, LaunchDarkly, Sentry, and PostHog. [Connect your tools with MCP](/mcp-connections) lists every server and how to connect one.
 
 ## If the agent doesn't answer
 

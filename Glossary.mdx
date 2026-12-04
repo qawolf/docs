@@ -1,108 +1,68 @@
 ---
 title: "Glossary"
-description: "Definitions of key QA Wolf terms including workspaces, environments, builds, groups, flows, runs, coverage outlines, and coverage maps."
+description: "Definitions of QA Wolf's terms, grouped by workspace, flow, run, and loop."
 ---
 
 ## Workspace
 
-A **workspace** is the top-level container in the QA Wolf platform. All environments, groups, and related settings live inside a workspace.
+**Workspaces** are the top level of QA Wolf. A workspace holds your environments, flows, loops, and settings.
 
-## Environment
+### Coverage map
 
-Under each workspace is an **environment**, which corresponds to a specific version of your app, such as development, staging, or production.
+[**Coverage maps**](/product-mapping) show the flows in an environment and the groups they're in, so you can see the shape of your coverage and find its gaps. The agent drafts one by exploring your app and proposing a group for each main area and a flow for each user journey, before any flow has test code.
 
-Each environment can be configured with separate variables (e.g., base URL, users, etc.), concurrency rates, and other settings relevant to the version of the application you're testing. Flows and tests are unique for each environment and not shared between environments.
+### Environment
 
-## Build
+An **environment** is one version of your app that QA Wolf tests, such as development, staging, or production. Each environment has its own flows and its own settings, such as variables (the base URL, users, etc.) and concurrency.
 
-A **build** is an iOS `.ipa`, or an Android `.apk` or `.aab`, that you upload to QA Wolf. Mobile flows install a build of your app rather than opening a URL, and each run records which build it installed. See [Upload builds](/upload-builds).
+An environment's status comes from its most recent runs and the priority of the bugs reported against its flows:
+
+- **Ready** — all flows passing.
+- **Needs investigation** — one or more flows failed, or a medium or low priority bug was reported against a flow.
+- **Failed** — a high or urgent priority bug was reported against a flow.
 
 ## Flow
 
-A **flow** is a sequence of tests that validates a user journey in your application.
+A **flow** is a sequence of tests that checks one user journey in your app. Flows are the unit of end-to-end testing in QA Wolf: you can run one on its own, run it from a loop, or tag it.
 
-Flows are the primary unit of end-to-end testing in QA Wolf. Flows can be run individually, scheduled, and tagged.
+### Arrange-Act-Assert (AAA)
 
-## Test
-
-A **test** verifies a specific behavior or step in your application. Multiple tests combine to form a flow that validates a complete user journey.
-
-## Arrange-Act-Assert (AAA)
-
-**Arrange-Act-Assert** is the format QA Wolf flows follow. The tests inside a flow divide into three parts:
+QA Wolf flows follow [**Arrange-Act-Assert**](/anatomy-of-a-flow), which divides the tests inside a flow into three parts:
 
 - **Arrange** — sets up state before the interaction.
 - **Act** — performs the interaction being tested.
 - **Assert** — verifies the expected outcome.
 
-See [Anatomy of a flow](/anatomy-of-a-flow) for how this looks in flow code.
+### Tag
 
-## Coverage outline
+[**Tags**](/loops/overview#what-a-loop-can-do) group flows so a loop can run them together and a Run Rule can order or co-schedule them. Tag flows by the kind of run they belong in, such as their test type or how long they take, rather than by feature area. QA Wolf runs flows with full concurrency by default, so grouping them by feature rarely adds anything.
 
-A **coverage outline** is the set of groups and flow stubs that define what needs to be tested in an environment. Outlining is the act of producing one: you point the agent at your application, it explores, and it proposes the groups and flows that represent the main areas and user journeys. An outline records scope — it does not contain test code until the flows are created.
+### Test
 
-## Coverage map
-
-The **coverage map** is the visual representation of a coverage outline. It shows the flows in an environment and how they are organized into groups, so you can see the shape of your coverage and find gaps in it.
+**Tests** check one behavior or step in your app, and a flow's tests together check a whole user journey.
 
 ## Run
 
-A **run** is an execution of one or more flows. Each flow is attempted up to three times per run if it fails. Runs can be started manually, invoked automatically by a schedule, or triggered by a deployment. The status and results of every flow in a run are recorded and reported back.
+A **run** executes one or more flows, started by you or by a loop. QA Wolf records the results of every flow in it, and the run ends in one of three statuses:
 
-## Run status
+- **Completed** — every flow in the run passed or was marked as not needing investigation.
+- **Needs investigation** — one or more flows failed and haven't been resolved.
+- **Canceled** — a newer run for the same branch and environment canceled it partway through.
 
-A run ends in one of three states:
+A failed flow is resolved once it passes on a later attempt, the flow is fixed and republished, the bug in your app is fixed, or a maintenance report is filed against it, which leaves the flow out of runs until it's fixed.
 
-- **Completed** — all flows in the run have passed or been marked as not needing investigation
-- **Needs investigation** — one or more flows failed and have not been marked as resolved
-- **Canceled** — the run was canceled mid-execution by a subsequent run matching the same branch and environment
+### Attempt
 
-A failed flow is considered resolved once it passes on a subsequent attempt, the flow itself is fixed and republished, the underlying application issue is fixed, or a maintenance report is filed against it (which excludes the flow from runs until it's fixed).
+QA Wolf gives a failed flow up to three **attempts** in a run, so a one-off failure such as a flake doesn't fail the run. The first attempt runs every flow at once, the second retries failures in batches of five, and the third runs what still fails one at a time, which shows whether the environment is at fault. Each attempt has its own video, logs, and results.
 
-## Environment status
+### Run Rule
 
-An environment's status reflects the health of its most recent runs, and is driven by bug priority:
-
-- **Ready** — all flows passing
-- **Needs investigation** — one or more flows failed, or a medium/low priority bug has been reported against a flow
-- **Failed** — a high or urgent priority bug has been reported against a flow
-
-## Attempt
-
-Within a run, a flow may be attempted multiple times. As a tester, you will occasionally have flows that flake — attempting to run a failed flow multiple times ensures that the failure is not a temporary fluke.
-
-QA Wolf will attempt to run a flow up to three times: the first attempt runs all flows concurrently, the second retries failures in batches of five, and the final attempt runs remaining failures serially (reducing concurrency further isolates whether an environment issue is at fault). Each attempt has its own video, logs, and results.
-
-## Tag
-
-A **tag** groups flows so a trigger can run them together, and so a Run Rule can order or co-schedule every flow carrying it. Tags are intended to express **run intent** (test type, expected duration) rather than application structure — QA Wolf runs with full concurrency by default, so organizing flows by feature area rarely adds value.
-
-## Run Rule
-
-A **Run Rule**, defined in your repository's `rules.yaml`, orders flows (`run-after`, `run-before`) or co-schedules them (`run-with`, `run-without`). A rule names flows or tags. By default, if an earlier flow fails, the later flows are marked failed without running, to keep the failure list focused on the root cause. See [Run Rules](/Run-Rules).
-
-## Schedule
-
-A **schedule** is a trigger that fires in one environment every few hours, days, weeks, or months. Hourly and daily schedules can be limited to chosen days of the week. To run flows when a build deploys, use a deployment trigger instead. See [Loops](/loops/overview).
+[**Run Rules**](/Run-Rules) order the flows in a run (`run-after`, `run-before`) or co-schedule them (`run-with`, `run-without`), whether you or a loop started it. You define them in your repository's `rules.yaml`, where each rule names flows or tags. By default, when an earlier flow fails, the later flows are marked failed without running, which keeps the failure list on the root cause.
 
 ## Loop
 
-A **loop** is what the app calls a [trigger](#trigger).
+A [**loop**](/loops/overview) tells QA Wolf what to do when something happens: a deploy, a schedule, a pull request, or a QA Wolf bug, blocker, or request. Each time it fires, it runs a set of flows or starts a QA Wolf AI session with your instructions. Loops belong to the workspace, so one loop can cover every environment a deployment reaches. The API and CLI call a loop a trigger, through `trigger.*`.
 
-## Trigger
+### Legacy trigger
 
-A **trigger** tells QA Wolf what to do when something happens: a deploy, a schedule, a pull request, or a QA Wolf bug, blocker, or request. Each time it fires, it runs a set of flows or starts a QA Wolf AI session with your instructions. Triggers belong to the workspace, so one trigger can cover every environment a deployment reaches. The app calls a trigger a **loop**.
-
-<Note>
-  Older workspaces may still run legacy triggers, which attach to a single environment. See [Legacy triggers](/legacy-triggers/overview).
-</Note>
-
-See [Loops](/loops/overview).
-
-## PR testing
-
-**PR testing** runs your flows on every pull request, against its preview deploy, and reports the result on the pull request: as checks on GitHub, and as a commit status on GitLab. It requires a connected GitHub or GitLab integration covering the deploying repository. See [PR testing](/deployment-testing/pr-testing).
-
-## Smart Smoke Suite
-
-A **Smart Smoke Suite** is a set of flows QA Wolf selects from what a deploy changed, rather than a set you name in advance. That's the pull request behind the deploy, or what reached the environment since its previous deploy. When no flow is affected, no run starts. See [Smart Smoke Suites](/smart-smoke-suites).
+Before loops, each environment ran its own [**legacy triggers**](/legacy-triggers/overview). Older workspaces may still run them until they [move to loops](/loops/migrate-from-legacy-triggers).
