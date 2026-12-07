@@ -11,16 +11,18 @@ keywords: "device pool, dedicated device, private device, allowlisted device, re
 
 | Platform | Shared (default) | Private | Between runs |
 | --- | --- | --- | --- |
-| iOS | Real iPhones and iPads, shared across customers. | Real iPhones for your workspace alone. | Shared devices are cleaned up after every run. Private devices can keep data and settings from one run to the next. |
-| Android | Emulators, and real phones shared across customers. | Real phones for your workspace alone. Emulators are always shared. | Every real phone is reset after every run, private phones included. |
-| Mac | A pool of Mac VMs shared across customers. | A pool of Mac VMs for your workspace alone. | Every run gets a fresh VM, private pools included. |
-| Windows | A pool of Windows VMs shared across customers. | A pool of Windows VMs for your workspace alone. | Every run gets a fresh VM, private pools included. |
+| iOS | Real iPhones and iPads, shared across customers. | Real iPhones for your workspace alone. | Reset after every run. A private iPhone resets to a setup that can be configured for your workspace. |
+| Android | Emulators, and real phones shared across customers. | Real phones for your workspace alone. Emulators are always shared. | Reset after every run, private phones included. |
+| Mac | A pool of Mac VMs shared across customers. | A pool of Mac VMs for your workspace alone. | A fresh VM for every run. A private pool's VMs start from an image that can be configured for your workspace. |
+| Windows | A pool of Windows VMs shared across customers. | A pool of Windows VMs for your workspace alone. | A fresh VM for every run. A private pool's VMs start from an image that can be configured for your workspace. |
+
+No device keeps data from one run to the next, shared or private, so one run can't leave anything behind that changes the next.
 
 ## iOS
 
 QA Wolf resigns your app when it installs it on a shared iPhone, so it can install unreleased builds without a provisioning profile for your app. Two kinds of device work differently:
 
-- **Private** — iPhones set aside for your workspace. Use them when a flow needs full control of the device, or data and settings that stay from one run to the next, as in MDM (Mobile Device Management) testing. [Apple Pay](/apple-pay) flows run on them too.
+- **Private** — iPhones set aside for your workspace. Use them when a flow needs full control of the device or a custom setup, such as for MDM (Mobile Device Management) testing. [Apple Pay](/apple-pay) flows run on them too.
 - **Allowlisted** — iPhones from the shared pool that you sign your app for. Use them for features that need your own provisioning profile, such as push notifications and universal links (associated domains).
 
 Target them with their presets:
