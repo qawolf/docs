@@ -325,6 +325,7 @@ Options:
 - `--builds <ids...>` — builds to install in this run, one per app and platform. Each replaces the environment's latest build of its app and platform. Put the flow file before this flag.
 - `--lines <start-end>` — run only these lines, counted from 1, against the runner's current page, instead of the whole flow.
 - `--lines-file <path>` — the file `--lines` refers to, such as a page object. Requires `--lines`. Defaults to `<flowFile>`.
+- `--target <preset>` — for a flow file that lists several targets, the one to run, as the file names it, such as `"Windows 11 - Desktop"`. Launch a runner of that target's OS first. Default: the first listed target the runner can run.
 - `--timeout <seconds>` — stop following after this long. Default: `3600`.
 
 ### `runner events <stream>`
@@ -612,6 +613,7 @@ Options:
 - `--builds <build_id>...` — up to 20 builds to install in this run only, in place of the environment's latest build of the same app and platform. See [Test a build in one run](/upload-builds#test-a-build-in-one-run).
 - `--environment-variables <KEY=VALUE...>` — environment variables for this run only, on top of the environment's own.
 - `--ignore-rules` — ignore the workspace's sequencing rules. By default they're honored: the flows your selection depends on are added to the run, and flows run in the order the rules require.
+- `--no-investigate-failures` — turn off AI investigation of this run's failures, pull request runs included. A failure nobody investigates fails the commit checks tied to the run. Without it, the workspace's own setting applies.
 - `--repository <owner/name>` — the repository to associate with the run, such as `acme/web`.
 - `--pull-request-number <number>` — with `--repository`, the pull request to associate with the run.
 - `--workspace-id <id>` — the workspace the environment belongs to, which an alias resolves in.
@@ -677,6 +679,7 @@ Options:
 - `--start-timestamp <iso>`, `--end-timestamp <iso>` — with `--log`, the time window, as ISO 8601 timestamps.
 - `--source <source>` — with `--log`, the log source: `qawolfTraceCollection` or `serverConsole`.
 - `--method <method>`, `--status <code>`, `--url-contains <text>` — with `--network`, filter by HTTP method, HTTP status, or URL substring.
+- `--failed` — with `--network`, only failed requests: in a trace, those with no response, an HTTP status of 400 or more, or an error, and in an iOS network log, those with a failure reason.
 - `--format <format>` — `text` or `html`. `html` works only with `--snapshot`. Default: `text`.
 - `--output-file <path>` — write the screenshot, or the HTML of a `--format html` snapshot, to this file. Refuses to overwrite an existing file.
 
@@ -686,12 +689,13 @@ Manages app builds. See [Upload builds](/upload-builds). The other `build` comma
 
 ### `build upload <file>`
 
-Uploads an `.apk`, `.aab`, or `.ipa` of up to 1 GB and creates a build from it. Requires CLI 2.8.0 or later.
+Uploads an `.apk`, `.aab`, or `.ipa`, or a Linux Electron `.deb` or `.rpm`, of up to 1 GB by default, and creates a build from it. Requires CLI 2.8.0 or later.
 
 Examples:
 
 ```bash
 qawolf build upload app-release.apk --environment-name Staging
+qawolf build upload my-app_1.0.0_amd64.deb --environment-id <env_id>
 qawolf build upload app-release.apk --environment-name pr-42 --environment-ephemeral --environment-base-ephemeral-environment Staging
 ```
 
@@ -747,21 +751,28 @@ qawolf environment setVariable --environment-id staging --name API_TOKEN --value
 | Group | Commands | What it covers |
 | --- | --- | --- |
 | `activity` | `wait` | Waiting on QA Wolf AI sessions and runs in one call. |
-| `attempt` | `get` | A finished run attempt. See [`attempt`](#attempt). |
+| `attempt` | `get`, `inspect`, `investigate` | A finished run attempt. See [`attempt`](#attempt). |
 | `build` | `create`, `delete`, `get`, `list`, `requestDownload`, `requestUpload` | App builds. [`build upload`](#build) uploads and creates a build in one step. |
-| `codeHostIntegration` | `find`, `listRepositories` | GitHub and GitLab integrations and the repositories they cover. |
-| `deployment` | `find`, `listTriggerEvaluations`, `reportStatus` | Deployments, and how loops evaluated them. |
+| `codeHostIntegration` | `find`, `findForRepository`, `listRepositories` | GitHub and GitLab integrations and the repositories they cover. |
+| `codingAgent` | `getWebhook`, `removeWebhook`, `rotateWebhookSecret`, `sendWebhookTest`, `submitWebhook` | The webhook QA Wolf sends each bug fix to, for your own coding agent. See [Fix bugs with your coding agent](/fix-bugs-with-your-coding-agent). |
+| `deployment` | `find`, `findLastDeployedCommit`, `listLoopEvaluations`, `reportStatus` | Deployments, the last commit deployed to an environment, and how loops evaluated them. |
 | `email` | `find`, `get`, `getAttachment`, `listAddresses`, `registerAddress`, `send` | The workspace's inboxes and email. |
 | `environment` | `create`, `deleteVariable`, `find`, `get`, `getVariable`, `listVariableNames`, `promote`, `setVariable`, `terminate`, `update` | Environments and their variables. |
+| `feature` | `find`, `get` | The workspace's feature map: each feature of your app and the flow that tests it. |
 | `file` | `requestDownload`, `requestUpload` | Files in team storage. |
 | `flow` | `addTag`, `getHistory`, `removeTag`, `update` | Flow tags, draft and active readiness, and a flow's results across runs. |
 | `investigation` | `get`, `question answer`, `question find` | What the QA Wolf AI investigating a run concluded, and the questions it's waiting on. |
-| `issue` | `addFlows`, `attachFiles`, `comment`, `create`, `decideSuggestion`, `find`, `get`, `listActivity`, `listComments`, `removeFlows`, `update` | Bug reports, blockers, and coverage requests. |
+| `issue` | `addFlows`, `attachFiles`, `comment`, `create`, `find`, `get`, `listActivity`, `listComments`, `removeFlows`, `update` | Bug reports, blockers, and coverage requests. |
 | `legacyTrigger` | `find`, `pause`, `resume` | Legacy triggers, for migration. |
+| `loop` | `create`, `delete`, `find`, `get`, `listFirings`, `pause`, `resume`, `runNow`, `takeOwnership`, `update` | Loops. See [Loops](/loops/overview). |
 | `mcpServer` | `connect` | Connecting an MCP server from the workspace's catalog. |
 | `narratedRecording` | `get` | A narrated recording's video. |
-| `promotion` | `find`, `get`, `resolve` | Environment promotions. |
+| `promotion` | `answerQuestions`, `find`, `get`, `resolve` | Environment promotions, and answers to QA Wolf's questions about a promotion's conflicts. |
 | `run` | `acceptScreenshotBaseline`, `create`, `diagnose`, `find`, `get`, `listScreenshotComparisons`, `optOutOfInvestigation`, `reattempt`, `restoreScreenshotBaseline`, `stop` | Runs on the QA Wolf platform. See [`run create`](#run-create). |
 | `skill` | `get`, `list` | The QA Wolf skills coding agents follow. |
+| `suggestion` | `decide`, `find`, `get` | Coverage QA Wolf suggested while exploring an environment: new flows and potential bugs. |
 | `tag` | `create`, `list` | Tags. |
-| `trigger` | `create`, `delete`, `find`, `get`, `pause`, `resume`, `update` | Loops. |
+| `trigger` | `create`, `delete`, `find`, `get`, `listFirings`, `pause`, `resume`, `runNow`, `update` | Deprecated: the `loop` commands under their old names. Use `loop`. |
+| `usage` | `breakdown` | Where credits went over a range of days, grouped by day, environment, platform, user, and more. |
+
+The table leaves out deprecated commands other than the `trigger` group, and commands only a QA Wolf session can call, such as `issue requestFix`.
