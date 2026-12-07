@@ -1,7 +1,7 @@
 ---
 title: "Keep a flow going past a failed check"
 description: "Use expect.soft for checks nothing later in the flow depends on, so one failed check doesn't hide the next and QA Wolf diagnoses each failure on its own."
-sidebarTitle: "Soft checks"
+sidebarTitle: "Soft Checks"
 keywords:
   - "expect.soft"
   - "soft assertion"
@@ -78,7 +78,7 @@ QA Wolf diagnoses each failure of the latest attempt on its own, including a har
 
 The run counts as diagnosed once every failure is. Until then, the run summary's **Needs diagnosis** tab lists the flow.
 
-To diagnose a failure yourself, open its **Diagnose** menu on the run page and choose **Add to existing bug**, **Report new bug**, or **Add to existing blocker**. Only the latest attempt has the menu. A flow that failed several checks can't be diagnosed as a whole, so diagnose each failure. With the [QA Wolf MCP](/qawolf-mcp), `attempt.get` lists an attempt's failures, and `run.diagnose` takes each one as `<attemptId>:<position>`.
+To diagnose a failure yourself, add it to an existing bug or blocker, or report a new bug. On the run page, only the latest attempt's failures can be diagnosed. A flow that failed several checks can't be diagnosed as a whole, so diagnose each failure. With the [QA Wolf MCP](/qawolf-mcp), `attempt.get` lists an attempt's failures, and `run.diagnose` takes each one as `<attemptId>:<position>`.
 
 ## When a bug closes
 

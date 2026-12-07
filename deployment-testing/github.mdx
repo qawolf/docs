@@ -1,6 +1,6 @@
 ---
 title: "GitHub deployments"
-description: "Let QA Wolf hear about every deploy through GitHub deployments, and let a trigger decide which flows run."
+description: "Let QA Wolf hear about every deploy through GitHub deployments, and let a loop decide which flows run."
 sidebarTitle: "Deployments"
 keywords: "GitHub App, GitHub Deployments, deployment status, notify QA Wolf on deploy, PR testing, ref, pull request"
 ---
@@ -13,6 +13,17 @@ A [GitHub deployment](https://docs.github.com/en/rest/deployments/deployments) i
 
 A deployment is separate from the workflow that created it, so your repository can run any CI it likes as long as something creates the deployment.
 
+## Set it up from your agent
+
+Ask your coding agent, connected to the [QA Wolf MCP](/qawolf-mcp) and open in the repository that deploys your application:
+
+```text
+Set up QA Wolf to run my flows on every GitHub deployment from this repository.
+Show me the plan before you create or change anything.
+```
+
+It reads your pipeline, shows you the plan, and creates the loop. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The rest of this page is the same setup by hand.
+
 ## Requirements
 
 - Access to a QA Wolf workspace
@@ -24,18 +35,13 @@ If you host GitHub yourself, follow [Connect GitHub Enterprise Server](/deployme
 
 <Steps>
   <Step title="Enable the GitHub integration">
-    Open **Workspace settings → Integrations** and enable GitHub. This installs the QA Wolf GitHub App.
+    Go to **Workspace settings → Integrations** to enable GitHub. This installs the QA Wolf GitHub App.
   </Step>
   <Step title="Select the repositories that deploy">
     A repository the App does not cover sends nothing, so every repository whose deploys you want tested has to be selected.
   </Step>
   <Step title="Authorize QA Wolf">
-    When GitHub asks you to authorize QA Wolf, approve it. If you cancel, GitHub doesn't connect, and you start again from **Workspace settings → Integrations**.
-
-    If QA Wolf shows **Your GitHub account does not have access to this installation.**, authorize with a GitHub account that can access the repositories you selected.
-  </Step>
-  <Step title="Confirm the install">
-    Reopen the integrations page and confirm GitHub reads as connected.
+    When GitHub asks you to authorize QA Wolf, approve it with a GitHub account that can access the repositories you selected. Otherwise QA Wolf shows "Your GitHub account does not have access to this installation."
   </Step>
 </Steps>
 
@@ -70,7 +76,7 @@ Some hosting providers, Vercel among them, create deployments on their own. Othe
 - `environment` defaults to `production`. QA Wolf matches it against the workspace's environments by alias or by slugified name, and creates a new environment when nothing matches. See [Deployments](/loops/deployments#environment).
 - `environment_url`, set on the deployment status, is the address QA Wolf runs against.
 
-QA Wolf evaluates triggers on a deployment's first `success` status only. A deployment left `pending` starts nothing.
+QA Wolf evaluates loops on a deployment's first `success` status only. A deployment left `pending` starts nothing.
 
 ## Preview deployments
 
@@ -120,6 +126,6 @@ Example:
 
 The [Webhook](/deployment-testing/webhook) path takes `environmentVariables` as a field of the report itself.
 
-## Create a trigger
+## Create a loop
 
-A connected integration starts no runs on its own. Create a deployment trigger whose conditions match the deployments your repository now creates. See [Loops](/loops/overview).
+A connected integration starts no runs on its own. Create a loop that starts on deploys, with conditions that match the deployments your repository now creates. See [Loops](/loops/overview).

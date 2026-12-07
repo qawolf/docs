@@ -7,6 +7,17 @@ keywords: "CircleCI, circle, deploy job, notify QA Wolf on deploy, pipeline, con
 
 A CircleCI pipeline tells QA Wolf about a deploy in one of two ways. Both are supported, and which one fits depends on where your repository lives.
 
+## Set it up from your agent
+
+Ask your coding agent, connected to the [QA Wolf MCP](/qawolf-mcp) and open in the repository that deploys your application:
+
+```text
+Set up QA Wolf to run my flows on every deploy from this repository's CircleCI pipeline.
+Show me the plan before you create or change anything.
+```
+
+It reads your pipeline, shows you the plan, and creates the loop. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The rest of this page is the same setup by hand.
+
 ## Notify QA Wolf from CircleCI
 
 The direct route: a job that runs after your deploy succeeds and notifies QA Wolf of it. This works whatever your code host is.
@@ -61,6 +72,6 @@ If your repository is on GitHub or GitLab, a CircleCI job can create the code ho
 
 The code-host route is worth the extra step when you want the deploy visible in your code host as well. See [GitHub deployments](/deployment-testing/github) and [GitLab deployments](/deployment-testing/gitlab).
 
-## Create a trigger
+## Create a loop
 
-Either route produces a deployment. A [trigger](/loops/overview) is what turns it into a run.
+Either route produces a deployment. A [loop](/loops/overview) is what turns it into a run.

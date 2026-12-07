@@ -4,7 +4,7 @@ description: "Connect a self-hosted GitHub organization, choose repository acces
 sidebarTitle: "GitHub Enterprise Server"
 ---
 
-Connect your GitHub Enterprise Server (GHES) to test pull requests on your own server. QA Wolf prepares a private GitHub App for your organization. You choose what it can access.
+QA Wolf prepares a private GitHub App for your organization on GitHub Enterprise Server (GHES).
 
 ## Before you connect
 
@@ -24,30 +24,23 @@ You install one app. If **Read your code** is unavailable, ask your QA Wolf repr
 ## Connect your organization
 
 <Steps>
-  <Step title="Open the enterprise integration">
-    In **Workspace settings → Integrations**, find **GitHub Enterprise Server** under **Code hosting** and select **Connect**.
-  </Step>
-  <Step title="Enter your server and organization">
-    For **Server URL**, enter the HTTPS origin, such as `https://git.example.com`. For **GitHub organization**, enter the organization name that appears in your repository URLs.
-  </Step>
-  <Step title="Choose access">
-    Select **Read your code** if you want code access. Select **Continue**.
+  <Step title="Start the connection">
+    Go to **Workspace settings → Integrations** to connect GitHub Enterprise Server. QA Wolf needs your server's HTTPS origin, such as `https://git.example.com`, and the GitHub organization name that appears in your repository URLs.
   </Step>
   <Step title="Register and install the app">
-    On your GHES server, confirm creation of the app in your organization. QA Wolf supplies the webhook URL, callbacks, and permissions. Install the app and choose the repositories it can access. Authorize the connection when GitHub prompts you.
-  </Step>
-  <Step title="Verify the connection">
-    Back in **Integrations**, check that **GitHub Enterprise Server** shows **Connected**, your hostname, and the app you chose. Open its menu and select **Configure**. Confirm that the repository you want to test appears in the list.
+    On your GHES server, confirm creation of the app in your organization. QA Wolf supplies the webhook URL, callbacks, and permissions. Install the app and choose the repositories it can access, including the one you want to test. Authorize the connection when GitHub prompts you.
   </Step>
 </Steps>
 
-If you stop after registering the app, select **Resume** under **Saved registrations** the next time you connect.
+If you stop after registering the app, QA Wolf saves the registration, and you can resume it the next time you connect.
 
-To change code access later, open **Configure → What QA Wolf does**. Select **Turn on** or **Turn off** beside **Read your code** and approve the app on GHES. If your branch rules require checks from a specific app, [update the required checks](/github-code-access#update-required-status-checks).
+To turn code access on or off later, change it in the integration's settings in QA Wolf and approve the app on GHES. If your branch rules require checks from a specific app, [update the required checks](/github-code-access#update-required-status-checks).
 
 ## Set up automatic pull request testing
 
 Your deployment pipeline builds the preview. QA Wolf listens for the successful deployment on GHES and runs the flows you choose.
+
+Once your organization is connected, your coding agent can set up the rest. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The steps below are the same setup by hand.
 
 ### Report the preview from your pipeline
 
@@ -64,17 +57,13 @@ For a workflow example, see [GitHub preview deployments](/deployment-testing/git
 
 ### Create the loop
 
-1. In **Loops**, select **New loop**, then **Test each pull request**.
-2. Under **When**, select **Pull request previews**. Enter the pattern your pipeline uses. For example, `preview/pr-*` matches `preview/pr-42`.
-3. Under **Then**, select **Run specific flows** and choose one existing flow that opens your app. You can let QA Wolf choose flows for each change later.
-4. Select **Create loop** and confirm **Enabled** is on.
+Create a [loop](/loops/overview) that starts on **Pull request previews** matching the pattern your pipeline uses. For example, `preview/pr-*` matches `preview/pr-42`. Start with one existing flow that opens your app. You can let QA Wolf choose flows for each change later.
 
 ### Verify the first run
 
 1. Open a pull request or push a new commit to an open pull request. Let your pipeline deploy it.
 2. On GHES, open the deployment on that commit. Confirm that its URL opens the preview and that its status is successful.
-3. Open the loop's **Run history** in QA Wolf. Look for the flow you selected.
-4. On the same commit, open **QA Wolf Test Run** for progress or **QA Wolf Test Results** for the outcome.
+3. On the same commit, open **QA Wolf Test Run** for progress or **QA Wolf Test Results** for the outcome.
 
 **Preview ready but no run?** Compare the deployment's environment name with the loop's **When** condition. A loop set to **Staging** skips `preview/pr-42`. After you correct the condition, deploy a new commit. QA Wolf evaluates each deployment on its first successful status.
 

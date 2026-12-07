@@ -1,7 +1,7 @@
 ---
 title: "Run flows locally"
 description: "Run your team's flows on your own machine — the CLI pulls, installs, and runs in one command."
-sidebarTitle: "Run flows locally"
+sidebarTitle: "Run Flows Locally"
 ---
 
 `qawolf flows run --env <env_id>` is the recommended path. It runs your team's flows from the local `.qawolf/<env_id>/` cache, pulling them first only if they are not already cached locally, then installs the npm dependencies and Playwright browsers they need and runs them. Android flows require installing the Android tooling first with `qawolf install android` — see [Install dependencies ahead of time](#install-dependencies-ahead-of-time).
@@ -127,7 +127,7 @@ A run pulls for you, so you only need `qawolf flows pull` when you want the flow
 
 <Steps>
   <Step>
-    Find the environment's ID in the QA Wolf app. Open **Workspace settings → Environments** and select the environment. Copy the `id` query parameter from the page URL: `https://app.qawolf.com/<team_slug>/settings/environments?id=<env_id>`. Use that value, not the environment's display name.
+    Find the environment's ID in the URL of its page under **Workspace settings → Environments**: `https://app.qawolf.com/<team_slug>/settings/environments?id=<env_id>`. Use the `id` value, not the environment's display name.
   </Step>
   <Step>
     Pull the flows:

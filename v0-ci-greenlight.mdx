@@ -1,7 +1,7 @@
 ---
 title: "v0/ci-greenlight"
 description: "Returns the outcome of a run for use as a pipeline gate."
-sidebarTitle: "Check run results"
+sidebarTitle: "Check Run Results"
 ---
 
 `GET https://app.qawolf.com/api/v0/ci-greenlight/{root-run-id}`
@@ -9,7 +9,7 @@ sidebarTitle: "Check run results"
 This endpoint takes a run id, and the only path that hands your pipeline one is the legacy [`deploy_success`](/deploy-success) webhook. A deployment reported through [`deployment.reportStatus`](/deployment-testing/webhook) starts its runs asynchronously and returns none, so a pipeline on the current path gates on [`deployment.waitForVerdict`](/libraries/ci-sdk/api-reference#deploymentwaitforverdict) instead, or on GitHub Actions on [`qawolf/wait-for-verdict-action`](/deployment-testing/github-actions).
 
 <Tip>
-  If your build server supports `node`, use [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference) instead of calling this endpoint directly.
+  To set up deployment testing and a release gate now, ask your coding agent: see [Set up with your agent](/deployment-testing/set-up-with-your-agent).
 </Tip>
 
 ## Request
