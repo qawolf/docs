@@ -1,6 +1,6 @@
 ---
 title: "Overview"
-description: "Overview of qawolf CLI commands, flags, configuration, environment variables, and exit codes."
+description: "Overview of qawolf CLI commands, global options, and exit codes."
 sidebarTitle: "Overview"
 ---
 
@@ -15,7 +15,7 @@ sidebarTitle: "Overview"
 - [`qawolf agent`](/libraries/cli/api-reference/commands#agent) — ask the QA Wolf AI for work and follow what it does.
 - [`qawolf run`](/libraries/cli/api-reference/commands#run) — trigger and manage QA Wolf runs on the platform.
 - [`qawolf attempt`](/libraries/cli/api-reference/commands#attempt) — investigate a finished run attempt.
-- [`qawolf build`](/libraries/cli/api-reference/commands#build) — upload app builds.
+- [`qawolf build`](/libraries/cli/api-reference/commands#build) — upload app builds and manage the builds that runs install.
 - [`qawolf help`](/libraries/cli/api-reference/commands#help) — display help for a command, or print the whole CLI's help as Markdown.
 - [Public API commands](/libraries/cli/api-reference/commands#public-api-commands) — one command for each QA Wolf public API operation.
 
@@ -23,11 +23,11 @@ Example invocation:
 
 ```bash
 qawolf auth login
-qawolf flows pull --env <env_id>
+qawolf flows pull --env <env>
 qawolf flows run
 ```
 
-Find the environment ID in the app URL — see [Pull flows](/local-execution/run-flows-locally#pull-an-environment).
+`--env` takes an environment's ID or alias. List them with `qawolf environment find`, as in [Pull an environment](/local-execution/run-flows-locally#pull-an-environment).
 
 ## Global options
 
@@ -38,7 +38,7 @@ The following flags apply to every command:
 - `--agent` — formats output for agent consumption.
 - `-V, --version` — prints the CLI version.
 
-When the CLI detects a recognized CI environment (`CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `CIRCLECI`, `JENKINS_URL`, `BUILDKITE`), output defaults to JSON. When it detects a recognized agent environment (`CLAUDE_CODE`, `CURSOR_SESSION_ID`), output defaults to agent mode.
+When the CLI detects a recognized CI environment (`CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `CIRCLECI`, `JENKINS_URL`, `BUILDKITE`), output defaults to JSON and the CLI never prompts. When it detects a recognized agent environment (`CLAUDE_CODE`, `CURSOR_SESSION_ID`), output defaults to agent mode.
 
 With `--json` or `--agent`, the CLI writes the structured result to stdout and diagnostic text to stderr, so scripts can parse stdout directly.
 
@@ -49,11 +49,11 @@ Every qawolf CLI command exits with one of the codes below.
 | Code | Name | Meaning |
 | --- | --- | --- |
 | `0` | `success` | The command completed successfully. |
-| `1` | `testFailure` | One or more flows failed, a `qawolf runner run --follow` run did not pass, or a runner action did not take effect. |
-| `2` | `invalidArgs` | A Commander parse error, an unknown subcommand, a bad flag value, or a runner asked for something it can't do, such as a screenshot of an Android or iOS runner before its first run. |
-| `3` | `auth` | `QAWOLF_API_KEY` is missing or invalid. |
-| `4` | `network` | The QA Wolf API was unreachable, a download from storage failed, a registry was unreachable, or a runner could not serve the request yet. |
-| `5` | `config` | `qawolf.config.ts` is invalid, or a file collision occurred during `qawolf init`. |
-| `6` | `timeout` | A command exceeded its timeout. |
-| `7` | `payment` | The workspace's billing state prevented the command. |
-| `8` | `notFound` | The command named a runner, run, or other resource that does not exist. A runner with that id was never launched, was terminated, or timed out from inactivity. |
+| `1` | `testFailure` | One or more flows failed, a `qawolf runner run --follow` run did not pass, or a runner action or snippet did not succeed. |
+| `2` | `invalidArgs` | A parse error, an unknown subcommand, a bad flag value, a `qawolf flows run` selection with no runnable flow (pass `--allow-no-match` to exit `0` instead), no runner available, a flow that needs a different runner image, or a runner asked for something it can never do, such as seeing a screen it doesn't have. |
+| `3` | `auth` | The CLI isn't signed in, or QA Wolf rejected the API key (HTTP 401). |
+| `4` | `network` | The QA Wolf API was unreachable, a download from storage failed, a registry was unreachable, or a runner could not serve the request yet because it was unreachable or its screen wasn't up. |
+| `5` | `config` | A file collision during `qawolf init`, or a run file that could not be read. |
+| `6` | `timeout` | A `--follow` reached its `--timeout`: `qawolf runner run` before its run finished (the run may still be going), or `qawolf runner events`. |
+| `7` | `payment` | QA Wolf refused the request with HTTP 402 because of billing: the organization is over its monthly spend limit or has no valid payment method. |
+| `8` | `notFound` | QA Wolf answered HTTP 404: the runner, run, or other resource the command named isn't there. A runner won't come back by waiting, so launch it or name one that's running. For something still being created, such as a new run, the message says so. |
