@@ -1,5 +1,6 @@
 ---
 title: "Concurrency limits"
+sidebarTitle: "Concurrency Limits"
 description: "Cap how many flows in a run execute at once, with a fixed number or an expression that reacts to failures."
 keywords: "concurrency, concurrency limit, run concurrency, dynamic concurrency, concurrency expression, throttle, parallelism, runConcurrencyLimit"
 ---
@@ -8,10 +9,10 @@ A concurrency limit caps how many flows in a run execute at the same time. Set i
 
 ## Where to set a limit
 
-- **Environment** — in **Settings > Environments**, open an environment and set **Run concurrency**. Leave it empty for no limit. Every run in the environment uses this limit unless its trigger sets one.
-- **Trigger** — on the loop's page, under **Run options**, set **Max flows in parallel**. The app calls a trigger a [loop](/loops/overview). Leave it empty to use the environment's limit. Through the API, this is the [`runConcurrencyLimit`](/loops/reference) field.
+- **Environment** — under **Settings > Environments**. Every run in the environment uses this limit unless its loop sets one. Empty means no limit.
+- **Loop** — in the [loop's](/loops/overview) run options. Empty means the loop uses the environment's limit. Through the API, this is the [`runConcurrencyLimit`](/loops/reference) field.
 
-A trigger's limit replaces the environment's limit rather than capping below it, so a trigger can raise the limit as well as lower it.
+A loop's limit replaces the environment's limit rather than capping below it, so a loop can raise the limit as well as lower it.
 
 ## Value formats
 

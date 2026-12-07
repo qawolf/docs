@@ -1,7 +1,7 @@
 ---
 title: "Assert visual appearance"
 description: "Use toHaveScreenshot to catch layout regressions and verify UI elements that can't be targeted with selectors."
-sidebarTitle: "Web & mobile web"
+sidebarTitle: "Web & Mobile Web"
 ---
 
 <Info>
@@ -89,13 +89,10 @@ Avoid `toHaveScreenshot` when the area contains timestamps, live data, animation
 
 ## Notes
 
-- On the first run, no baseline exists yet — the screenshot is saved automatically as the expected image. See the instructions below to review it before relying on the test.
-- To inspect a visual diff result in the editor, collapse the test block — an icon will appear in the right gutter of that line. Click it to open the Image Diff panel, where you can view the **Diff**, **Expected**, **Actual**, and **Compare** tabs for each named snapshot.
+- On the first run, no baseline exists yet — the screenshot is saved automatically as the expected image. Review it before relying on the test.
+- The editor shows the diff, the expected image, and the actual image for each named snapshot, and compares them.
 - On subsequent runs, a new screenshot is compared pixel-by-pixel to the baseline. If the difference exceeds the threshold, the test fails, and a diff image is saved showing exactly which pixels changed.
 - If a UI change is intentional, promote the new screenshot as the updated baseline in the QA Wolf editor. Future runs will compare against the new image.
-  <Frame>
-    ![Visual Diffing 1](/images/visual-diffing-1.png)
-  </Frame>
 
 ## Full sample test
 

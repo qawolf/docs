@@ -1,11 +1,11 @@
 ---
 title: "Run a flow on several targets"
 description: "List several targets in one flow file. Each target becomes its own flow, with its own runs, history, and screenshots."
-sidebarTitle: "Target lists"
+sidebarTitle: "Target Lists"
 keywords: "matrix testing, cross-browser testing, multiple targets, OS versions, device matrix, target list"
 ---
 
-A flow file can name a list of targets instead of one. QA Wolf runs the flow once on each target. You keep one copy of the steps, and each target still reports its own result.
+You keep one copy of the steps, and QA Wolf runs them once on each target.
 
 Example:
 
@@ -55,10 +55,10 @@ Each target of a list becomes a flow named `<name> · <preset>`. It is a normal 
 - **Results and history** — each target has its own result, flow history, and bug reports.
 - **Readiness, tags, and priority** — each target has its own. You can pause one broken target and keep the others running.
 
-When you add a target to a file that already has flows, the new target copies readiness, tags, and priority from the file's first existing target. So it has the same readiness as the first target. If it is active, it joins every trigger that picks flows by tag or picks every flow. A trigger that picks flows by ID doesn't pick up the new target.
+When you add a target to a file that already has flows, the new target copies readiness, tags, and priority from the file's first existing target. So it has the same readiness as the first target. If it is active, it joins every loop that picks flows by tag or picks every flow. A loop that picks flows by ID doesn't pick up the new target.
 
 <Warning>
-  Turning a flow into a list multiplies its runs in every trigger that selects flows by tag or selects every flow. To run a target only in some triggers, change that target's tags.
+  Turning a flow into a list multiplies its runs in every loop that selects flows by tag or selects every flow. To run a target only in some loops, change that target's tags.
 </Warning>
 
 ## Order and fail fast

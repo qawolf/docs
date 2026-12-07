@@ -750,7 +750,7 @@ qawolf environment setVariable --environment-id staging --name API_TOKEN --value
 | `attempt` | `get` | A finished run attempt. See [`attempt`](#attempt). |
 | `build` | `create`, `delete`, `get`, `list`, `requestDownload`, `requestUpload` | App builds. [`build upload`](#build) uploads and creates a build in one step. |
 | `codeHostIntegration` | `find`, `listRepositories` | GitHub and GitLab integrations and the repositories they cover. |
-| `deployment` | `find`, `listTriggerEvaluations`, `reportStatus` | Deployments, and how triggers evaluated them. |
+| `deployment` | `find`, `listTriggerEvaluations`, `reportStatus` | Deployments, and how loops evaluated them. |
 | `email` | `find`, `get`, `getAttachment`, `listAddresses`, `registerAddress`, `send` | The workspace's inboxes and email. |
 | `environment` | `create`, `deleteVariable`, `find`, `get`, `getVariable`, `listVariableNames`, `promote`, `setVariable`, `terminate`, `update` | Environments and their variables. |
 | `file` | `requestDownload`, `requestUpload` | Files in team storage. |
@@ -764,4 +764,4 @@ qawolf environment setVariable --environment-id staging --name API_TOKEN --value
 | `run` | `acceptScreenshotBaseline`, `create`, `diagnose`, `find`, `get`, `listScreenshotComparisons`, `optOutOfInvestigation`, `reattempt`, `restoreScreenshotBaseline`, `stop` | Runs on the QA Wolf platform. See [`run create`](#run-create). |
 | `skill` | `get`, `list` | The QA Wolf skills coding agents follow. |
 | `tag` | `create`, `list` | Tags. |
-| `trigger` | `create`, `delete`, `find`, `get`, `pause`, `resume`, `update` | Triggers. |
+| `trigger` | `create`, `delete`, `find`, `get`, `pause`, `resume`, `update` | Loops. |

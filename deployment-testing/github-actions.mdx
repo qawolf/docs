@@ -9,15 +9,26 @@ keywords: "GitHub Actions, workflow, notify-qawolf-on-deploy-action, send-change
   Use this page to report deploys from your own workflow, from any host, and to have a job pass or fail on QA Wolf's verdict, with a timeout, a choice of what to do with superseded, needs-review and not-tested runs, and a job summary with run links. If you already create GitHub deployments and release through pull requests or required checks, [GitHub deployments](/deployment-testing/github) may be simpler. Pick one per deploy: using both reports it twice and runs the flows twice.
 </Tip>
 
-Two actions cover a GitHub Actions workflow. [`qawolf/notify-qawolf-on-deploy-action`](https://github.com/qawolf/notify-qawolf-on-deploy-action) reports the deploy, and a [trigger](/loops/overview) decides which flows run. [`qawolf/wait-for-verdict-action`](https://github.com/marketplace/actions/wait-for-qa-wolf-verdict) waits for those runs and passes or fails on QA Wolf's verdict, so a release job that depends on it ships only a deployment QA Wolf says is good.
+Two actions cover a GitHub Actions workflow. [`qawolf/notify-qawolf-on-deploy-action`](https://github.com/qawolf/notify-qawolf-on-deploy-action) reports the deploy, and a [loop](/loops/overview) decides which flows run. [`qawolf/wait-for-verdict-action`](https://github.com/marketplace/actions/wait-for-qa-wolf-verdict) waits for those runs and passes or fails on QA Wolf's verdict, so a release job that depends on it ships only a deployment QA Wolf says is good.
 
 The wait is optional. Reporting alone is what starts the runs.
+
+## Set it up from your agent
+
+Ask your coding agent, connected to the [QA Wolf MCP](/qawolf-mcp) and open in the repository that deploys your application:
+
+```text
+Set up QA Wolf to run my flows on every deploy from this repository's GitHub Actions workflow.
+Show me the plan before you create or change anything.
+```
+
+It reads your pipeline, shows you the plan, and creates the loop. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The rest of this page is the same setup by hand.
 
 ## Requirements
 
 - An API key, created under **Workspace Settings → API Keys**. A workspace, organization or user key all work.
 - The workspace id, shown on the same page.
-- A deployment trigger whose conditions match the deployments the workflow reports. See [Loops](/loops/overview).
+- A loop that starts on deploys, with conditions that match the deployments the workflow reports. See [Loops](/loops/overview).
 
 ## Report the deploy and wait for the verdict
 
@@ -134,7 +145,7 @@ See [Sending changes from your CI](/smart-smoke-suites#sending-changes-from-your
 | --- | --- |
 | `passed` | Passes. |
 | `failed` | Fails. QA Wolf found at least one open blocking bug. |
-| `not-tested` | Fails by default. No trigger matched the deployment, or one matched and started no run. Set `on-not-tested: pass` when some deploys are expected to match no trigger. |
+| `not-tested` | Fails by default. No loop matched the deployment, or one matched and started no run. Set `on-not-tested: pass` when some deploys are expected to match no loop. |
 | `superseded` | Fails by default. A newer deploy to the same branch and environment replaced the run before it finished. |
 | `needs-review` | Fails by default, with a link to the run whose failures wait for a person. Set `on-needs-review: wait` to keep waiting until someone answers on the run page. |
 | `run-canceled`, `timed-out` | Fails. |

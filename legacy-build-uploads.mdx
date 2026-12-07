@@ -1,7 +1,7 @@
 ---
 title: "Legacy build uploads"
-description: "Upload an app file to run inputs storage, report it as a deployment with RUN_INPUT_PATH, and let a trigger run your flows."
-sidebarTitle: "Legacy build uploads"
+description: "Upload an app file to run inputs storage, report it as a deployment with RUN_INPUT_PATH, and let a loop run your flows."
+sidebarTitle: "Legacy Build Uploads"
 keywords: "RUN_INPUT_PATH, run input, run inputs executables, upload_to_qawolf, upload-run-inputs-executable-action, generateSignedUrlForRunInputsExecutablesStorage, Windows, msi, exe"
 ---
 
@@ -9,7 +9,7 @@ keywords: "RUN_INPUT_PATH, run input, run inputs executables, upload_to_qawolf, 
   Deprecated for Android and iOS builds. Upload them as [builds](/upload-builds) instead, so every run records which build it tested. See [Move from legacy uploads](/upload-builds#move-from-legacy-uploads). Legacy uploads keep working, and Windows app files still take this path. A zipped app that is not an `.ipa` also stays on this path for now.
 </Warning>
 
-Your pipeline uploads each new app file to run inputs storage and reports it as a deployment, and a [trigger](/loops/overview) you create starts the runs. The flow reads the file's path from `RUN_INPUT_PATH`.
+Your pipeline uploads each new app file to run inputs storage and reports it as a deployment, and a [loop](/loops/overview) you create starts the runs. The flow reads the file's path from `RUN_INPUT_PATH`.
 
 ## How it works
 
@@ -20,8 +20,8 @@ Your pipeline uploads each new app file to run inputs storage and reports it as 
   <Step title="Report the deployment">
     Your pipeline calls `deployment.reportStatus`, carrying the build's path on the runner as the `RUN_INPUT_PATH` environment variable.
   </Step>
-  <Step title="A trigger matches">
-    The deployment's first `success` report evaluates your triggers. Each one that matches creates a run, and the run carries `RUN_INPUT_PATH`.
+  <Step title="A loop matches">
+    The deployment's first `success` report evaluates your loops. Each one that matches creates a run, and the run carries `RUN_INPUT_PATH`.
   </Step>
   <Step title="The flow launches the build">
     `launch` falls back to `RUN_INPUT_PATH` when the flow names no app, so the run executes against the build that was just uploaded.
@@ -29,15 +29,15 @@ Your pipeline uploads each new app file to run inputs storage and reports it as 
 </Steps>
 
 <Warning>
-  Uploading and reporting start nothing on their own. A workspace with no matching trigger records the deployment, runs nothing, and the pipeline step still succeeds. Create the trigger before you wire up the pipeline.
+  Uploading and reporting start nothing on their own. A workspace with no matching loop records the deployment, runs nothing, and the pipeline step still succeeds. Create the loop before you wire up the pipeline.
 </Warning>
 
 ## Requirements
 
 - An API key, created under **Workspace Settings → API Keys**. A workspace, organization or user key all work.
 - The workspace id, shown on the same page.
-- A QA Wolf environment to report into. The deploy resolves to an environment by alias or name, and a name that matches nothing creates a new environment that no trigger targets.
-- One of: the [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf) 1.0.0 or later, `qawolf/notify-qawolf-on-deploy-action@v3`, or `@qawolf/ci-sdk` 3.1.0 or later. Earlier versions report through the legacy deploy webhook, which [triggers](/loops/overview) never see. See [Mobile build testing with legacy triggers](/legacy-triggers/mobile-build-testing).
+- A QA Wolf environment to report into. The deploy resolves to an environment by alias or name, and a name that matches nothing creates a new environment that no loop targets.
+- One of: the [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf) 1.0.0 or later, `qawolf/notify-qawolf-on-deploy-action@v3`, or `@qawolf/ci-sdk` 3.1.0 or later. Earlier versions report through the legacy deploy webhook, which [loops](/loops/overview) never see. See [Mobile build testing with legacy triggers](/legacy-triggers/mobile-build-testing).
 
 ## Name the build file
 
@@ -90,13 +90,13 @@ Uploaded builds are mounted on the runner under `/home/wolf/run-inputs-executabl
         workspace_id: ENV.fetch("QAWOLF_WORKSPACE_ID", nil),
         # The name or an alias of an environment that already exists
         environment: "Staging",
-        # Which build this is, matched by a trigger's servicePattern
+        # Which build this is, matched by a loop's servicePattern
         service: "android"
       )
     end
     ```
 
-    `notify_deploy_qawolf` reports a `success` status by default, which is the status that evaluates triggers. It sets `QAWOLF_DEPLOYMENT_ID` and `QAWOLF_ENVIRONMENT_RUNS_URL` in the lane context and the environment, and returns the deployment id. Runs start asynchronously afterwards, so no run id comes back.
+    `notify_deploy_qawolf` reports a `success` status by default, which is the status that evaluates loops. It sets `QAWOLF_DEPLOYMENT_ID` and `QAWOLF_ENVIRONMENT_RUNS_URL` in the lane context and the environment, and returns the deployment id. Runs start asynchronously afterwards, so no run id comes back.
 
     <Warning>
       A matrix over Android and iOS derives the same deployment identity for both legs, because no CI system exposes which leg is running. Reporting into one environment, the second leg starts nothing and the lane still goes green. Pass `provider_deployment_discriminator` on every job that deploys more than once at a time:
@@ -137,7 +137,7 @@ Uploaded builds are mounted on the runner under `/home/wolf/run-inputs-executabl
 
     The upload action stores the build under the basename of `input-file-path` and outputs that path as `destination-file-path`. It takes no workspace id, so it needs a workspace API key.
 
-    A pipeline that ships an Android and an iOS build into one environment sets `service` on each report, from version 3.1.0 of the action, so a trigger's `servicePattern` can tell them apart.
+    A pipeline that ships an Android and an iOS build into one environment sets `service` on each report, from version 3.1.0 of the action, so a loop's `servicePattern` can tell them apart.
 
     <Warning>
       The action derives one deployment per workflow run, attempt, job and environment. Two legs of one matrix deploying the same environment therefore share a deployment, and only the first starts runs. Set `deployment-id` per leg to separate them.
@@ -260,7 +260,7 @@ Uploaded builds are mounted on the runner under `/home/wolf/run-inputs-executabl
           }"
         ```
 
-        `providerDeploymentId` is whatever your pipeline calls this build. It has to differ for every build, and for each leg of an Android and iOS matrix, because only a deployment's first `success` report evaluates triggers. See [Webhook](/deployment-testing/webhook) for every field and for the response shape.
+        `providerDeploymentId` is whatever your pipeline calls this build. It has to differ for every build, and for each leg of an Android and iOS matrix, because only a deployment's first `success` report evaluates loops. See [Webhook](/deployment-testing/webhook) for every field and for the response shape.
       </Step>
     </Steps>
   </Tab>
@@ -270,24 +270,24 @@ Uploaded builds are mounted on the runner under `/home/wolf/run-inputs-executabl
   These examples upload an Android `.apk`. iOS works identically — point the same steps at your `.ipa`, and name the service `ios`.
 </Note>
 
-## Create a trigger
+## Create a loop
 
-A deployment starts nothing until a trigger matches it. Create one on the workspace's **Loops** page, where the app calls a trigger a loop, with conditions that match the deployments you now report:
+A deployment starts nothing until a loop matches it. Create one on the workspace's **Loops** page, with conditions that match the deployments you now report:
 
 | Condition | For a mobile pipeline |
 | --- | --- |
 | `environmentIds` or `environmentPattern` | The environment the build reports into. |
-| `servicePattern` | `android` or `ios`, when both platforms report into one environment. A deployment that names no service never matches a trigger carrying a service pattern. |
+| `servicePattern` | `android` or `ios`, when both platforms report into one environment. A deployment that names no service never matches a loop carrying a service pattern. |
 | `branchPattern` | Narrow to the branch the build came from, when you report `metadata.ref`. |
 
-Shipping both platforms into one environment needs two triggers, one per `servicePattern`, each selecting that platform's flows. Without the service condition both triggers fire on both builds, and the Android flows run against the iOS build.
+Shipping both platforms into one environment needs two loops, one per `servicePattern`, each selecting that platform's flows. Without the service condition both loops fire on both builds, and the Android flows run against the iOS build.
 
 `deployTargetPattern` matches on the deploy target URL, which a mobile build has none of, so it is not a way to tell builds apart.
 
-See [Trigger fields](/loops/reference) for every condition and for the action that selects which flows run.
+See [Loop fields](/loops/reference) for every condition and for the action that selects which flows run.
 
 <Tip>
-  You can create and manage triggers from your own coding agent instead of the **Loops** page. Add the [QA Wolf MCP](/qawolf-mcp) and ask it to set up the triggers for your mobile environments — it can also list recent deployments and show why a trigger did or did not fire.
+  You can create and manage loops from your own coding agent instead of the **Loops** page. Add the [QA Wolf MCP](/qawolf-mcp) and ask it to set up the loops for your mobile environments — it can also list recent deployments and show why a loop did or did not fire.
 </Tip>
 
 ## Use the build in a flow
@@ -309,27 +309,27 @@ Naming `app` at all stops the fallback: `launch({ app: ... })` resolves `app.pat
   <Step title="Check the upload and the report">
     The upload step succeeds, and the report step logs the deployment id and the environment's runs page.
   </Step>
-  <Step title="Check the trigger fired">
-    Open the deployment in QA Wolf. It lists a verdict for every trigger, including the reason a trigger did not match. See [Deployments](/loops/deployments#evaluation).
+  <Step title="Check the loop fired">
+    Open the deployment in QA Wolf. It lists a verdict for every loop, including the reason a loop did not match. See [Deployments](/loops/deployments#evaluation).
   </Step>
   <Step title="Check the run used the build">
-    Open the run the trigger created and confirm it launched the build you just uploaded.
+    Open the run the loop created and confirm it launched the build you just uploaded.
   </Step>
 </Steps>
 
 ## Troubleshooting
 
-- **The build uploads, the deployment is recorded, and nothing runs** — no trigger matched. Open the deployment and read the per-trigger verdicts. The usual causes are an environment name that created a new environment instead of resolving an existing one, and a `servicePattern` on the trigger that the report does not send a `service` for.
-- **Only one of the two platforms runs** — both legs reported under the same `providerDeploymentId`, so the second updated the first deployment instead of creating one, and only a deployment's first `success` report evaluates triggers. Give each leg its own identity: `provider_deployment_discriminator` on Fastlane, `discriminator` on `detectProviderDeploymentId`, `deployment-id` on the GitHub Action.
-- **The Android flows ran against the iOS build** — the triggers have no `servicePattern`, so both fired on both deployments.
+- **The build uploads, the deployment is recorded, and nothing runs** — no loop matched. Open the deployment and read the per-loop verdicts. The usual causes are an environment name that created a new environment instead of resolving an existing one, and a `servicePattern` on the loop that the report does not send a `service` for.
+- **Only one of the two platforms runs** — both legs reported under the same `providerDeploymentId`, so the second updated the first deployment instead of creating one, and only a deployment's first `success` report evaluates loops. Give each leg its own identity: `provider_deployment_discriminator` on Fastlane, `discriminator` on `detectProviderDeploymentId`, `deployment-id` on the GitHub Action.
+- **The Android flows ran against the iOS build** — the loops have no `servicePattern`, so both fired on both deployments.
 - **The flow can't find the build** — most often `RUN_INPUT_PATH` is a bare filename rather than an absolute path under `/home/wolf/run-inputs-executables/`. Otherwise check that the report carried `environmentVariables`, that the name matches what was uploaded, and that a later report of the same deployment did not replace the variables — a report that sends `environmentVariables` replaces the stored map rather than merging into it.
-- **The pipeline step passes but the workspace never sees the deploy** — the step is still on the legacy path. `@v1` and `@v2` of the GitHub Action, Fastlane plugin 0.4.8 and below, and the SDK's `attemptNotifyDeploy` all report through the legacy deploy webhook, which triggers never see.
+- **The pipeline step passes but the workspace never sees the deploy** — the step is still on the legacy path. `@v1` and `@v2` of the GitHub Action, Fastlane plugin 0.4.8 and below, and the SDK's `attemptNotifyDeploy` all report through the legacy deploy webhook, which loops never see.
 - **Authentication errors** — check `QAWOLF_API_KEY`, and that `workspaceId` names the workspace the key may act on.
 
 ## Related
 
-- [Loops](/loops/overview) and [Trigger fields](/loops/reference)
-- [Deployments](/loops/deployments) — how a deployment resolves to an environment, and the verdict per trigger.
+- [Loops](/loops/overview) and [Loop fields](/loops/reference)
+- [Deployments](/loops/deployments) — how a deployment resolves to an environment, and the verdict per loop.
 - [v0/run-inputs-executables-signed-urls](/run-inputs-executables-signed-urls)
 - [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference)
 - [Mobile build testing with legacy triggers](/legacy-triggers/mobile-build-testing)

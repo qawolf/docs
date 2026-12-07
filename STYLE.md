@@ -14,10 +14,13 @@ Pick the canonical term and use it everywhere in prose. Don't rename actual API 
 | The account-level container | **workspace** | team (found in four REST response-code tables: "usually indicates a disabled team") |
 | A QA Wolf test environment (staging, prod, etc.) | **environment** | — but when a page is actually about an *ephemeral CI-created* environment, say "ephemeral environment" on first use per page so it's never ambiguous with the standing kind |
 | The object returned by `createXClient(...)` | **client** | instance — and always name *which* client in prose ("the testkit client," "the emails client") since three packages each have one |
-| Workspace-level automation that runs flows on a deployment or a schedule | **trigger** | any qualified variant of the word |
-| The superseded per-environment automation | **legacy trigger** | old trigger, legacy model |
+| Workspace-level automation that runs flows on a deployment or a schedule | **loop** | trigger as a noun, or any qualified variant of either word. "Trigger" stays fine as a verb ("a deploy triggers a run") |
+| The superseded per-environment automation | **legacy trigger**, the only thing "trigger" names as a noun | old trigger, legacy model, legacy loop |
+| A loop action that gives QA Wolf's agent instructions to carry out | **give the agent a task**, with the app's label in parentheses where a reader needs to find it: "give the agent a task (Run AI)" | Run AI as the name in prose, "runs AI", a Run AI loop |
 | How an operation reports failure | **throws** (only if the function literally throws) or **returns a `failed`/`aborted` outcome** (if it's a result-object API) | Don't paper over this with one word — testkit throws, `@qawolf/ci-sdk` doesn't, and the docs should state which applies, not sound consistent at the cost of being wrong |
 | The Arrange, Act, Assert pattern | **Arrange-Act-Assert (AAA)** on first reference on a page, then **AAA** or **the AAA framework** as the sentence reads best | Arrange, Act, Assert; Arrange/Act/Assert; a bare **AAA** before the page has spelled it out once |
+
+This table is for the people writing the docs. A page defines a term by what it is ("A legacy trigger is the automation that came before loops"), never by quoting the table's rule ("As a noun, trigger means a legacy trigger").
 
 ## 2. Cut the filler — a concrete ban list
 
@@ -27,6 +30,7 @@ These phrases showed up repeatedly and add nothing. Delete them; the sentence us
 - "Current" / "currently" as a reflexive hedge ("Current `GetInboxOptions`," "the current code exposes this," "there is no top-level helper today"). If something is genuinely unstable, say so specifically (e.g. an `<Info>` callout: "This may change before v1") — don't hedge every heading by default.
 - "It's worth noting that...", "This is because...", "Reach for X when..." as a soft substitute for a direct instruction.
 - Throat-clearing about the document itself: "This page explains...", "The sections below describe..." — cut it, start with the actual content.
+- An opening paragraph that repeats the `description`. Mintlify shows the description under the title, so the first thing on the page already says it. Start with what the description doesn't say, and when a paragraph would only restate it, cut it. A `<Check>` right below says the prerequisite, not the description again.
 - First-person "we"/"us" where QA Wolf is the product (found in lint-rules.mdx: "ask, and we will look at adding it"). See rule 19 — the product is third person, the service team is not.
 
 ## 3. One idea per sentence
@@ -65,15 +69,19 @@ These four are currently used interchangeably for the same *kind* of content acr
 
 Concrete fix needed: the "use `@qawolf/ci-sdk` instead of calling this endpoint directly" nudge is a `<Warning>` in three REST files and a `<Tip>` in `rest-overview.mdx` — same message, pick one (it's advice, not a hazard, so `<Tip>`).
 
-## 7. Headings: sentence case, everywhere
+## 7. Headings in sentence case, the left rail in title case
 
 API reference pages mostly use Title Case ("Primary Exports," "Target Model") while guide pages use sentence case ("The import statement," "What QA Wolf reads") — and a few reference pages break their own Title Case convention mid-file (`android.mdx`'s "Advanced Appium capabilities" sitting under otherwise-Title-Case siblings). Standardize on **sentence case for every heading, in every file** — it's the simpler rule to remember and the one already dominant in the guide-shaped pages.
 
+The left rail is the exception: every label in it is title case, so they all match. That's each navigation group's name in `docs.json` and each page's `sidebarTitle`. Follow Chicago: capitalize the first and last words and every major word, and lowercase articles, conjunctions, and prepositions in between ("Fix Bugs with Your Coding Agent", "Pass Data between Flows", "Set Up a Project"). Names keep their own spelling (iOS, GitHub, Node.js, `@qawolf/flows`). A page's `title` stays sentence case, since it's the page's heading, so a page whose title isn't title case sets a `sidebarTitle`.
+
 Troubleshooting headings are the one place content should stay maximally precise: name the exact symptom, in backticks if it's a literal error message or command (`` `outcome` is `"failed"` or `"aborted"` ``), otherwise a short sentence-case phrase. Don't title-case an error message ("Unknown Page: `<name>` When Calling Create") — quote it exactly as it appears, then describe it in sentence case if paraphrasing.
 
-## 8. Examples: always labeled "Example:"
+## 8. Examples: labeled, and each one self-contained
 
 Some files introduce a code sample with a bare "Example:" line, others just let a sentence run into a code block with no label, and one file invents a one-off label ("Real-world example — jump the device clock..."). Standardize: every standalone code sample gets its own "Example:" line (or "Examples:" for multiple). Skip the label only when the code is the direct continuation of a sentence ending in a colon.
+
+A made-up example is fine when it's self-contained and makes the point better than the page could without it. It never carries through a page. Readers scan docs, and an example set up at the top that later sections lean on makes them read the whole page to follow any part of it. The AI investigation page followed a made-up checkout from section to section: a checkout skill, a checkout total that changed, a **Place order** button renamed to **Confirm order**. Say what the feature does in general terms, and give each example its own section's context, so it reads on its own.
 
 ## 9. Field-table descriptions: fragments, not sentences
 
@@ -103,9 +111,11 @@ A prose-level style pass doesn't catch a page whose *sections* are out of order.
 - **Order sections by relevance to the page's own topic, not convenience.** In "Share logic across flows," Pass data between flows (literal flow-to-flow data sharing) is more central to a "share ... across flows" page than Use environment variables (single-flow parameterization) — put the more on-topic section first.
 - **A page's title is a promise — make sure some section actually keeps it.** `Uploading-manually.mdx` was titled "Upload files" but only ever showed how to *use* an already-uploaded file; the upload step itself was a single link-out sentence. If the title names an action, show that action somewhere on the page, not just a pointer to where it's shown.
 
-## 12. `<Steps>` vs headings/lists — the reader-action test
+## 12. Steps — only what the reader does themselves, in `<Steps>`
 
-Mintlify's `<Steps>`/`<Step>` component renders as a numbered visual sequence, but a `<Step>` gets no heading anchor and never appears in the page's "On this page" table of contents — only `##`/`###` headings do (verified by inspecting rendered output). That fact is what should decide which one a piece of content gets:
+A page says what a feature does, what it needs (access, permissions, limits), and what to ask the agent for. It doesn't explain how to use the app's screens, whether in steps, a table, or a sentence: which button to select, what to pick in a dialog, how to answer a question in each tool. The screens should explain themselves, QA Wolf's agents do that work in the app, and a click path goes stale every time a screen changes. One line saying where the reader sets something up themselves is fine: "Go to **Settings → Integrations** to connect GitHub or GitLab." Keep steps for what the reader has to do themselves: installing an app in another tool, creating a key, setting an environment variable, or running a command.
+
+When a page does have a procedure, Mintlify's `<Steps>`/`<Step>` component renders it as a numbered visual sequence, but a `<Step>` gets no heading anchor and never appears in the page's "On this page" table of contents — only `##`/`###` headings do (verified by inspecting rendered output). That fact is what should decide which one a piece of content gets:
 
 - Use `<Steps>` when the reader performs an ordered sequence of actions and doing them out of order breaks the outcome (click X, then Y, then paste Z). A page's `##`/`###` headings still organize its topics as usual — a `<Steps>` block can and should sit nested inside one heading's section for that section's own procedure, e.g. `local-execution/set-up-a-project.mdx`: `## Scaffold a new project` contains a `<Steps>` block.
 - Never dress up a real procedure as numbered headings ("## Step 1: ...", "### 1. Generate a signed URL") or a bare numbered markdown list, and never chain it as prose ("Enable X, then install Y") — convert it to `<Steps>` instead. Two sequential REST calls where the second consumes the first's output (generate a signed URL, then `PUT` to it) count as a genuine procedure, not a single-request reference.
@@ -234,13 +244,27 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
 
 ## 22. Where a page goes
 
-- **Features** holds one overview page per feature. Field and API detail goes under **References**, and setup walkthroughs under **Integrations** (Deployment testing, for example).
-- **A feature that's part of an existing object nests under it** instead of becoming a new Features group. Triggers, Smart Smoke Suites, Run Rules, and Tags are one Run Orchestration group.
+- **Each tab has one job.**
+  - **Features:** one overview page per feature, and a feature is something QA Wolf would market that a customer uses, such as coverage mapping, AI investigation, or loops. Not a task done with the features, and not plumbing. A feature page has the shape of Coverage Mapping and QA Wolf MCP: what the feature does, how it works, and an FAQ for the questions a reader brings, such as whether they can turn it off. It's organized around what the reader wants to get done with the feature, not the feature's parts, and it says what each use gets them, so they know why it's worth learning. That's a concrete outcome in a sentence ("the result shows on the pull request before it merges"), never an advertisement.
+  - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera. The function comes first and the platform under it: Camera holds its Android, iOS, macOS, Windows, and Electron pages, never a platform holding its functions. Not every function has every platform.
+  - **Integrations:** the steps for hooking QA Wolf up to another tool (Jira, Xray, GitHub, a coding agent) or for getting something into QA Wolf to test, such as a build. Setup walkthroughs go here (Deployment testing, for example).
+  - **References:** field and API detail.
+- **A feature that's part of an existing object nests under it** instead of becoming a new page or Features group. Run AI, one of a loop's two actions, and Tags, which pick a loop's flows, are sections of the Loops page. Smart Smoke Suites, a kind of loop, is a page under Loops.
 - **Quick start is the home page** (`index.mdx`), and the old Welcome page is `why-qa-wolf.mdx`.
 
 ## 23. Public wording only
 
 The docs repo is public, so pages, examples, commit messages, and pull request descriptions describe the docs change in customer-facing words. No internal feature-flag names, internal file paths, chat links or IDs, or customer names, in examples included.
+
+## 24. A change reaches every page that leans on it
+
+When a feature changes, the docs change everywhere it shows up, not only on its own page. A renamed or reshaped concept leaves pages, Glossary entries, navigation labels, examples, and keywords still describing the old way. Before a change is done, list what it touches:
+
+- **The words it renames or retires,** and every page that still uses them. Search the whole docs, not only the section you're in.
+- **What's now a kind of it.** When triggers became loops, a schedule, PR testing, and a Smart Smoke Suite each became a kind of loop, so the pages that described them on their own needed to say so. A kind of something isn't its own Glossary entry, any more than a Playwright flow is, and neither is a property of something, such as a run's status. Their entries came out, and a run's statuses are listed under Run.
+- **The Glossary, the navigation, and the pages that link in.**
+
+Then read those pages as a reader arriving cold would, and fix what no longer fits, in the same pull request or a follow-up one. Check the open pull requests on those pages first, so the fix doesn't collide with someone else's change.
 
 ---
 

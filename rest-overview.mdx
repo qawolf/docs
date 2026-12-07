@@ -23,8 +23,6 @@ Authorization: Bearer $QAWOLF_API_KEY
 | Organization | The whole organization, across every workspace in it | **Workspace Settings → API Keys** |
 | User | The member who owns the key, across every workspace they can reach | **Workspace Settings → API Keys** |
 
-To reach either settings page, open the **Workspace Name** dropdown in QA Wolf.
-
 ### Which workspace a request acts on
 
 A workspace API key implies its workspace, so requests never name one. An organization or user API key does not, so a request that is scoped to a single workspace resolves it in this order:
@@ -45,7 +43,7 @@ https://app.qawolf.com
 
 | Endpoint | Method | Description |
 | --- | --- | --- |
-| [`/api/trpc/public.deployment.reportStatus`](/deployment-testing/webhook) | `POST` | Report a deployment, which [triggers](/loops/overview) evaluate. |
+| [`/api/trpc/public.deployment.reportStatus`](/deployment-testing/webhook) | `POST` | Report a deployment, which [loops](/loops/overview) evaluate. |
 | [`/api/webhooks/environment_terminated`](/environment_terminated) | `POST` | Notify QA Wolf that an ephemeral environment has been terminated. |
 | [`/api/webhooks/deploy_success`](/deploy-success) | `POST` | Legacy. Notify QA Wolf of a successful deployment, which only [legacy triggers](/legacy-triggers/overview) see. |
 | [`/api/v0/ci-greenlight/{root-run-id}`](/v0-ci-greenlight) | `GET` | Legacy. Poll for the outcome of a run started by `deploy_success`. |

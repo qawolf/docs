@@ -1,10 +1,10 @@
 ---
 title: "Native mobile screenshots"
 description: "Use toHaveScreenshot to catch visual regressions in native iOS and Android apps."
-sidebarTitle: "Native mobile"
+sidebarTitle: "Native Mobile"
 ---
 
-Use `expect(driver).toHaveScreenshot()` to compare a screenshot of the current native app screen against a stored baseline. This works for both iOS and Android.
+Use `expect(driver).toHaveScreenshot()` to compare a screenshot of the current native app screen against a stored baseline.
 
 For web and mobile web visual diffing, see [Web & Mobile web screenshots](/visual-diffing).
 
@@ -80,7 +80,7 @@ Avoid `toHaveScreenshot` when the screen contains timestamps, live data, animati
 ## Notes
 
 - On the first run, no baseline exists yet — the screenshot is saved automatically as the expected image. Review it before relying on the test.
-- To inspect a visual diff result in the editor, collapse the test block — an icon will appear in the right gutter of that line. Click it to open the Image Diff panel, where you can view the **Diff**, **Expected**, **Actual**, and **Compare** tabs for each named snapshot.
+- The editor shows the diff, the expected image, and the actual image for each named snapshot, and compares them.
 - On subsequent runs, a new screenshot is compared pixel-by-pixel to the baseline. If the difference exceeds the threshold, the test fails and a diff image is saved showing exactly which pixels changed.
 - If a UI change is intentional, promote the new screenshot as the updated baseline in the QA Wolf editor. Future runs will compare against the new image.
 - On iOS, baselines are named by device screen size (e.g. `home-screen-ios-390×844-expected.png`) — a baseline captured on an iPhone 15 will not match an iPhone 15 Plus.

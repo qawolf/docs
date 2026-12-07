@@ -1,7 +1,7 @@
 ---
 title: "webhooks/deploy_success"
 description: "Notify QA Wolf of a successful deployment to trigger a test run, including request format, headers, body fields, and example responses."
-sidebarTitle: "Notify a deploy (legacy)"
+sidebarTitle: "Notify a Deploy (Legacy)"
 ---
 
 `POST https://app.qawolf.com/api/webhooks/deploy_success`
@@ -9,7 +9,7 @@ sidebarTitle: "Notify a deploy (legacy)"
 This endpoint feeds [legacy triggers](/legacy-triggers/overview). A workspace that has migrated reports deploys through [deployment events or `deployment.reportStatus`](/loops/deployments), which this endpoint does not reach.
 
 <Tip>
-  If your build server supports `node`, use [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference) instead of calling this endpoint directly. This gives you type safety and clearer errors and output.
+  To set up deployment testing now, ask your coding agent: see [Set up with your agent](/deployment-testing/set-up-with-your-agent). To move a pipeline that calls this endpoint, ask your agent to migrate it. See [Migrate from legacy triggers](/loops/migrate-from-legacy-triggers).
 </Tip>
 
 ## Request

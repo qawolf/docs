@@ -1,23 +1,34 @@
 ---
 title: "PR testing"
 description: "Run your flows on every pull request, against its preview deploy, with the result reported on the pull request."
-sidebarTitle: "PR testing"
+sidebarTitle: "PR Testing"
 keywords: "PR testing, pull request testing, merge request testing, preview environment, QA Wolf Test Results, status check"
 ---
 
-PR testing runs your flows against a pull request's preview deploy and reports the result on the pull request. GitLab calls them merge requests; the feature is the same.
+GitLab calls pull requests merge requests; the feature is the same.
+
+## Set it up from your agent
+
+Ask your coding agent, connected to the [QA Wolf MCP](/qawolf-mcp) and open in the repository that deploys your application:
+
+```text
+Set up QA Wolf PR testing for this repository.
+Show me the plan before you create or change anything.
+```
+
+It reads your pipeline, shows you the plan, and creates the loop. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The rest of this page is the same setup by hand.
 
 ## What it needs
 
 - **A connected GitHub or GitLab integration covering the deploying repository.** This is what ties a deploy to its pull request. Connect it under **Workspace settings → Integrations**; see [GitHub](/deployment-testing/github) or [GitLab](/deployment-testing/gitlab).
 - **A preview deploy per pull request**, with its own environment name and its own URL. Mark it as a preview so its environment is torn down when the pull request closes. See [Deployments](/loops/deployments#previews).
-- **A deployment trigger matching those previews**, such as `preview/*` or `review/*`. See [Loops](/loops/overview).
+- **A loop that starts on deploys matching those previews**, such as `preview/*` or `review/*`. See [Loops](/loops/overview).
 
 ## Without a connected repository
 
 A GitHub or GitLab deployment from a repository the integration doesn't cover never reaches QA Wolf, so nothing runs.
 
-A `deployment.reportStatus` report is different. For a repository with no integration, it's still accepted, triggers match, and the flows run against the preview. QA Wolf can't link the deploy to a pull request or post checks. A [Smart Smoke Suite](/smart-smoke-suites) reads only the changes your CI sends with the report, and skips the deploy when there are none and the trigger has no instructions. Nothing reports the missing checks.
+A `deployment.reportStatus` report is different. For a repository with no integration, it's still accepted, loops match, and the flows run against the preview. QA Wolf can't link the deploy to a pull request or post checks. A [Smart Smoke Suite](/smart-smoke-suites) reads only the changes your CI sends with the report, and skips the deploy when there are none and the loop has no instructions. Nothing reports the missing checks.
 
 This is the path for Bitbucket, Azure DevOps and any other code host.
 
