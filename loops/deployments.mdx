@@ -45,7 +45,7 @@ Linking a deployment to its pull request requires a connected GitHub or GitLab i
 
 A deployment's first `success` status evaluates every loop in the workspace. No later status does, and a loop created or resumed afterwards is not evaluated against it. To evaluate a `deployment.reportStatus` deploy again, report it under a new `providerDeploymentId`.
 
-QA Wolf records one verdict per loop. `deployment.listTriggerEvaluations` returns them.
+QA Wolf records one verdict per loop. `deployment.listLoopEvaluations` returns them.
 
 | State | Meaning |
 | --- | --- |
@@ -54,8 +54,8 @@ QA Wolf records one verdict per loop. `deployment.listTriggerEvaluations` return
 
 | Verdict | Meaning |
 | --- | --- |
-| `not-considered`, `trigger-paused` | The loop was paused. |
-| `not-considered`, `not-a-deployment-trigger` | The loop runs on a schedule. |
+| `not-considered`, `loop-paused` | The loop was paused. |
+| `not-considered`, `not-a-deployment-loop` | The loop has no deployment conditions, such as a schedule loop. |
 | `did-not-match` | A condition failed. Each condition is listed as `matched` or `did-not-match`, and each failure carries a reason. |
 | `matched` | The loop fired. The verdict carries a run outcome. |
 
