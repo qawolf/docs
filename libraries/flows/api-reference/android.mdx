@@ -128,38 +128,9 @@ export default flow(
 
 Real phones are shared across customers. QA Wolf resets a phone between runs: it uninstalls the apps the previous run left, clears Chrome, empties shared storage, and re-applies the device settings.
 
-### Dedicated phones
+### Private phones
 
-QA Wolf can also dedicate real phones to your team. No preset targets a dedicated phone. Pass a target object with `targetDevices` set to `Team Dedicated Device` instead. The default, `Any Device`, uses the shared phones. `androidVersion` takes the API level, so Android 16 is `"36"`.
-
-Example:
-
-```ts
-import { flow } from "@qawolf/flows/android";
-
-export default flow(
-  "Open Android app on a dedicated phone",
-  {
-    target: {
-      platform: "android",
-      schemaVersion: 1,
-      meta: {
-        androidVersion: "36",
-        deviceModel: "Samsung Galaxy A37",
-        targetDevices: "Team Dedicated Device",
-      },
-    },
-    launch: true,
-  },
-  async ({ driver, test }) => {
-    await test("app launches", async () => {
-      await driver.pause(1000);
-    });
-  },
-);
-```
-
-A dedicated phone gets the same reset between runs as a shared one. Emulators are always shared, so QA Wolf rejects a target that combines `Team Dedicated Device` with an emulator model.
+QA Wolf can also set aside real phones for your workspace alone. See [Shared and private devices](/libraries/flows/api-reference/shared-and-private-devices#android).
 
 ### Device controls on real phones
 

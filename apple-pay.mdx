@@ -7,7 +7,7 @@ keywords: ["Apple Pay testing", "test Apple Pay", "Apple Pay sandbox", "payment 
 An iOS flow opens your checkout on a real iPhone, taps Apple Pay, and confirms the payment with `device.confirmApplePay()`.
 
 <Check>
-  Apple Pay flows run on a [private device](/libraries/flows/api-reference/ios-device-pools#private-devices): an iPhone dedicated to your team, with a passcode and a card in Apple Wallet. Contact your QA Wolf representative to set one up, and tell them which payment provider your checkout uses.
+  Apple Pay flows run on a [private device](/libraries/flows/api-reference/shared-and-private-devices#ios): an iPhone set aside for your workspace, with a passcode and a card in Apple Wallet. Contact your QA Wolf representative to set one up, and tell them which payment provider your checkout uses.
 </Check>
 
 ## What you can test
@@ -17,7 +17,7 @@ An iOS flow opens your checkout on a real iPhone, taps Apple Pay, and confirms t
 - **Apple Wallet passes** — a pass your app or website adds to Apple Wallet, checked in the Wallet app.
 
 <Warning>
-  Your app's native Apple Pay sheet only opens when you sign the app for the dedicated iPhone. An app that QA Wolf resigns during installation can't present it. See [private devices](/libraries/flows/api-reference/ios-device-pools#private-devices).
+  Your app's native Apple Pay sheet only opens when you sign the app for the private iPhone. An app that QA Wolf resigns during installation can't present it. See [private devices](/libraries/flows/api-reference/shared-and-private-devices#ios).
 </Warning>
 
 ## Payment cards
@@ -54,7 +54,7 @@ export default flow(
       platform: "ios",
       schemaVersion: 1,
       meta: {
-        // The model and iOS version of your team's dedicated iPhone
+        // The model and iOS version of your private iPhone
         deviceModel: "iPhone 17",
         iosVersion: "26",
         targetDevices: "Team Dedicated Device",
