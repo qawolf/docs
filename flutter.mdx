@@ -1,0 +1,180 @@
+---
+title: "Testing Flutter apps"
+sidebarTitle: "Flutter Apps"
+description: "Test an Android or iOS app built with Flutter: upload the build you ship, and QA Wolf's agents write and run flows against it."
+keywords: "Flutter, Dart, cross-platform mobile, flutter_driver, integration_test, Appium Flutter driver, Semantics, Flutter widget testing"
+---
+
+## Start from your coding agent
+
+With the [QA Wolf MCP](/qawolf-mcp) connected, build the app, then ask your agent for a flow. Your agent uploads the build, and QA Wolf's agents open it on a device, propose a plan for you to approve, write the flow, and run it.
+
+<Steps>
+  <Step title="Build the app">
+    ```bash
+    flutter build apk
+    ```
+
+    For iOS, run `flutter build ipa`, which writes the `.ipa` to `build/ios/ipa/`.
+  </Step>
+  <Step title="Ask your agent">
+    Example:
+
+    ```text
+    Upload build/app/outputs/flutter-apk/app-release.apk to QA Wolf with QA Wolf MCP, then create a test that signs in and adds an item to the cart.
+    ```
+  </Step>
+</Steps>
+
+The [example](#example-flutter-gallery) at the end of this page was made this way, from Flutter's Gallery app.
+
+## How QA Wolf sees a Flutter app
+
+Flutter draws its own widgets instead of using the platform's native views. A flow reads what Flutter reports to the platform's accessibility layer, its semantics tree, through Appium: UiAutomator2 on Android and XCUITest on iOS. You don't need Appium's Flutter driver, `flutter_driver`, or a special test build. QA Wolf tests the same build you ship.
+
+On Android, a Flutter screen looks like this to a flow:
+
+| Widget | Element | Its name |
+|---|---|---|
+| A button, card, or list tile | `android.widget.Button` or `android.view.View` | `content-desc`. `text` is empty. |
+| A text field | `android.widget.EditText` | `text`, which holds its hint, such as `Username`, while it's empty. |
+| Any widget with a `Semantics` identifier | The widget's element | `resource-id`. |
+
+Flutter merges a widget's children into one label. A card with a product's name, its price, and an add-to-cart icon is named, for example, `Stella sunglasses\n$58, Add to cart`, so a flow matches the start of it:
+
+```ts
+driver.$("//*[starts-with(@content-desc, 'Stella sunglasses')]");
+```
+
+A widget with no semantics, such as a game board or a chart drawn with `CustomPaint`, shows up as one empty view, with nothing inside it for a flow to find.
+
+## Make a Flutter app easy to test
+
+QA Wolf tested Flutter's Gallery app without changes to it. Two things make flows on your own app steadier:
+
+- **Give key widgets a `Semantics` identifier.** Flutter sends [`identifier`](https://api.flutter.dev/flutter/semantics/SemanticsProperties/identifier.html) to Android as `resource-id` and to iOS as `accessibilityIdentifier`. Users never see it, so it doesn't change when copy is edited or translated, the way a label does.
+- **Name what Flutter can't describe.** An icon button or a custom-painted widget needs a `Semantics` label or a `tooltip`, or a flow has nothing to find it by. The same name is what TalkBack and VoiceOver read aloud. See [Native accessibility testing](/a11y-native).
+
+Example:
+
+```dart
+Semantics(
+  identifier: 'add-to-cart',
+  child: IconButton(
+    icon: const Icon(Icons.add_shopping_cart),
+    tooltip: 'Add to cart',
+    onPressed: addToCart,
+  ),
+)
+```
+
+## Upload the build
+
+A Flutter build uploads like any other: an `.apk` or `.aab` for Android, and an `.ipa` for iOS. See [Upload builds](/upload-builds) for every way to do it, including from CI.
+
+- **Android ABIs** — Android flows run on emulators by default, which load the build's `x86_64` code, and on [real phones](/libraries/flows/api-reference/android#real-phones), which load `arm64-v8a`. `flutter build apk` includes both. A build made with `--split-per-abi` or a narrower `--target-platform` needs the one the device loads.
+- **16 KB page sizes** — on QA Wolf's latest Android emulators, a build whose native libraries aren't aligned to 16 KB pages opens an **Android App Compatibility** dialog when it starts. Builds from older Flutter releases can have them. Rebuild with a current Flutter release to fix it; see Android's [16 KB page size guide](https://developer.android.com/guide/practices/page-sizes). Until then, a flow dismisses the dialog before it starts, as the example does.
+
+<Frame>
+  ![The Android App Compatibility dialog over Flutter Gallery, listing libapp.so and libflutter.so as not 16 KB aligned](/images/flutter/android-16kb-compatibility-dialog.jpg)
+</Frame>
+
+## Example: Flutter Gallery
+
+Flutter's [Gallery app](https://github.com/flutter/gallery) includes Shrine, a small store. Version 2.9.2 is the last release with an Android build. A coding agent uploaded it through the QA Wolf MCP and asked for a test, and QA Wolf's agents wrote a flow that signs in to Shrine, adds Stella sunglasses to the cart, and checks the cart's item, quantity, price, subtotal, and total. Its first run on an Android emulator passed.
+
+<Frame>
+  ![Shrine on a QA Wolf Android emulator: the sign-in screen, the catalog, and the cart with Stella sunglasses, quantity 1, and a $68.48 total](/images/flutter/shrine-flow-on-android.jpg)
+</Frame>
+
+The flow reads as Arrange-Act-Assert (AAA) steps, each one a method on a screen object:
+
+```ts
+import { flow } from "@qawolf/flows/android";
+import { GalleryHomeScreen } from "../screens/GalleryHomeScreen.ts";
+
+export default flow(
+  "Shrine: add a product to the cart",
+  { target: "Android - Any Phone (Latest | Emulator)" },
+  async ({ test }) => {
+    await test("Add Stella sunglasses to the cart", async () => {
+      // Arrange: open Flutter Gallery.
+      const galleryHomeScreen = await GalleryHomeScreen.create();
+      await galleryHomeScreen.dismissCompatibilityDialog();
+
+      // Act: sign in to Shrine, add the sunglasses, and open the cart.
+      const signInScreen = await galleryHomeScreen.openShrine();
+      const catalogScreen = await signInScreen.signIn("wolf");
+      await catalogScreen.confirmEmptyCart();
+      await catalogScreen.addStellaSunglasses();
+      await catalogScreen.confirmOneItemCart();
+      const cartScreen = await catalogScreen.openCart();
+
+      // Assert: the cart holds one pair at $58, and the totals add up.
+      await cartScreen.assertOneItemHeader();
+      await cartScreen.assertSunglasses();
+      await cartScreen.assertSubtotal();
+      await cartScreen.assertTotal();
+    });
+  },
+);
+```
+
+The home screen object launches the uploaded build by its app id, and finds Shrine by the start of its label:
+
+```ts
+import { launch, type LaunchResult } from "@qawolf/flows/android";
+import { ShrineSignInScreen } from "./ShrineSignInScreen.ts";
+
+export class GalleryHomeScreen {
+  private driver: LaunchResult["driver"];
+
+  constructor(driver: LaunchResult["driver"]) {
+    this.driver = driver;
+  }
+
+  static async create(): Promise<GalleryHomeScreen> {
+    const { driver } = await launch({ app: { id: "io.flutter.demo.gallery" } });
+    return new GalleryHomeScreen(driver);
+  }
+
+  private get locators() {
+    const { driver } = this;
+    return {
+      get compatibilityOk() {
+        return driver.$("//*[@resource-id='android:id/button2' and @text='OK']");
+      },
+      get shrineCard() {
+        return driver.$("//*[starts-with(@content-desc, 'Shrine')]");
+      },
+    };
+  }
+
+  async dismissCompatibilityDialog(): Promise<void> {
+    const appeared = await this.locators.compatibilityOk
+      .waitForDisplayed({ timeout: 5000 })
+      .catch(() => false);
+    if (appeared) await this.locators.compatibilityOk.click();
+  }
+
+  async openShrine(): Promise<ShrineSignInScreen> {
+    await this.locators.shrineCard.waitForDisplayed({ timeout: 30000 });
+    await this.locators.shrineCard.click();
+    const signIn = new ShrineSignInScreen(this.driver);
+    await signIn.waitUntilReady();
+    return signIn;
+  }
+}
+```
+
+`launch({ app: { id } })` installs the environment's latest build of that app, or a build named for the run. See [How a run picks its build](/upload-builds#how-a-run-picks-its-build).
+
+## FAQ
+
+### Does QA Wolf need my Flutter test code?
+
+No. Flows drive the built app from outside, the way a person does, so your `flutter test` and `integration_test` suites stay as they are.
+
+### Does it work on iOS?
+
+Yes. Upload the `.ipa`, and flows run it on real iPhones and iPads. Flutter reports its semantics to XCUITest, with a `Semantics` identifier as the element's `accessibilityIdentifier`. See [iOS](/libraries/flows/api-reference/ios).
