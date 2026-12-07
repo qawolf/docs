@@ -15,7 +15,7 @@ Check:
 - Only a deployment's first `success` report evaluates loops. A re-run that reuses the same `providerDeploymentId` reports into a deployment that already evaluated, and creates nothing. Use [`detectProviderDeploymentId`](/libraries/ci-sdk/api-reference#detectproviderdeploymentid), or compose an id that changes on every re-run.
 - `environment.name` resolves against the workspace's environments by alias or slugified name, and a name nothing matches creates a new environment that no loop targets. Send the QA Wolf environment's name, or add the name you send as an alias.
 - A loop that starts on deploys has conditions that match this deployment. See [Loops](/loops/overview).
-- Call `deployment.waitForVerdict` with the deployment id: a `not-tested` result carries one note per loop saying what it did with the deployment. `deployment.listTriggerEvaluations` in the public API returns the same verdicts. See [Deployments](/loops/deployments#evaluation).
+- Call `deployment.waitForVerdict` with the deployment id: a `not-tested` result carries one note per loop saying what it did with the deployment. `deployment.listLoopEvaluations` in the public API returns the same verdicts. See [Deployments](/loops/deployments#evaluation).
 
 ## `outcome` is `"invalid-request"` on `deployment.reportStatus`
 
