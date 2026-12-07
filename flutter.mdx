@@ -28,6 +28,18 @@ With the [QA Wolf MCP](/qawolf-mcp) connected, build the app, then ask your agen
 
 The [example](#example-flutter-gallery) at the end of this page was made this way, from Flutter's Gallery app.
 
+## Start in QA Wolf
+
+Without the MCP, drag the build into Tester chat, under **Ask QA Wolf**, and ask for a flow in the same message. QA Wolf's agents install the build on a device, write the flow, run it, and activate it once a cloud run with your build passes.
+
+Example:
+
+```text
+Create a flow for this app: open Shrine, sign in, and check the catalog shows Stella sunglasses at $58.
+```
+
+A build sent in chat reaches only that chat's runs. For the flow's scheduled runs, also upload the build to its environment. See [How a run picks its build](/upload-builds#how-a-run-picks-its-build).
+
 ## How QA Wolf sees a Flutter app
 
 Flutter draws its own widgets instead of using the platform's native views. A flow reads what Flutter reports to the platform's accessibility layer, its semantics tree, through Appium: UiAutomator2 on Android and XCUITest on iOS. You don't need Appium's Flutter driver, `flutter_driver`, or a special test build. QA Wolf tests the same build you ship.
