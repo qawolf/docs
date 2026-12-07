@@ -689,13 +689,13 @@ Manages app builds. See [Upload builds](/upload-builds). The other `build` comma
 
 ### `build upload <file>`
 
-Uploads an `.apk`, `.aab`, or `.ipa`, or a Linux Electron `.deb` or `.rpm`, of up to 1 GB by default, and creates a build from it. Requires CLI 2.8.0 or later.
+Uploads an Android `.apk` or `.aab`, or an iOS `.ipa`, of up to 1 GB by default, and creates a build from it. Requires CLI 2.8.0 or later.
 
 Examples:
 
 ```bash
 qawolf build upload app-release.apk --environment-name Staging
-qawolf build upload my-app_1.0.0_amd64.deb --environment-id <env_id>
+qawolf build upload App.ipa --environment-id <env_id>
 qawolf build upload app-release.apk --environment-name pr-42 --environment-ephemeral --environment-base-ephemeral-environment Staging
 ```
 
