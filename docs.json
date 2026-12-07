@@ -937,6 +937,12 @@
             ]
           },
           {
+            "group": "Mobile",
+            "pages": [
+              "flutter"
+            ]
+          },
+          {
             "group": "Desktop",
             "pages": [
               "windows-desktop",
