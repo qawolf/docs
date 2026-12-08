@@ -1042,8 +1042,7 @@
             "pages": [
               "loops/reference",
               "concurrency-limits",
-              "loops/deployments",
-              "loops/migrate-from-legacy-triggers"
+              "loops/deployments"
             ]
           },
           {
@@ -1051,8 +1050,6 @@
             "pages": [
               "rest-overview",
               "run-inputs-executables-signed-urls",
-              "deploy-success",
-              "v0-ci-greenlight",
               "environment_terminated"
             ]
           }
@@ -1159,6 +1156,7 @@
             "group": "Legacy Triggers",
             "pages": [
               "legacy-triggers/overview",
+              "loops/migrate-from-legacy-triggers",
               "legacy-triggers/GitHub-GitHub-Actions",
               "legacy-triggers/GitLab",
               "legacy-triggers/PR-testing-for-GitHub-Integrations",
@@ -1166,7 +1164,14 @@
               "legacy-triggers/ci-sdk-integration",
               "legacy-triggers/webhook-integration",
               "legacy-triggers/circle-ci",
-              "legacy-triggers/mobile-build-testing"
+              "legacy-triggers/mobile-build-testing",
+              {
+                "group": "REST",
+                "pages": [
+                  "deploy-success",
+                  "v0-ci-greenlight"
+                ]
+              }
             ]
           }
         ]
