@@ -15,7 +15,7 @@ A desktop flow drives Chrome through Playwright and native apps through Appium. 
 
 The three share one API. `@qawolf/flows/mac` and `@qawolf/flows/windows` take an app the way that OS names it. `@qawolf/flows/desktop` takes a record with an entry for each OS the flow runs on, such as `{ mac: "com.example.Desktop", windows: "C:\\Program Files\\Example\\Example.exe" }`.
 
-For walkthroughs, see [Testing Windows desktop apps](/windows-desktop) and [Testing Electron apps](/electron).
+For walkthroughs, see [Testing Mac apps](/mac-desktop), [Testing Windows desktop apps](/windows-desktop), and [Testing Electron apps](/electron).
 
 <Note>
   The published `@qawolf/flows` package on npm doesn't have `@qawolf/flows/desktop` yet, so [local execution](/local-execution/get-started) can't type-check or run flows that import it. They run on QA Wolf.

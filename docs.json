@@ -945,6 +945,7 @@
           {
             "group": "Desktop",
             "pages": [
+              "mac-desktop",
               "windows-desktop",
               "electron",
               "browser-extensions"
