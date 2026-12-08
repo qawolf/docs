@@ -249,6 +249,7 @@ The docs are being rewritten because pages fell out of date, so a docs page is n
   - **Solutions:** how to test a particular function of your app in QA Wolf, such as email and SMS, multi-factor sign-in, payments, or the camera. The function comes first and the platform under it: Camera holds its Android, iOS, macOS, Windows, and Electron pages, never a platform holding its functions. Not every function has every platform.
   - **Integrations:** the steps for hooking QA Wolf up to another tool (Jira, Xray, GitHub, a coding agent) or for getting something into QA Wolf to test, such as a build. Setup walkthroughs go here (Deployment testing, for example).
   - **References:** field and API detail.
+- **A kind of app gets its own page when a reader might doubt QA Wolf can test it.** That's a framework or a platform, such as Flutter, Electron, or a Mac or Windows desktop app, that would give a reader reason to believe something about it makes their app less testable, or to question whether QA Wolf supports it.
 - **A feature that's part of an existing object nests under it** instead of becoming a new page or Features group. Run AI, one of a loop's two actions, and Tags, which pick a loop's flows, are sections of the Loops page. Smart Smoke Suites, a kind of loop, is a page under Loops.
 - **Quick start is the home page** (`index.mdx`), and the old Welcome page is `why-qa-wolf.mdx`.
 
