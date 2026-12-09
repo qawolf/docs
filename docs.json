@@ -274,6 +274,10 @@
       "destination": "/qawolf-mcp"
     },
     {
+      "source": "/coding-agent",
+      "destination": "/fix-bugs-with-your-coding-agent"
+    },
+    {
       "source": "/qawolf/connect-with-vpn-web",
       "destination": "/connect-with-vpn-web"
     },
