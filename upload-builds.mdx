@@ -1,15 +1,15 @@
 ---
 title: "Upload builds"
-description: "Every way to upload an Android, iOS or Mac build to QA Wolf, how a run picks the build it installs, and how to move from legacy uploads."
+description: "Every way to upload an Android, iOS, Windows or Mac build to QA Wolf, how a run picks the build it installs, and how to move from legacy uploads."
 sidebarTitle: "Upload Builds"
-keywords: "build, app build, apk, aab, ipa, zip, mac, macOS, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
+keywords: "build, app build, apk, aab, ipa, msi, windows, zip, mac, macOS, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
 ---
 
-A build is an Android `.apk` or `.aab`, an iOS `.ipa`, or a `.zip` of a Mac `.app`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
+A build is an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, or a `.zip` of a Mac `.app`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
 
 ## What you can upload
 
-- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS, and a `.zip` of the `.app` for Mac. Any other file is refused.
+- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS, `.msi` for Windows, and a `.zip` of the `.app` for Mac. Any other file is refused.
 - **Size** — at most 1 GB.
 - **File name** — letters, digits, `.`, `_` and `-`, at most 255 characters. The Builds page and the CLI replace other characters with `-`, and the Fastlane plugin replaces spaces with `-`. Every other way refuses the file.
 - **Zipped apps** — a `.zip` is read as a Mac app. For Android and iOS, upload the `.apk`, `.aab` or `.ipa` inside the zip. A zip that holds `Payload/<App>.app/` is already an `.ipa`, so rename it to `.ipa`. Any other zipped app stays on [legacy build uploads](/legacy-build-uploads) for now.
@@ -164,7 +164,7 @@ npx @qawolf/cli build upload app-release.apk \
   --commit-sha "$GIT_COMMIT"
 ```
 
-Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
+Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. For a Windows `.msi`, `--app-id` sets the app id. See [Windows apps](#windows-apps). Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
 
 ### HTTP API
 
@@ -232,6 +232,34 @@ await launch({ app: { id: "com.example.app" } });
 ```
 
 This needs `@qawolf/flows` 0.4.0 or later. When the run has no build of that app, `launch` fails with "No build of `<id>` for `<platform>` on this environment". It does not fall back to another file. A flow that passes `app` ignores `RUN_INPUT_PATH`. See App resolution for [Android](/libraries/flows/api-reference/android#app-resolution) or [iOS](/libraries/flows/api-reference/ios#app-resolution).
+
+## Windows apps
+
+A Windows build is an `.msi` installer. QA Wolf reads its `ProductName` as the app name and its `ProductVersion` as the version. An `.msi` has no app id of its own, so the app id is its `ProductName`, such as `Figma (Machine - MSI)`, unless you set one when you upload it:
+
+- **Builds page** — fill in **App ID** after you choose the file.
+- **GitHub Actions** — the `app-id` input, from `qawolf/upload-build-action` v1.1.0.
+- **Node.js** — `appId` in `uploadBuild`, from `@qawolf/ci-sdk` 3.14.0.
+- **CLI** — `--app-id`.
+- **HTTP API** — `appId` in `build.create`.
+
+Other builds take the app id in the file, and QA Wolf refuses one you set.
+
+A Windows flow starts the build by that app id. The run installs the `.msi` on the Windows machine, then starts the program it installed:
+
+```ts
+import { launch, startApp } from "@qawolf/flows/windows";
+
+// Any app, driven with WebdriverIO:
+const driver = await startApp({ id: "figma" });
+
+// Or an Electron app that allows remote debugging, driven with Playwright:
+const { page } = await launch({ app: { id: "com.example.desktop" } });
+```
+
+`startApp` works for every app. `launch` drives the app through its remote debugging port, so it only works for an Electron app that leaves that port on. Figma turns it off, so a Figma flow uses `startApp`.
+
+When the installer leaves more than one program, name the one to start with `qawolf:launch`: the file name of a program it installed, as in `startApp({ id: "figma", "qawolf:launch": "Figma.exe" })`, or its full path on the machine. The error a run shows when it can't choose lists the programs the installer left.
 
 ## Mac apps
 
