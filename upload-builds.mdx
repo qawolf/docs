@@ -245,17 +245,19 @@ A Windows build is an `.msi` installer. QA Wolf reads its `ProductName` as the a
 
 Other builds take the app id in the file, and QA Wolf refuses one you set.
 
-A Windows flow starts the build by that app id. The examples below assume Figma's `.msi` was uploaded with the app id `figma`. The run installs the `.msi` on the Windows machine, then starts the program it installed:
+A Windows flow starts the build by that app id. The run installs the `.msi` on the Windows machine, then starts the program it installed:
 
 ```ts
 import { launch, startApp } from "@qawolf/flows/windows";
 
-// An Electron app such as Figma, driven with Playwright:
-const { page } = await launch({ app: { id: "figma" } });
-
-// Or a native app, driven with WebdriverIO:
+// Any app, driven with WebdriverIO:
 const driver = await startApp({ id: "figma" });
+
+// Or an Electron app that allows remote debugging, driven with Playwright:
+const { page } = await launch({ app: { id: "com.example.desktop" } });
 ```
+
+`startApp` works for every app. `launch` drives the app through its remote debugging port, so it only works for an Electron app that leaves that port on. Figma turns it off, so a Figma flow uses `startApp`.
 
 When the installer leaves more than one program, name the one to start with `qawolf:launch`: the file name of a program it installed, as in `startApp({ id: "figma", "qawolf:launch": "Figma.exe" })`, or its full path on the machine. The error a run shows when it can't choose lists the programs the installer left.
 
