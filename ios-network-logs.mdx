@@ -32,9 +32,9 @@ export default flow("Check out", "iOS - iPhone 15 (iOS 26)", async () => {
 
 ## Read the network log
 
-- **IDE** — the Network tab next to Logs shows the requests live while you run the flow. The tab appears with the first request.
+- **IDE** — the Network tab shows the requests live while you run the flow, from the first request.
 - **Run page** — an iOS attempt with network logs has a Network tab. A running attempt refreshes it every 30 seconds.
-- **HAR file** — **Download HAR** on the run page's Network tab saves `network.har`. **Download artifacts** puts `network.har` in the attempt's zip. Open it in a browser's developer tools or any HAR viewer.
+- **HAR file** — the run page's Network tab downloads the log as `network.har`, and the attempt's artifacts include it too. Open it in a browser's developer tools or any HAR viewer.
 - **API and MCP** — an attempt's `networkLogsUrl` artifact is a signed link to the log as newline-delimited JSON, one HAR 1.2 entry per line.
 - **CLI** — `qawolf attempt inspect --attempt-id <attemptId> --network` lists the requests, and `--failed` keeps the failed ones. `qawolf attempt investigate --attempt-id <attemptId>` lists the failed requests with the rest of the failure. Both need `@qawolf/cli` 2.17.0 or later.
 

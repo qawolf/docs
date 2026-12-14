@@ -18,7 +18,7 @@ By default all flows run in parallel on the QA Wolf run infrastructure, but ther
 
 You define Run Rules in a [`rules.yaml` file](#rules-file) in your flows repository. There is no Run Rules screen.
 
-Run Rules act on the flows inside a run. They apply whether a [trigger](/loops/overview) started the run or you did, and they never start a run themselves.
+Run Rules act on the flows inside a run. They apply whether a [loop](/loops/overview) started the run or you did, and they never start a run themselves.
 
 ## How Run Rules work
 
@@ -26,7 +26,7 @@ Run Rules act on the flows inside a run. They apply whether a [trigger](/loops/o
 
 A rule names flows or tags. A tag stands for every flow carrying it, so one rule can order or group many flows at once.
 
-A rule never adds a draft or in-maintenance flow to a run, and triggers skip them. A draft runs only when you select it yourself.
+A rule never adds a draft or in-maintenance flow to a run, and loops skip them. A draft runs only when you select it yourself.
 
 ### Ordering
 
@@ -36,9 +36,9 @@ By default, when a flow in the earlier group fails, the flows in the later group
 
 ## Runs you start yourself
 
-Runs a trigger starts always follow the rules. Runs you start yourself follow them by default, and you can choose to skip them.
+Runs a loop starts always follow the rules. Runs you start yourself follow them by default, and you can choose to skip them.
 
-If you select a flow that a rule runs after other flows, the rule requires those earlier flows too. When you start a run in the platform and your selection leaves any out, QA Wolf asks whether to add them. Choose **Yes, apply rules** to add them, or **No, skip rules** to run your selection without the rules. If a required flow is a draft, in maintenance or bugged, only **No, skip rules** is available.
+If you select a flow that a rule runs after other flows, the rule requires those earlier flows too. When you start a run in the platform and your selection leaves any out, QA Wolf asks whether to add them or to run your selection without the rules. If a required flow is a draft, in maintenance, or bugged, you can only run without the rules.
 
 Rerunning a run keeps its original choice.
 
@@ -133,8 +133,8 @@ One problem makes the whole file invalid, and every rule on that branch stops ap
 
 A run on a branch whose `rules.yaml` can't be used is refused. There is no fallback:
 
-- **The file is invalid or larger than 10 MB:** the run is refused right away and isn't retried. In the platform, the Run button is disabled until you fix the file.
-- **The file couldn't be read from GitHub:** a run a trigger starts is retried for up to 30 minutes before it's refused. A run you start yourself is refused right away, so try again.
+- **The file is invalid or larger than 10 MB:** the run is refused right away and isn't retried. In the platform, you can't start a run until you fix the file.
+- **The file couldn't be read from GitHub:** a run a loop starts is retried for up to 30 minutes before it's refused. A run you start yourself is refused right away, so try again.
 
 The platform won't let you delete or rename a flow that `rules.yaml` names. Renaming or deleting a tag the file names isn't blocked, and leaves the file invalid. Update `rules.yaml` first.
 

@@ -1,7 +1,7 @@
 ---
 title: "Diagnose problems running flows"
 description: "Use qawolf doctor to check your environment, find missing dependencies, and read the CLI's log file."
-sidebarTitle: "Diagnose problems"
+sidebarTitle: "Diagnose Problems"
 ---
 
 When a flow run fails for reasons that aren't in the flow itself — a missing browser, an Android SDK that isn't on the path, a Node.js version mismatch — `qawolf doctor` is the first thing to run.
@@ -47,6 +47,7 @@ The CLI writes structured logs to the platform's log directory:
 
 - macOS: `~/Library/Logs/qawolf/cli.log`
 - Linux: `$XDG_STATE_HOME/qawolf/cli.log` or `~/.local/state/qawolf/cli.log`
+- Windows: `%LOCALAPPDATA%\qawolf\Log\cli.log`
 
 Run with `--verbose` to mirror debug logs to stderr in real time:
 

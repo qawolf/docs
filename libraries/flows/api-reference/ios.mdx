@@ -1,12 +1,14 @@
 ---
 title: "iOS"
-description: "Reference for @qawolf/flows/ios, the entry point for defining iOS flows with simulator and device controls, launch options, and assertions."
+description: "Reference for @qawolf/flows/ios, the entry point for defining iOS flows with device controls, launch options, and assertions."
 sidebarTitle: "iOS"
 ---
 
-`@qawolf/flows/ios` defines iOS flows and advanced simulator or device control.
+`@qawolf/flows/ios` defines iOS flows and advanced device control.
 
-QA Wolf runs iOS flows on a shared device pool, resigning your app during install so it can run unreleased builds. See [iOS Device Pools](/libraries/flows/api-reference/ios-device-pools) for how that works and when you need different device access.
+QA Wolf runs iOS flows on real iPhones and iPads shared across customers, re-signing your app during install so it can run unreleased builds. For private and allowlisted devices, see [Shared and private devices](/libraries/flows/api-reference/shared-and-private-devices#ios).
+
+For an app built with Flutter, see [Testing Flutter apps](/flutter).
 
 ## Primary exports
 
@@ -60,12 +62,16 @@ The target input model is:
 type IosFlowTargetInput =
   | IosFlowTarget
   | {
-      target: IosFlowTarget;
+      target: IosFlowTarget | IosFlowTargetList;
       launch?: false | undefined;
+      sequential?: boolean;
+      failFast?: boolean;
     }
   | {
-      target: IosFlowTarget;
+      target: IosFlowTarget | IosFlowTargetList;
       launch: true | LaunchOptions;
+      sequential?: boolean;
+      failFast?: boolean;
     };
 ```
 
@@ -73,6 +79,8 @@ Pass either:
 
 - a target directly for the common path
 - `{ target, launch }` when startup behavior should be part of the flow
+
+`target` also takes a list of iOS targets. The flow runs once on each, and every target installs the same build of the app. See [Run a flow on several targets](/target-lists).
 
 Example:
 
@@ -352,7 +360,7 @@ export default flow(
 
 ## `device`
 
-`device` is a runtime proxy over the iOS simulator or device API. Use it for device-level operations — such as installing configuration profiles, simulating sensors, or managing device state — that sit outside app UI interactions. Use `driver` for interacting with the app itself. See [iOS Device Controls](/libraries/flows/api-reference/ios-device-reference) for the full method list.
+`device` is a runtime proxy over the iOS device API. Use it for device-level operations — such as installing configuration profiles, simulating sensors, or managing device state — that sit outside app UI interactions. Use `driver` for interacting with the app itself. See [iOS Device Controls](/libraries/flows/api-reference/ios-device-reference) for the full method list.
 
 ## `expect`
 

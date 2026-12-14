@@ -1,13 +1,24 @@
 ---
 title: "GitLab deployments"
-description: "Let QA Wolf hear about every deploy through GitLab environments, and let a trigger decide which flows run."
+description: "Let QA Wolf hear about every deploy through GitLab environments, and let a loop decide which flows run."
 sidebarTitle: "GitLab"
 keywords: "GitLab environments, deployment job, review apps, notify QA Wolf on deploy, PR testing, group access token, merge request"
 ---
 
 A [GitLab environment](https://docs.gitlab.com/ci/environments/) represents a deployment target for your application, such as development, staging or production. A **deployment job** — a job carrying the [`environment` keyword](https://docs.gitlab.com/ci/yaml/) — creates a **deployment** under that environment. QA Wolf acts on the deployment once it succeeds.
 
-QA Wolf receives those deployments through the connected integration, and a [trigger](/loops/overview) decides which flows run for each one.
+QA Wolf receives those deployments through the connected integration, and a [loop](/loops/overview) decides which flows run for each one.
+
+## Set it up from your agent
+
+Ask your coding agent, connected to the [QA Wolf MCP](/qawolf-mcp) and open in the repository that deploys your application:
+
+```text
+Set up QA Wolf to run my flows on every GitLab deployment from this project.
+Show me the plan before you create or change anything.
+```
+
+It reads your pipeline, shows you the plan, and creates the loop. See [Set up with your agent](/deployment-testing/set-up-with-your-agent). The rest of this page is the same setup by hand.
 
 ## Requirements
 
@@ -56,6 +67,6 @@ environment:
   url: https://$CI_COMMIT_REF_SLUG.example.com
 ```
 
-## Create a trigger
+## Create a loop
 
-A connected integration starts no runs on its own. Create a deployment trigger whose conditions match the deployments your jobs now create. See [Loops](/loops/overview).
+A connected integration starts no runs on its own. Create a loop that starts on deploys, with conditions that match the deployments your jobs now create. See [Loops](/loops/overview).

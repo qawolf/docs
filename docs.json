@@ -274,6 +274,10 @@
       "destination": "/qawolf-mcp"
     },
     {
+      "source": "/coding-agent",
+      "destination": "/fix-bugs-with-your-coding-agent"
+    },
+    {
       "source": "/qawolf/connect-with-vpn-web",
       "destination": "/connect-with-vpn-web"
     },
@@ -359,7 +363,7 @@
     },
     {
       "source": "/qawolf/libraries/flows/api-reference/ios-device-pools",
-      "destination": "/libraries/flows/api-reference/ios-device-pools"
+      "destination": "/libraries/flows/api-reference/shared-and-private-devices"
     },
     {
       "source": "/qawolf/libraries/flows/api-reference/ios-device-reference",
@@ -511,7 +515,7 @@
     },
     {
       "source": "/qawolf/tags",
-      "destination": "/tags"
+      "destination": "/loops/overview#what-a-loop-can-do"
     },
     {
       "source": "/qawolf/test-automation",
@@ -692,6 +696,30 @@
     {
       "source": "/loops",
       "destination": "/loops/overview"
+    },
+    {
+      "source": "/loops/run-ai",
+      "destination": "/loops/overview#what-a-loop-can-do"
+    },
+    {
+      "source": "/tags",
+      "destination": "/loops/overview#what-a-loop-can-do"
+    },
+    {
+      "source": "/libraries/flows/api-reference/ios-device-pools",
+      "destination": "/libraries/flows/api-reference/shared-and-private-devices"
+    },
+    {
+      "source": "/libraries/flows/api-reference/windows",
+      "destination": "/libraries/flows/api-reference/desktop"
+    },
+    {
+      "source": "/qawolf/libraries/cli/api-reference/configuration",
+      "destination": "/local-execution/set-up-a-project"
+    },
+    {
+      "source": "/libraries/cli/api-reference/configuration",
+      "destination": "/local-execution/set-up-a-project"
     }
   ],
   "integrations": {
@@ -733,28 +761,27 @@
         "tab": "Features",
         "groups": [
           {
-            "group": "Agentic QA",
+            "group": "Agents",
             "pages": [
               "product-mapping",
               "test-automation",
               "ai-investigation",
-              "agent-in-your-tools",
               "custom-skills",
-              "clone-with-git",
-              "qawolf-mcp",
-              "mcp-connections"
+              "agent-in-your-tools",
+              "qawolf-mcp"
             ]
           },
           {
             "group": "Run Orchestration",
             "pages": [
-              "loops/overview",
-              "loops/run-ai",
-              "smart-smoke-suites",
-              "Run-Rules",
-              "concurrency-limits",
-              "tags",
-              "run-events-webhooks"
+              {
+                "group": "Loops",
+                "root": "loops/overview",
+                "pages": [
+                  "smart-smoke-suites"
+                ]
+              },
+              "Run-Rules"
             ]
           },
           {
@@ -784,6 +811,12 @@
             ]
           },
           {
+            "group": "Payments",
+            "pages": [
+              "apple-pay"
+            ]
+          },
+          {
             "group": "Networking",
             "pages": [
               {
@@ -794,19 +827,19 @@
                 ]
               },
               {
-                "group": "Network simulation",
+                "group": "Network Simulation",
                 "pages": [
                   "network-simulation"
                 ]
               },
               {
-                "group": "Network logs",
+                "group": "Network Logs",
                 "pages": [
                   "ios-network-logs"
                 ]
               },
               {
-                "group": "Beacon injection",
+                "group": "Beacon Injection",
                 "pages": [
                   "i-beacon-injection"
                 ]
@@ -814,7 +847,7 @@
             ]
           },
           {
-            "group": "Data sharing",
+            "group": "Data Sharing",
             "pages": [
               "Pass-data-between-flows",
               "reuse-state-between-runs",
@@ -826,7 +859,7 @@
             "group": "Audio",
             "pages": [
               {
-                "group": "Microphone injection",
+                "group": "Microphone Injection",
                 "pages": [
                   "android-audio-injection",
                   "ios-audio-injection",
@@ -834,14 +867,14 @@
                 ]
               },
               {
-                "group": "Speaker capture",
+                "group": "Speaker Capture",
                 "pages": [
                   "audio-capture",
                   "web-speaker-capture"
                 ]
               },
               {
-                "group": "Audio analysis",
+                "group": "Audio Analysis",
                 "pages": [
                   "i-os-audio-analysis",
                   "web-audio-analysis"
@@ -853,19 +886,19 @@
             "group": "Camera",
             "pages": [
               {
-                "group": "Photo library management",
+                "group": "Photo Library Management",
                 "pages": [
                   "photo-library-management"
                 ]
               },
               {
-                "group": "Camera injection",
+                "group": "Camera Injection",
                 "pages": [
                   "camera-and-audio-injection"
                 ]
               },
               {
-                "group": "Barcode injection",
+                "group": "Barcode Injection",
                 "pages": [
                   "android-barcode",
                   "barcode-qrcode-scanning"
@@ -894,7 +927,7 @@
             ]
           },
           {
-            "group": "Visual diffing",
+            "group": "Visual Diffing",
             "pages": [
               "visual-diffing-native-app",
               "visual-diffing"
@@ -905,6 +938,12 @@
             "pages": [
               "semantic-assertions",
               "non-deterministic-ai-testing"
+            ]
+          },
+          {
+            "group": "Mobile",
+            "pages": [
+              "flutter"
             ]
           },
           {
@@ -938,9 +977,10 @@
         "tab": "References",
         "pages": [
           {
-            "group": "Flow conventions",
+            "group": "Flow Conventions",
             "pages": [
               "anatomy-of-a-flow",
+              "target-lists",
               "soft-checks",
               "lint-rules"
             ]
@@ -955,8 +995,8 @@
               "libraries/flows/api-reference/android-device-reference",
               "libraries/flows/api-reference/ios",
               "libraries/flows/api-reference/ios-device-reference",
-              "libraries/flows/api-reference/ios-device-pools",
-              "libraries/flows/api-reference/windows",
+              "libraries/flows/api-reference/desktop",
+              "libraries/flows/api-reference/shared-and-private-devices",
               "libraries/flows/troubleshooting"
             ]
           },
@@ -990,19 +1030,8 @@
             "pages": [
               "libraries/cli/api-reference/index",
               "libraries/cli/api-reference/commands",
-              "libraries/cli/drive-a-runner",
               "libraries/cli/api-reference/environment-variables",
               "libraries/cli/troubleshooting"
-            ]
-          },
-          {
-            "group": "Local execution",
-            "pages": [
-              "local-execution/get-started",
-              "local-execution/authenticate",
-              "local-execution/run-flows-locally",
-              "local-execution/set-up-a-project",
-              "local-execution/diagnose-problems"
             ]
           },
           {
@@ -1013,11 +1042,11 @@
             ]
           },
           {
-            "group": "Triggers",
+            "group": "Loops",
             "pages": [
               "loops/reference",
-              "loops/deployments",
-              "loops/migrate-from-legacy-triggers"
+              "concurrency-limits",
+              "loops/deployments"
             ]
           },
           {
@@ -1025,8 +1054,6 @@
             "pages": [
               "rest-overview",
               "run-inputs-executables-signed-urls",
-              "deploy-success",
-              "v0-ci-greenlight",
               "environment_terminated"
             ]
           }
@@ -1040,13 +1067,15 @@
             "group": "CI/CD",
             "pages": [
               {
-                "group": "Deployment testing",
+                "group": "Deployment Testing",
                 "pages": [
+                  "deployment-testing/set-up-with-your-agent",
                   "deployment-testing/pr-testing",
                   {
                     "group": "GitHub",
                     "pages": [
                       "deployment-testing/github",
+                      "deployment-testing/github-enterprise-server",
                       "deployment-testing/github-actions"
                     ]
                   },
@@ -1062,10 +1091,29 @@
             ]
           },
           {
-            "group": "Code review",
+            "group": "Code Review",
             "pages": [
               "github-pull-requests",
               "github-code-access"
+            ]
+          },
+          {
+            "group": "Agents",
+            "pages": [
+              "fix-bugs-with-your-coding-agent",
+              "mcp-connections"
+            ]
+          },
+          {
+            "group": "QA Wolf CLI",
+            "pages": [
+              "local-execution/get-started",
+              "local-execution/authenticate",
+              "local-execution/run-flows-locally",
+              "libraries/cli/drive-a-runner",
+              "local-execution/set-up-a-project",
+              "clone-with-git",
+              "local-execution/diagnose-problems"
             ]
           },
           {
@@ -1104,13 +1152,15 @@
             "group": "Communication",
             "pages": [
               "Slack",
-              "MS-Teams"
+              "MS-Teams",
+              "run-events-webhooks"
             ]
           },
           {
-            "group": "Legacy triggers",
+            "group": "Legacy Triggers",
             "pages": [
               "legacy-triggers/overview",
+              "loops/migrate-from-legacy-triggers",
               "legacy-triggers/GitHub-GitHub-Actions",
               "legacy-triggers/GitLab",
               "legacy-triggers/PR-testing-for-GitHub-Integrations",
@@ -1118,7 +1168,14 @@
               "legacy-triggers/ci-sdk-integration",
               "legacy-triggers/webhook-integration",
               "legacy-triggers/circle-ci",
-              "legacy-triggers/mobile-build-testing"
+              "legacy-triggers/mobile-build-testing",
+              {
+                "group": "REST",
+                "pages": [
+                  "deploy-success",
+                  "v0-ci-greenlight"
+                ]
+              }
             ]
           }
         ]

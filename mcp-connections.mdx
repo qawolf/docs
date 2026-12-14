@@ -1,7 +1,7 @@
 ---
 title: "Connect your tools with MCP"
 description: "Connect your issue tracker, analytics, and other tools so the QA Wolf agent can look things up while it creates and fixes flows."
-sidebarTitle: "Connect your tools"
+sidebarTitle: "Connect Your Tools"
 keywords:
   - "model context protocol"
   - "MCP servers"
@@ -9,7 +9,7 @@ keywords:
   - "OAuth"
 ---
 
-An MCP connection lets the QA Wolf agent look things up in the tools your team already uses, like your issue tracker or analytics. MCP (Model Context Protocol) is a standard way for AI agents to talk to other tools.
+MCP (Model Context Protocol) is a standard way for AI agents to talk to other tools.
 
 For example, when a flow breaks because your app changed, the agent can check your issue tracker to see if the change was on purpose. That tells it whether to fix the flow or retire it. The agent shares what it found. If your tools don't have the answer, it asks a person.
 
@@ -45,11 +45,8 @@ You can also connect another remote MCP server if it meets the [requirements](#r
 Anyone in your workspace can connect a server, unless a **Membership Manager** [turned MCP connections off](#turn-mcp-connections-off). Your workspace can have one connection to each server.
 
 <Steps>
-  <Step title="Open the MCPs page">
-    Open **Workspace settings → MCPs**.
-  </Step>
-  <Step title="Choose a server">
-    Select **Connect** on the server you want. If it isn't listed, select **Connect** on **Another server**, then enter a name and the server URL.
+  <Step title="Start the connection">
+    Go to **Workspace settings → MCPs** to connect a server. A server that isn't listed needs a name and its server URL.
   </Step>
   <Step title="Approve access">
     Sign in to the server and approve access. The connection shows **Awaiting authorization** until you finish. Nothing is shared before then.
@@ -79,15 +76,15 @@ The agent treats answers from a server as information, not commands. It's told t
 
 ## Manage a connection
 
-Select a connection on the **MCPs** page to see its server URL, who connected it, and when the agent last used it. You can also:
+Each connection on the **MCPs** page shows its server URL, who connected it, and when the agent last used it.
 
-- **Turn off tools** — stop the agent from using specific tools. New tools the server adds later are on by default.
-- **Reconnect** — sign in again when the connection needs it.
-- **Disconnect** — stop the agent from reading the server for the whole workspace, and delete the saved sign-in tokens. This doesn't remove access on the server's side, so also remove QA Wolf from the server's authorized apps.
+You can turn off specific tools for a connection, so the agent stops using them. New tools the server adds later are on by default.
+
+Disconnecting stops the agent from reading the server for the whole workspace, and deletes the saved sign-in tokens. It doesn't remove access on the server's side, so also remove QA Wolf from the server's authorized apps.
 
 ## Turn MCP connections off
 
-A **Membership Manager** can turn MCP connections off for the whole workspace. Go to **Settings > General** and uncheck **Allow MCP connections**.
+A **Membership Manager** can turn MCP connections off for the whole workspace. Go to **Settings > General** to turn off **Allow MCP connections**.
 
 While it is off:
 
@@ -95,13 +92,13 @@ While it is off:
 - The agent stops using every connection.
 - Existing connections stay on the **MCPs** page, and anyone can still disconnect them.
 
-Check the box again to turn MCP connections back on. The audit log records who turned them off or on.
+The audit log records who turns them off or on.
 
 The setting applies to one workspace. If your organization has several workspaces, turn it off in each one. Until someone in the workspace holds **Membership Manager**, contact QA Wolf support to turn it off.
 
 ## Troubleshooting
 
-- **A connection shows Needs reauthorization** — the server stopped accepting QA Wolf's sign-in, so the agent can't read from it. Open the connection and select **Reconnect**.
+- **A connection shows Needs reauthorization** — the server stopped accepting QA Wolf's sign-in, so the agent can't read from it. Reconnect it to sign in again.
 - **`does not offer OAuth sign-in`** — QA Wolf can't connect to servers that only use an API key or a fixed token.
 - **`Could not start sign-in`** — check the server URL and try again. If the URL is right, make sure the server meets the [requirements](#requirements).
 - **`already connects to this server`** — your workspace is already connected to this server. Use that connection, or disconnect it first to sign in with a different account.

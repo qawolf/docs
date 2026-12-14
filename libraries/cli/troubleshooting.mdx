@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting"
-description: "Solutions for common qawolf CLI issues including authentication errors, missing API keys, SDK path problems, and failed flow execution."
+description: "Solutions for common qawolf CLI issues, including sign-in and billing errors, network problems, SDK paths, and flows a local run skips."
 sidebarTitle: "Troubleshooting"
 ---
 
@@ -33,6 +33,23 @@ Check:
 - the key was issued for a workspace that contains this environment
 - the environment ID matches one returned by the platform — see [where to find it](/local-execution/run-flows-locally#pull-an-environment)
 
+## Request blocked before it reached the QA Wolf API (HTTP 403)
+
+Cause: Something between your machine and QA Wolf, such as a proxy or firewall, refused the request, so QA Wolf never checked your API key.
+
+Check:
+
+- your network allows HTTPS requests to `QAWOLF_HOST_URL`, which defaults to `https://app.qawolf.com`
+- your shell's proxy settings
+
+## QA Wolf API refused the request (HTTP 402)
+
+Cause: Billing prevented the request. The organization is over its monthly spend limit or has no valid payment method. The CLI exits `7`.
+
+Check:
+
+- the organization's spend limit and payment method in QA Wolf
+
 ## Could not reach the QA Wolf API
 
 Cause: The CLI could not connect to the platform at `QAWOLF_HOST_URL`.
@@ -62,15 +79,23 @@ Check:
 - the SDK is installed via Android Studio or via the standalone `cmdline-tools` package
 - `sdkmanager` exists at `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager`
 
-## iOS flows are skipped locally
+## Flows skipped in a local run
 
-Cause: The selected flow targets an iOS device. `qawolf flows run` and `qawolf install` do not run iOS flows on your machine.
+Cause: `qawolf flows run` runs browser flows and Android emulator flows on your machine. It skips flows with any other target, such as iOS, a real Android phone, Electron, Mac, Windows, or `Basic`, and warns how many it skipped of each, such as `2 iOS flows skipped`. When no flow is left to run, it exits `2`, or `0` with `--allow-no-match`.
 
 Check:
 
-- the flow's `target` is set to a web or Android value
-- iOS flows are filtered out of the run with a pattern argument
-- iOS flows run on a device hosted by QA Wolf, launched with `qawolf runner launch --name ios` — see [Drive a runner](/libraries/cli/drive-a-runner)
+- the skipped flows run on QA Wolf instead, or, for iOS and Windows flows, on a [runner hosted by QA Wolf](/libraries/cli/drive-a-runner)
+- the skipped flows are left out of the run with a pattern argument
+
+## Unrecognized flow target
+
+Cause: A flow's `target` isn't a target the CLI knows, often because of a typo. The CLI stops and exits `2`.
+
+Check:
+
+- the flow's `target` is spelled the way QA Wolf wrote it
+- the CLI is up to date, so it knows the newest targets
 
 ## Could not load `@qawolf/testkit`
 
@@ -89,15 +114,6 @@ Check:
 
 - rerun the Android flows with `--workers 1`
 - split the run into a web-only invocation with `--workers <n>` and an Android-only invocation with `--workers 1`
-
-## Basic target flow cannot be executed
-
-Cause: The flow targets `"Basic"`, the Node-only platform type. The CLI does not execute Basic flows.
-
-Check:
-
-- the flow has been ported to a supported target, or
-- the flow is excluded from the run with a pattern argument
 
 ## `action-not-supported-on-mobile`
 

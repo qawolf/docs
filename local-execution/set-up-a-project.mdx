@@ -1,7 +1,7 @@
 ---
 title: "Set up a local-only project"
 description: "Scaffold a project for hand-authoring flows that don't live on the QA Wolf platform."
-sidebarTitle: "Set up a project"
+sidebarTitle: "Set Up a Project"
 ---
 
 `qawolf init` scaffolds a project for writing flow files by hand. Most users should [pull flows from QA Wolf](/local-execution/run-flows-locally#pull-an-environment) instead — the platform is where flow creation, AI-powered flow generation, and team collaboration live, and `qawolf flows pull` brings those flows into a local cache the CLI can run from. Use `qawolf init` only when you want to author flows locally without the platform.
@@ -33,7 +33,7 @@ The command creates the following files:
 - `src/flows/example.flow.ts` — a minimal web flow you can edit or delete.
 - `.qawolf/.gitignore` — ignores the contents of `.qawolf/`, including flows pulled from the platform and run artifacts in `.qawolf/output/`.
 
-If your directory has no `package.json`, the CLI creates one with `"type": "module"`, the `@qawolf/flows` dependency, and a `test:e2e` script that runs `qawolf flows run`. If a `package.json` already exists, the CLI only adds the `test:e2e` script.
+If your directory has no `package.json`, the CLI offers to create one with `"type": "module"`, the `@qawolf/flows` dependency, and a `test:e2e` script that runs `qawolf flows run`. If one already exists, the CLI offers to add whichever of those it lacks. Changing an existing `"type"` to `"module"` changes how Node.js loads every `.js` file in the package, so the CLI warns when it does.
 
 ## Write a flow
 
