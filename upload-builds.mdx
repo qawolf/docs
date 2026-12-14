@@ -1,15 +1,15 @@
 ---
 title: "Upload builds"
-description: "Every way to upload an Android, iOS, Windows or Mac build to QA Wolf, how a run picks the build it installs, and how to move from legacy uploads."
+description: "Every way to upload an Android, iOS, Windows, Mac or Linux Electron build to QA Wolf, how a run picks the build it installs, and how to move from legacy uploads."
 sidebarTitle: "Upload Builds"
-keywords: "build, app build, apk, aab, ipa, msi, windows, zip, mac, macOS, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
+keywords: "build, app build, apk, aab, ipa, msi, windows, zip, mac, macOS, deb, rpm, linux, electron, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
 ---
 
-A build is an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, or a `.zip` of a Mac `.app`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
+A build is an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, a `.zip` of a Mac `.app`, or a Linux Electron `.deb` or `.rpm`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
 
 ## What you can upload
 
-- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS, `.msi` for Windows, and a `.zip` of the `.app` for Mac. Any other file is refused.
+- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS, `.msi` for Windows, a `.zip` of the `.app` for Mac, and `.deb` or `.rpm` for an Electron app on Linux. Any other file is refused, including an `.AppImage`.
 - **Size** — at most 1 GB.
 - **File name** — letters, digits, `.`, `_` and `-`, at most 255 characters. The Builds page and the CLI replace other characters with `-`, and the Fastlane plugin replaces spaces with `-`. Every other way refuses the file.
 - **Zipped apps** — a `.zip` is read as a Mac app. For Android and iOS, upload the `.apk`, `.aab` or `.ipa` inside the zip. A zip that holds `Payload/<App>.app/` is already an `.ipa`, so rename it to `.ipa`. Any other zipped app stays on [legacy build uploads](/legacy-build-uploads) for now.
@@ -278,6 +278,29 @@ const { page } = await launch({ app: { id: "com.example.desktop" } });
 // Or a native app, driven with WebdriverIO:
 const driver = await startApp({ id: "com.example.desktop" });
 ```
+
+## Linux Electron apps
+
+A Linux build is an Electron app packaged as a `.deb` or an `.rpm`, such as the ones electron-builder writes. The app id is the package name: `Package` in a `.deb`'s control file, or `Name` in an `.rpm`. The version is the package's version, and an `.rpm`'s release is the build number. `.AppImage` files are refused.
+
+A flow on the `"Linux - Electron"` target starts the build by its package name. The run unpacks the package, then starts the Electron app in it:
+
+```ts
+import { flow } from "@qawolf/flows/desktop";
+
+export default flow(
+  "Sign in",
+  {
+    target: "Linux - Electron",
+    launch: { app: { linux: { id: "example-desktop" } } },
+  },
+  async ({ page }) => {
+    await page.getByRole("button", { name: "Sign in" }).click();
+  },
+);
+```
+
+A flow on the web `"Electron"` target passes `launch: { app: { id: "example-desktop" } }`, or `launch: {}` when the environment has one Linux build. See [Electron apps](/electron).
 
 ## Test a build in one run
 

@@ -260,6 +260,8 @@ QA Wolf drives native Mac apps through the Appium Mac2 driver on the VM. `startA
 - an installer to deliver first: a `.app.zip`, `.dmg`, or `.pkg`, as a path on the runner, a file name in the run's uploads or team storage, or an `http` or `https` URL. QA Wolf installs it into `/Applications` and launches the app it installed.
 - a capability object, for anything else, such as `appium:arguments` or `appium:environment` for the app's launch
 
+To start a Mac app you uploaded as a build, pass its bundle id as `id`, as in `startApp({ id: "com.example.desktop" })`. The run installs the build into `/Applications`, then starts it. Requires `@qawolf/flows` 0.5.0. See [Mac apps](/upload-builds#mac-apps).
+
 When an installer leaves several apps, name the one to launch with `qawolf:launch`:
 
 ```ts
@@ -295,6 +297,8 @@ type StartAppOptions = string | WindowsCapabilities;
 ```
 
 A string is shorthand for `{ "appium:app": string }`. With no argument, the session covers the whole desktop.
+
+To start an `.msi` you uploaded as a build, pass its app id as `id`, as in `startApp({ id: "figma" })`. The run installs the build, then starts the program it installed. Requires `@qawolf/flows` 0.5.0. See [Windows apps](/upload-builds#windows-apps).
 
 Example:
 
@@ -390,7 +394,7 @@ The VM's user is `qawolf`, so `C:\Users\qawolf\Desktop` is its desktop.
 
 ## Linux Electron
 
-`"Linux - Electron"` runs an Electron app on a Linux machine through Playwright. It can share a list with Mac and Windows targets, so one flow file tests the app on all three OSes. `app.linux.installed` names the app's executable.
+`"Linux - Electron"` runs an Electron app on a Linux machine through Playwright. It can share a list with Mac and Windows targets, so one flow file tests the app on all three OSes. `app.linux` takes `{ id }`, the package name of a `.deb` or `.rpm` you [uploaded as a build](/upload-builds#linux-electron-apps), or `{ installed }`, the app's executable. `{ id }` requires `@qawolf/flows` 0.5.0.
 
 Example:
 
