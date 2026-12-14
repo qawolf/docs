@@ -87,7 +87,7 @@
     },
     {
       "source": "/qawolf/Fastlane",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/Full-Service-FAQs",
@@ -111,7 +111,7 @@
     },
     {
       "source": "/qawolf/Integrate-a-mobile-build-with-GitHub-Actions",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/Integrate-with-webhooks",
@@ -135,7 +135,7 @@
     },
     {
       "source": "/qawolf/Mobile-build-with-the-QA-Wolf-SDK",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/OpenVPN-integration",
@@ -471,7 +471,7 @@
     },
     {
       "source": "/qawolf/other-web-hook-for-mobile",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/photo-library-management",
@@ -563,19 +563,23 @@
     },
     {
       "source": "/Fastlane",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
+    },
+    {
+      "source": "/mobile-build-testing",
+      "destination": "/build-testing"
     },
     {
       "source": "/Integrate-a-mobile-build-with-GitHub-Actions",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/Mobile-build-with-the-QA-Wolf-SDK",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/other-web-hook-for-mobile",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/Uploading-manually",
@@ -1085,7 +1089,7 @@
                   "deployment-testing/circle-ci"
                 ]
               },
-              "mobile-build-testing",
+              "build-testing",
               "upload-builds",
               "legacy-build-uploads"
             ]
