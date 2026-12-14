@@ -12,7 +12,7 @@ QA Wolf runs flows against a real build of your app. Every run records which bui
 | Android | `.apk` or `.aab` | The package name | `launch({ app: { id } })` |
 | iOS | `.ipa` | The bundle id | `launch({ app: { id } })` |
 | Windows | `.msi` | The `ProductName`, or the app id you set when you upload it | `startApp({ id })`, or `launch({ app: { id } })` for an Electron app that allows remote debugging |
-| Mac | `.zip` with one arm64 or universal `.app` | The bundle id | `startApp({ id })`, or `launch({ app: { id } })` for an Electron app |
+| Mac | `.zip` with one arm64 or universal `.app` | The bundle id | `startApp({ id })`, or `launch({ app: { id } })` for an Electron app that allows remote debugging |
 | Linux Electron | `.deb` or `.rpm` | The package name | `launch: { app: { linux: { id } } }` |
 
 [Upload builds](/upload-builds) has the details for each platform: what QA Wolf reads from the file, and which files it refuses.
@@ -45,11 +45,12 @@ QA Wolf runs flows against a real build of your app. Every run records which bui
 - A QA Wolf environment to report into. The deploy resolves to an environment by alias or name, and a name that matches nothing creates a new environment that no loop targets.
 - One of:
   - The [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf) 1.2.0 or later. A Linux `.deb` or `.rpm` needs 1.3.0, and a Mac `.zip` needs 1.5.0. The plugin does not upload a Windows `.msi`.
-  - `qawolf/upload-build-action@v1` with `qawolf/notify-qawolf-on-deploy-action@v3` 3.2.0 or later. The `app-id` input for a Windows `.msi` needs v1.1.0.
-  - `@qawolf/ci-sdk` 3.5.0 or later. `appId` for a Windows `.msi` needs 3.14.0.
+  - `qawolf/upload-build-action@v1` with `qawolf/notify-qawolf-on-deploy-action@v3` 3.2.0 or later. A Windows `.msi` or a Mac `.zip` needs v1.1.0.
+  - `@qawolf/ci-sdk` 3.5.0 or later. A Windows `.msi` or a Mac `.zip` needs 3.15.0.
+- For Windows or Mac, desktop testing turned on for the workspace. Ask your QA Wolf representative.
 - `@qawolf/flows` 0.4.0 or later in your flows. A Windows, Mac or Linux Electron flow that starts a build by its `id` needs 0.5.0.
 
-[Upload builds](/upload-builds) lists every other way to upload a build, including the Builds page, the CLI and Tester chat. The CLI needs 2.21.0 or later for an `.msi` or a `.zip`.
+[Upload builds](/upload-builds) lists every other way to upload a build, including the Builds page, the CLI and Tester chat. The CLI uploads a Linux `.deb` or `.rpm` from 2.14.0. No released CLI uploads an `.msi` or a Mac `.zip` yet.
 
 ## Set up the pipeline
 
@@ -275,7 +276,7 @@ Name the app by its app id. The call depends on the platform:
   </Tab>
 
   <Tab title="Windows">
-    Pass the app id of the `.msi`. The run installs the `.msi` on the Windows machine, then starts the program it installed:
+    Pass the app id of the `.msi`. This example sets the app id to `figma` at upload. The run installs the `.msi` on the Windows machine, then starts the program it installed:
 
     ```ts
     import { launch, startApp } from "@qawolf/flows/windows";
@@ -296,14 +297,14 @@ Name the app by its app id. The call depends on the platform:
     ```ts
     import { launch, startApp } from "@qawolf/flows/mac";
 
-    // An Electron app, driven with Playwright:
+    // An Electron app that allows remote debugging, driven with Playwright:
     const { page } = await launch({ app: { id: "com.example.desktop" } });
 
-    // Or a native app, driven with WebdriverIO:
+    // Or any app, driven with WebdriverIO:
     const driver = await startApp({ id: "com.example.desktop" });
     ```
 
-    See [Mac apps](/upload-builds#mac-apps).
+    `launch` drives the app through its remote debugging port, as on Windows. For an app that turns that port off, use `startApp`. See [Mac apps](/upload-builds#mac-apps).
   </Tab>
 
   <Tab title="Linux Electron">

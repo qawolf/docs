@@ -164,7 +164,7 @@ npx @qawolf/cli build upload app-release.apk \
   --commit-sha "$GIT_COMMIT"
 ```
 
-Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. For a Windows `.msi`, `--app-id` sets the app id. See [Windows apps](#windows-apps). Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
+Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. A Linux `.deb` or `.rpm` needs 2.14.0. No released CLI uploads a Windows `.msi` or a Mac `.zip` yet. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
 
 ### HTTP API
 
@@ -239,8 +239,8 @@ A Windows build is an `.msi` installer. QA Wolf reads its `ProductName` as the a
 
 - **Builds page** — fill in **App ID** after you choose the file.
 - **GitHub Actions** — the `app-id` input, from `qawolf/upload-build-action` v1.1.0.
-- **Node.js** — `appId` in `uploadBuild`, from `@qawolf/ci-sdk` 3.14.0.
-- **CLI** — `--app-id`.
+- **Node.js** — `appId` in `uploadBuild`, from `@qawolf/ci-sdk` 3.15.0.
+- **CLI** — `--app-id`, once a released CLI uploads an `.msi`.
 - **HTTP API** — `appId` in `build.create`.
 
 Other builds take the app id in the file, and QA Wolf refuses one you set.
@@ -341,7 +341,7 @@ A legacy upload puts a file in run inputs storage, and the flow reads its path f
     Add a build upload with one of the ways above, next to the legacy upload. On Fastlane, see "Moving from `upload_to_qawolf`" in the plugin's [README](https://github.com/qawolf/fastlane-plugin-qawolf#moving-from-upload_to_qawolf). If your pipeline zips the app, upload the `.apk`, `.aab` or `.ipa` inside the zip.
   </Step>
   <Step title="Change your flows">
-    Replace `launch()` with no `app`, and `app: { path }` or `app: { env }`, with `launch({ app: { id } })`. A flow that passes `app: { id }` installs the build and ignores `RUN_INPUT_PATH`.
+    Replace `launch()` with no `app`, and `app: { path }` or `app: { env }`, with `launch({ app: { id } })`. A flow that passes `app: { id }` installs the build and ignores `RUN_INPUT_PATH`. A Windows flow replaces `startApp(process.env.RUN_INPUT_PATH)` with `startApp({ id })`.
   </Step>
   <Step title="Remove the legacy upload">
     Once no mobile flow launches without `app`, remove the legacy upload from your pipeline. Then remove `RUN_INPUT_PATH` from the environment's variables and from your deployment reports. Only a mobile flow that calls `launch()` with no `app` reads it. A Windows flow that passes `RUN_INPUT_PATH` to `startApp()` still needs it.

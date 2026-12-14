@@ -177,7 +177,7 @@ The start fails if the app won't take that size. A baseline doesn't record the w
 
 Your pipeline uploads each `.msi` as a [build](/upload-builds#windows-apps) and reports it as a deployment. A loop then runs your Windows flows, and each run records which build it tested. [Build testing](/build-testing) walks through the pipeline, the loop and the flow.
 
-The flow starts the build by its app id:
+The flow starts the build by its app id. This example sets the app id to `figma` at upload:
 
 ```ts
 const app = await startApp({ id: "figma" });
@@ -195,7 +195,7 @@ A pipeline set up before builds can stay on [Legacy build uploads](/legacy-build
 const app = await startApp(process.env.RUN_INPUT_PATH ?? "app-staging.msi");
 ```
 
-To move to builds, see [Move from legacy uploads](/upload-builds#move-from-legacy-uploads).
+To move to builds, see [Move from legacy uploads](/upload-builds#move-from-legacy-uploads), and replace the `startApp()` call with `startApp({ id })`.
 
 ## Drive a Windows desktop from a coding agent
 
