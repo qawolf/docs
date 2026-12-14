@@ -48,7 +48,7 @@ A loop can start on any of these:
 - A request that's made or moves to a status
 
 <Tip>
-  You can narrow a loop to a repository, a branch, a service, or a deploy URL, each by name or by [pattern](/loops/reference#deployment-conditions), and a bug, blocker, or request loop by priority. Each mobile build your pipeline uploads counts as a deploy. See [Mobile build testing](/mobile-build-testing).
+  You can narrow a loop to a repository, a branch, a service, or a deploy URL, each by name or by [pattern](/loops/reference#deployment-conditions), and a bug, blocker, or request loop by priority. Each build your pipeline uploads and reports counts as a deploy. See [Build testing](/build-testing).
 </Tip>
 
 ### What a loop can do
@@ -112,7 +112,7 @@ The agent found no flow the change could affect, or judged the change low-risk. 
 - [Smart Smoke Suites](/smart-smoke-suites)
 - [PR testing](/deployment-testing/pr-testing)
 - [Fix bugs with your coding agent](/fix-bugs-with-your-coding-agent)
-- [Mobile build testing](/mobile-build-testing)
+- [Build testing](/build-testing)
 
 <Note>
   Older workspaces may still run [legacy triggers](/legacy-triggers/overview), which attach to a single environment. See [Migrate from legacy triggers](/loops/migrate-from-legacy-triggers) to move them.

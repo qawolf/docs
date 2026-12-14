@@ -566,7 +566,7 @@ console.log(result.build.id, result.build.appId, result.build.version);
 | `environment` | object | The environment whose runs install this build from now on, until a newer build of the same app and platform arrives. `{ id }`, or `{ name }` with the same `ephemeral` and `baseEphemeralEnvironment` options as `deployment.reportStatus`, which creates the environment when nothing matches. Omit it for a build that only the runs created with it install. |
 | `branch` | string | Shown with the build. |
 | `commitSha` | string | Shown with the build. |
-| `appId` | string | The app id of a Windows `.msi`. Defaults to its `ProductName`. QA Wolf refuses it for any other file. Requires 3.14.0. See [Windows apps](/upload-builds#windows-apps). |
+| `appId` | string | The app id of a Windows `.msi`. Defaults to its `ProductName`. QA Wolf refuses it for any other file. Requires 3.15.0. See [Windows apps](/upload-builds#windows-apps). |
 | `workspaceId` | string | Required with an organization or user API key. |
 
 ### Result
