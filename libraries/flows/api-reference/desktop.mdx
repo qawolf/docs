@@ -394,7 +394,7 @@ The VM's user is `qawolf`, so `C:\Users\qawolf\Desktop` is its desktop.
 
 ## Linux Electron
 
-`"Linux - Electron"` runs an Electron app on a Linux machine through Playwright. It can share a list with Mac and Windows targets, so one flow file tests the app on all three OSes. `app.linux.installed` names the app's executable.
+`"Linux - Electron"` runs an Electron app on a Linux machine through Playwright. It can share a list with Mac and Windows targets, so one flow file tests the app on all three OSes. `app.linux` takes `{ id }`, the package name of a `.deb` or `.rpm` you [uploaded as a build](/upload-builds#linux-electron-apps), or `{ installed }`, the app's executable. `{ id }` requires `@qawolf/flows` 0.5.0.
 
 Example:
 
