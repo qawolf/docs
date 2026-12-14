@@ -689,7 +689,7 @@ Manages app builds. See [Upload builds](/upload-builds). The other `build` comma
 
 ### `build upload <file>`
 
-Uploads an Android `.apk` or `.aab`, an iOS `.ipa`, or a Windows `.msi`, of up to 1 GB by default, and creates a build from it. Requires CLI 2.8.0 or later.
+Uploads an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, or a `.zip` of a Mac `.app`, of up to 1 GB by default, and creates a build from it. Requires CLI 2.8.0 or later, and 2.21.0 or later for an `.msi` or a `.zip`.
 
 Examples:
 
@@ -707,7 +707,7 @@ Options:
 - `--environment-base-ephemeral-environment <name>` — with `--environment-ephemeral`, the environment a created ephemeral environment copies from.
 - `--branch <branch>` — the branch the build came from.
 - `--commit-sha <sha>` — the commit the build came from.
-- `--app-id <id>` — the app id of a Windows `.msi`. Defaults to its `ProductName`. See [Windows apps](/upload-builds#windows-apps).
+- `--app-id <id>` — the app id of a Windows `.msi`. Defaults to its `ProductName`. Requires CLI 2.21.0 or later. See [Windows apps](/upload-builds#windows-apps).
 - `--workspace-id <id>` — the workspace to upload into. Required with an organization or user API key.
 
 Without an environment option, only the runs created with the build install it.
