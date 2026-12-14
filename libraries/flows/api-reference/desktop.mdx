@@ -296,6 +296,8 @@ type StartAppOptions = string | WindowsCapabilities;
 
 A string is shorthand for `{ "appium:app": string }`. With no argument, the session covers the whole desktop.
 
+To start an `.msi` you uploaded as a build, pass its app id as `id`, as in `startApp({ id: "figma" })`. The run installs the build, then starts the program it installed. See [Windows apps](/upload-builds#windows-apps).
+
 Example:
 
 ```ts

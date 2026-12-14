@@ -7,7 +7,7 @@ sidebarTitle: "Upload a Build (Legacy)"
 `GET https://app.qawolf.com/api/v0/run-inputs-executables-signed-urls`
 
 <Warning>
-  Deprecated for Android and iOS builds. Upload them as [builds](/upload-builds) instead, so every run records which build it tested. See [Move from legacy uploads](/upload-builds#move-from-legacy-uploads). This endpoint keeps working, and it is still the way to upload Windows app files. A zipped app that is not an `.ipa` also stays on this path for now.
+  Deprecated for Android and iOS builds. Upload them as [builds](/upload-builds) instead, so every run records which build it tested. See [Move from legacy uploads](/upload-builds#move-from-legacy-uploads). This endpoint keeps working, and it is still the way to upload Windows app files other than an `.msi`. Upload an `.msi` as a [build](/upload-builds#windows-apps). A zipped app that is not an `.ipa` also stays on this path for now.
 </Warning>
 
 For Windows app files from Node.js, use [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference) instead of calling this endpoint directly.
