@@ -139,7 +139,7 @@ Example:
 }
 ```
 
-From a Node.js pipeline, `deployment.collectDeployChanges` in `@qawolf/ci-sdk` builds this value from your git history. See [Sending changes from your CI](/smart-smoke-suites#sending-changes-from-your-ci).
+From a Node.js pipeline, `deployment.collectDeployChanges` in `@qawolf/ci-sdk` builds this value from your git history. From any other pipeline with Node.js on the runner, the `collect-changes` command in `@qawolf/ci-sdk` 3.13.0 or later prints it as JSON. See [Sending changes from your CI](/smart-smoke-suites#sending-changes-from-your-ci).
 
 ## When a report starts a run
 

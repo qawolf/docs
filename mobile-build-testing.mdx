@@ -45,7 +45,7 @@ QA Wolf runs flows against a real build of your app: an `.apk` or `.aab` for And
     The plugin is not published to RubyGems, so point the `Gemfile` at the repository and pin a tag.
 
     ```ruby
-    gem "fastlane-plugin-qawolf", git: "https://github.com/qawolf/fastlane-plugin-qawolf", tag: "1.2.0"
+    gem "fastlane-plugin-qawolf", git: "https://github.com/qawolf/fastlane-plugin-qawolf", tag: "1.4.0"
     ```
 
     Run `fastlane install_plugins`, then add both actions to the lane that builds your app. `upload_build_to_qawolf` uploads the file that `gradle` or `build_app` built. `notify_deploy_qawolf` reports the deployment with every build the lane uploaded.
@@ -88,6 +88,8 @@ QA Wolf runs flows against a real build of your app: an `.apk` or `.aab` for And
     </Warning>
 
     The plugin's [README](https://github.com/qawolf/fastlane-plugin-qawolf#builds) lists every option, including pull request environments.
+
+    To let a [Smart Smoke Suite](/smart-smoke-suites) choose the flows from what the build changed, pass `changes` to `notify_deploy_qawolf`. It needs the plugin 1.4.0 or later, and Node.js 24.14.1 or later on the runner. See [With Fastlane](/smart-smoke-suites#with-fastlane).
   </Tab>
 
   <Tab title="GitHub Actions">

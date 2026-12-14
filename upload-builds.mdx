@@ -91,7 +91,7 @@ To test a pull request in its own ephemeral environment, set `environment` to a 
 Use the [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf) 1.2.0 or later. The plugin is not published to RubyGems. Point the `Gemfile` at the repository and pin a tag:
 
 ```ruby
-gem "fastlane-plugin-qawolf", git: "https://github.com/qawolf/fastlane-plugin-qawolf", tag: "1.2.0"
+gem "fastlane-plugin-qawolf", git: "https://github.com/qawolf/fastlane-plugin-qawolf", tag: "1.4.0"
 ```
 
 `upload_build_to_qawolf` uploads the file that `gradle` or `build_app` built earlier in the lane. `notify_deploy_qawolf` reports every build the lane uploaded, so you do not pass the build id:
