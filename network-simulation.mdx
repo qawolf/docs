@@ -69,7 +69,7 @@ const cleanup = await device.simulateNetworkCondition(device.NETWORK_3G);
 
 const status = await device.getNetworkCondition();
 // status.enabled === true
-// status.config reflects NETWORK_3G's bandwidthKbps, latencyMs, jitterMs, packetLossPercent
+// status.config reflects NETWORK_3G's bandwidthKbps, latencyMs, packetLossPercent
 
 await cleanup();
 ```
