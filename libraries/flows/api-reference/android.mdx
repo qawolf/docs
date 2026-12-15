@@ -136,7 +136,7 @@ QA Wolf can also set aside real phones for your workspace alone. See [Shared and
 
 ### Device controls on real phones
 
-On a real phone, only [`device.adb(...)`](/libraries/flows/api-reference/android-device-reference#adb) works. The other `device` methods drive the emulator, and [Android Device Controls](/libraries/flows/api-reference/android-device-reference) marks each of them **Emulator only**.
+On a real phone, only [`device.simulateNetworkCondition(...)`](/libraries/flows/api-reference/android-device-reference#simulatenetworkcondition), [`device.getNetworkCondition()`](/libraries/flows/api-reference/android-device-reference#getnetworkcondition), and [`device.adb(...)`](/libraries/flows/api-reference/android-device-reference#adb) work. The other `device` methods drive the emulator, and [Android Device Controls](/libraries/flows/api-reference/android-device-reference) marks each of them **Emulator only**.
 
 ### App builds for real phones
 
@@ -208,8 +208,16 @@ type LaunchOptions = {
   waitForIdleTimeout?: number;
   browserName?: string;
   capabilities?: Record<string, unknown>;
+  network?: {
+    capture?: boolean;
+    passThrough?: string[];
+    redact?: boolean;
+    tunnel?: { type: "direct" };
+  };
 };
 ```
+
+`network.tunnel` lets the flow [simulate a network condition](/android-network-simulation). If the tunnel can't start, the launch fails. `network.capture`, `network.passThrough`, and `network.redact` control [network logs](/android-network-logs), which work on emulators only.
 
 Example:
 
@@ -234,6 +242,7 @@ The implementation applies these defaults:
 - when `app` is omitted, launch falls back to the runner-provided executable input path and then to installed-app startup through `appPackage`
 - `autoGrantPermissions` defaults to `true`
 - `noReset` defaults to `false`
+- `network.capture` defaults to `false`, and `network.redact` to `true`
 
 Example:
 
@@ -405,7 +414,7 @@ export default flow(
 
 ## `device`
 
-`device` is a runtime proxy over the Android emulator API. Use it for device-level operations — such as setting location, simulating sensors, or managing device state — that sit outside app UI interactions. Use `driver` for interacting with the app itself. See [Android Device Controls](/libraries/flows/api-reference/android-device-reference) for the full method list. On a real phone, only `device.adb(...)` works.
+`device` is a runtime proxy over the Android device API. Use it for device-level operations — such as setting location, simulating network conditions, or managing device state — that sit outside app UI interactions. Use `driver` for interacting with the app itself. See [Android Device Controls](/libraries/flows/api-reference/android-device-reference) for the full method list and for the methods that work on a real phone.
 
 ## `expect`
 

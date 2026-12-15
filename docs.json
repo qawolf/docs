@@ -833,12 +833,14 @@
               {
                 "group": "Network Simulation",
                 "pages": [
+                  "android-network-simulation",
                   "network-simulation"
                 ]
               },
               {
                 "group": "Network Logs",
                 "pages": [
+                  "android-network-logs",
                   "ios-network-logs"
                 ]
               },

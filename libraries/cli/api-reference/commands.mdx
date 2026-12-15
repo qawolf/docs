@@ -678,7 +678,7 @@ Options:
 - `--start-timestamp <iso>`, `--end-timestamp <iso>` — with `--log`, the time window, as ISO 8601 timestamps.
 - `--source <source>` — with `--log`, the log source: `qawolfTraceCollection` or `serverConsole`.
 - `--method <method>`, `--status <code>`, `--url-contains <text>` — with `--network`, filter by HTTP method, HTTP status, or URL substring.
-- `--failed` — with `--network`, only failed requests: in a trace, those with no response, an HTTP status of 400 or more, or an error, and in an iOS network log, those with a failure reason.
+- `--failed` — with `--network`, only failed requests: in a trace, those with no response, an HTTP status of 400 or more, or an error, and in an iOS or Android network log, those with a failure reason.
 - `--format <format>` — `text` or `html`. `html` works only with `--snapshot`. Default: `text`.
 - `--output-file <path>` — write the screenshot, or the HTML of a `--format html` snapshot, to this file. Refuses to overwrite an existing file.
 
