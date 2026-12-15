@@ -543,7 +543,7 @@ Asks the QA Wolf AI for work and follows what it does. Requires authentication.
 
 ### `agent send <message>`
 
-Asks the QA Wolf AI to do a piece of work, such as covering a journey or fixing a broken flow. Opens a new session unless `--session` names one, and prints the session's ID and URL. Remembers the session, so a later `agent get` in the same directory needs no ID.
+Asks the QA Wolf AI to do a piece of work, such as covering a journey or fixing a broken flow. Opens a new session unless `--session` names one, and prints the session's ID and URL. Pass that ID to `agent get` to read the session later.
 
 With `--follow`, the command prints each reply as it arrives and exits when the session settles: `0` when it completed, `1` when it failed or was cancelled, and `6` at `--timeout`. In `--json` or `--agent` mode, a follow ends with one line holding the whole session, the same object a plain `agent get` prints.
 
@@ -570,13 +570,12 @@ Options:
 
 ### `agent get [session]`
 
-Reads what the QA Wolf AI has said in a session, and whether it's still working. Targets the session you name, then `QAWOLF_SESSION_ID`, then the session `agent send` last sent to from the current directory. With `--follow`, it reports and exits the way `agent send --follow` does.
+Reads what the QA Wolf AI has said in a session, and whether it's still working. Name the session, or set `QAWOLF_SESSION_ID`. Without either, the command fails. With `--follow`, it reports and exits the way `agent send --follow` does.
 
 Examples:
 
 ```bash
-qawolf agent get
-qawolf agent get --follow
+qawolf agent get <session-id>
 qawolf agent get <session-id> --follow
 qawolf --json agent get --sessions <session-id> <session-id> --follow --timeout 120
 ```
