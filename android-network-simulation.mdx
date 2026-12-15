@@ -1,0 +1,98 @@
+---
+title: "Network simulation (Android)"
+description: "Simulate slow, unreliable, or offline networks on Android emulators and real phones to test how your app handles them."
+sidebarTitle: "Android"
+keywords: ["network throttling", "bandwidth limit", "slow network", "airplane mode"]
+---
+
+A network condition applies to the app under test only, or to Chrome when the flow launches Chrome. It works the same way on emulators and on [real phones](/libraries/flows/api-reference/android#real-phones).
+
+## Slow the network down
+
+Launch the app with `network: { tunnel: { type: "direct" } }`, then call `device.simulateNetworkCondition()`. Without that launch option, the call throws.
+
+Example:
+
+```ts
+import { device, flow, launch } from "@qawolf/flows/android";
+
+export default flow(
+  "Load the feed on 3G",
+  "Android - Any Phone (Latest | Emulator)",
+  async () => {
+    const { driver } = await launch({
+      app: { env: "ANDROID_APP" },
+      network: { tunnel: { type: "direct" } },
+    });
+
+    const restoreNetwork = await device.simulateNetworkCondition(
+      device.NETWORK_3G,
+    );
+
+    // ... verify spinners, timeouts, and retries ...
+
+    await restoreNetwork();
+  },
+);
+```
+
+QA Wolf has presets from 2G to 5G, plus satellite, congested Wi-Fi, and a very bad network. See [`simulateNetworkCondition`](/libraries/flows/api-reference/android-device-reference#simulatenetworkcondition) for their values.
+
+<Warning>
+  Set the condition after the launch, because every launch clears it. Set it before the step you want to slow down: the bandwidth limit applies only to connections that open after the call, so a connection that is already open keeps its full speed.
+</Warning>
+
+## Take the app offline
+
+`device.NETWORK_OFFLINE` cuts the app off from the internet.
+
+Example:
+
+```ts
+const restoreNetwork = await device.simulateNetworkCondition(
+  device.NETWORK_OFFLINE,
+);
+
+// ... verify the offline error, cached content, and retry button ...
+
+await restoreNetwork();
+```
+
+Android still reports the network as connected. An app that shows its offline state when a request fails shows it here, but an app that only reads Android's connectivity status doesn't.
+
+New connections fail at once. The lookup of a host name the app hasn't resolved yet can take about 30 seconds to fail, so give the offline assertion a longer timeout.
+
+## Set a custom condition
+
+Every field is optional, and only the fields you set apply.
+
+Example:
+
+```ts
+const restoreNetwork = await device.simulateNetworkCondition({
+  bandwidthKbps: 5000,
+  latencyMs: 600,
+  packetLossPercent: 1,
+});
+```
+
+- **`bandwidthKbps`** — limit for uploads and downloads, on TCP traffic only.
+- **`latencyMs`** — delay added to the traffic the app sends.
+- **`packetLossPercent`** — share of the sent packets that are lost, from `0` to `100`. `100` takes the app offline.
+- **`jitterMs`** — random variation of the delay. Needs a `latencyMs` above `0`. Jitter reorders packets, so uploads run far below `bandwidthKbps`.
+
+## Check the current condition
+
+Example:
+
+```ts
+const status = await device.getNetworkCondition();
+// status.enabled is true while a condition applies
+// status.config holds its bandwidthKbps, latencyMs, and packetLossPercent
+```
+
+## Full sample test
+
+import Sample from '/snippets/flows/android-simulation.mdx';
+
+<Sample />

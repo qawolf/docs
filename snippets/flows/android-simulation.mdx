@@ -1,0 +1,46 @@
+```ts
+import { device, expect, flow, launch } from "@qawolf/flows/android";
+
+const launchChrome = () =>
+  launch({ browserName: "chrome", network: { tunnel: { type: "direct" } } });
+
+type Driver = Awaited<ReturnType<typeof launch>>["driver"];
+
+/** Opens fast.com, waits for the final result, and returns it in Mbps. */
+async function measureSpeedInMbps(driver: Driver): Promise<number> {
+  await driver.setTimeout({ pageLoad: 120_000 });
+  await driver.url("https://fast.com");
+
+  // fast.com adds the class "succeeded" when the number is final
+  await driver.$("#speed-value.succeeded").waitForExist({ timeout: 180_000 });
+  const value = Number(await driver.$("#speed-value").getText());
+  const unit = await driver.$("#speed-units").getText();
+
+  const mbpsPerUnit: Record<string, number> = { Gbps: 1000, Kbps: 0.001, Mbps: 1 };
+  const factor = mbpsPerUnit[unit];
+  if (factor === undefined) throw new Error(`Unknown fast.com unit: ${unit}`);
+  return value * factor;
+}
+
+export default flow(
+  "Android Network Simulation with fast.com",
+  "Android - Google Pixel 9 (Android 16 | Emulator)",
+  async ({ test }) => {
+    await test("Normal network is fast", async () => {
+      const { driver } = await launchChrome();
+
+      expect(await measureSpeedInMbps(driver)).toBeGreaterThan(2);
+    });
+
+    await test("2G network is slow", async () => {
+      const { driver } = await launchChrome();
+      const restoreNetwork = await device.simulateNetworkCondition(
+        device.NETWORK_2G_EDGE,
+      );
+
+      expect(await measureSpeedInMbps(driver)).toBeLessThan(0.5);
+      await restoreNetwork();
+    });
+  },
+);
+```
