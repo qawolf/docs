@@ -1,20 +1,161 @@
 ---
 title: "Use files in flows"
 sidebarTitle: "Use Files in Flows"
-description: "Upload files to team storage and use them in your flows — test data, images, audio, and anything else a flow reads at runtime."
+description: "Upload files to team storage, manage them, and use them in your flows: test data, images, audio, PDFs, and anything else a flow reads at runtime."
+keywords: "team storage, TEAM_STORAGE_DIR, Storage page, file upload, fixtures, test data, file.list, file.delete, file.requestUpload, qawolf file upload"
 ---
 
-Uploaded files are available to every flow in the workspace as `process.env.TEAM_STORAGE_DIR`.
+Flows read files from team storage: test data, images, audio, PDFs, browser extensions, and anything else a flow needs at runtime. Every flow in the workspace reads them from `process.env.TEAM_STORAGE_DIR`.
 
-Uploading needs your `QAWOLF_API_KEY`, available under **Workspace Settings → Integrations → API Access**.
+You can manage team storage in four ways:
+
+- **The Storage page** — browse, upload, download, and delete files in QA Wolf.
+- **The QA Wolf MCP** — ask your coding agent to upload, list, or delete files.
+- **The CLI** — `qawolf file upload`, `qawolf file list`, and `qawolf file delete`.
+- **The API** — the `file` operations, for scripts and CI.
 
 <Note>
-  To upload an app build rather than a file a flow reads, see [Upload builds](/upload-builds) or, for a Windows installer, [Testing Windows desktop apps](/windows-desktop#test-every-new-build-from-ci). Builds go to separate storage and are referenced differently.
+  To upload an app build, see [Upload builds](/upload-builds) or, for a Windows installer, [Testing Windows desktop apps](/windows-desktop#test-every-new-build-from-ci). Builds go to separate storage and are referenced differently.
 </Note>
+
+## How team storage is organized
+
+- Every file has a path, such as `audio/voice.wav`. A flow reads it at `${process.env.TEAM_STORAGE_DIR}/audio/voice.wav`.
+- A folder is part of a file's path. A folder exists only while it holds a file, so there are no empty folders.
+- An upload to a path that already has a file replaces that file. Flows that read the path get the new file, and the old one is gone.
+- There is no rename or move. Upload the file to the new path, then delete the old one.
+- A delete can't be undone. Flows that read a deleted file fail.
+
+### Path rules
+
+A path you upload to:
+
+- Has at most 200 characters, folders included.
+- Doesn't start or end with `/`, and has no empty folder name, such as `audio//voice.wav`.
+- Has no `.` or `..` folder.
+- Has no folder or file name that starts or ends with a space.
+- Has no backslash, control character, backtick, or any of `"`, `'`, `$`, `;`, `|`, `&`, `<`, `>`.
+
+Spaces inside a name and non-ASCII characters are fine.
+
+### Reserved folders
+
+QA Wolf keeps its own data in these top-level folders:
+
+- `_ai_`
+- `_mediaEdits_`
+- `_recordingEdits_`
+- `_runnerRecordings_`
+- `_screenshots_`
+- `_sessionRunArtifacts_`
+- `feature-map`
+- `loops`
+
+The Storage page, the QA Wolf MCP, the CLI, and the API don't list these folders, and refuse to upload to or delete from them. A folder with a similar name, such as `_fixtures_` or `loops-data`, is yours.
+
+QA Wolf also writes to two folders that you can see and manage:
+
+- **`uploads/`** — files sent to QA Wolf's AI, such as attachments to bug reports, coverage requests, and chat.
+- **`mcp-downloads/`** — attachments the AI fetched from your connected tools, such as Jira.
+
+QA Wolf's AI uploads only to `uploads/`, and doesn't delete files.
+
+## Manage files on the Storage page
+
+Open **Workspace Settings → Storage**. Every member of the workspace can use this page. It lists every file in team storage, folders first.
+
+- Click a folder to open it. A folder shows the total size and number of the files in it.
+- Type in **Search files** to find files by any part of their path.
+- Click **Copy path** on a file to copy the line a flow uses to read it, such as `` `${process.env.TEAM_STORAGE_DIR}/audio/voice.wav` ``.
+- Click **Download** on a file to save it. To download several files, select them and click **Download** in the selection bar.
+
+### Upload files on the Storage page
+
+<Steps>
+  <Step>
+    Click **Upload**, or drop files anywhere on the page.
+  </Step>
+  <Step>
+    Drop files or folders into the dialog, or click **Choose files** or **Choose a folder**. A folder keeps its structure.
+  </Step>
+  <Step>
+    In **Folder**, pick an existing folder or type a new one. Leave it empty to upload to the top of team storage.
+  </Step>
+  <Step>
+    Click **Upload**, or **Upload N files** for several files. A file marked "Replaces the file at this path" replaces the file already there.
+  </Step>
+</Steps>
+
+### Delete files on the Storage page
+
+Click **Delete** on a file or a folder, or select several and click **Delete** in the selection bar. Then confirm. A folder delete deletes every file in the folder, also the files a search hides.
+
+<Warning>
+  A delete can't be undone. Flows that read a deleted file fail.
+</Warning>
 
 ## Upload a file
 
-Team storage accepts any file type. Upload happens in two steps: request a signed URL, then send the file to it.
+Upload a file from your coding agent, the CLI, or the API. All three use the [path rules](#path-rules) above, and an upload to an existing path replaces the file.
+
+### Upload with your coding agent
+
+With the [QA Wolf MCP](/qawolf-mcp) connected, ask your agent to upload the file and name the path you want, such as "Upload `voice.wav` to `audio/voice.wav` in team storage." The agent calls `file_requestUpload` and then sends the file from your shell with `curl`. See [Team storage tools](/qawolf-mcp#team-storage-tools).
+
+### Upload with the CLI
+
+`qawolf file upload` uploads files or folders in one step. It needs `@qawolf/cli` 2.25.0 or later.
+
+Examples:
+
+```bash
+qawolf file upload journeys.csv
+qawolf file upload voice.wav --folder audio
+qawolf file upload fixtures
+```
+
+A file keeps its name. A folder keeps its name and the paths of the files in it: `fixtures/a/b.csv` goes to `fixtures/a/b.csv`, or to `q3/fixtures/a/b.csv` with `--folder q3`. See [`file upload`](/libraries/cli/api-reference/commands#file-upload) for every option.
+
+### Upload with the API
+
+The `file` operations use your `QAWOLF_API_KEY`. See [Authentication](/rest-overview#authentication) for the kinds of API key.
+
+<Steps>
+  <Step title="Request an upload URL">
+    ```bash
+    curl -X POST "https://app.qawolf.com/api/trpc/public.file.requestUpload" \
+      -H "Authorization: Bearer $QAWOLF_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"json": {"filePath": "audio/voice.wav"}}'
+    ```
+
+    The reply carries `uploadUrl`, `contentType`, `filePath`, and `expiresAt` under `result.data.json`. The URL works for 15 minutes.
+  </Step>
+
+  <Step title="Upload the file">
+    ```bash
+    curl -X PUT \
+      -H "Content-Type: application/octet-stream" \
+      --upload-file voice.wav \
+      "$UPLOAD_URL"
+    ```
+
+    Set `$UPLOAD_URL` to the `uploadUrl` from the reply. Send its `contentType` as the `Content-Type` header: the URL refuses any other value.
+  </Step>
+</Steps>
+
+`file.requestUpload` takes exactly one of these fields:
+
+| Field | Description |
+| --- | --- |
+| `filePath` | The file's full path in team storage, such as `audio/voice.wav`. |
+| `fileName` | A name under `uploads/`. `journeys.csv` goes to `uploads/journeys.csv`. |
+
+With an organization or user API key, also pass `workspaceId`. See [Which workspace a request acts on](/rest-overview#which-workspace-a-request-acts-on).
+
+### Legacy: the v0 endpoint
+
+`/api/v0/team-storage-signed-url` is the legacy way to upload. Use `file.requestUpload` for new scripts.
 
 <Steps>
   <Step title="Generate a signed URL">
@@ -23,7 +164,7 @@ Team storage accepts any file type. Upload happens in two steps: request a signe
       -H "Authorization: Bearer $QAWOLF_API_KEY"
     ```
 
-    Returns a `signedUrl` for the next step, plus `fileLocation` and `interactiveRunFileLocation` — the paths you'll use to reference the file afterward.
+    Returns a `signedUrl` for the next step, plus `fileLocation` and `interactiveRunFileLocation`: the paths you use to reference the file afterward.
   </Step>
 
   <Step title="Upload the file">
@@ -35,6 +176,78 @@ Team storage accepts any file type. Upload happens in two steps: request a signe
     ```
   </Step>
 </Steps>
+
+## List, download, and delete files
+
+Your coding agent does these with the [team storage tools](/qawolf-mcp#team-storage-tools). The CLI and the API work as below.
+
+### With the CLI
+
+Examples:
+
+```bash
+qawolf file list --folder audio
+qawolf file delete --file-paths audio/old.wav audio/older.wav
+qawolf file delete --folder audio
+```
+
+`file list` prints one page of up to 1000 files. When the reply has `nextCursor`, pass it as `--cursor` to get the next page. `file delete` deletes without a prompt. See [`file`](/libraries/cli/api-reference/commands#file) for every option.
+
+### With the API
+
+`file.list` and `file.requestDownload` are `GET` requests that carry their input in the `input` query parameter. `file.delete` is a `POST` with a JSON body. Each reply carries its result under `result.data.json`.
+
+List the files in a folder:
+
+```bash
+curl -G "https://app.qawolf.com/api/trpc/public.file.list" \
+  -H "Authorization: Bearer $QAWOLF_API_KEY" \
+  --data-urlencode 'input={"json": {"folder": "audio"}}'
+```
+
+Returns `files`, each with `filePath`, `size` in bytes, and `updatedAt`, sorted by path. Without `folder`, it lists all of team storage. A page holds up to 1000 files, set by `limit`. When the reply has `nextCursor`, send it as `cursor` to get the next page.
+
+Download a file:
+
+<Steps>
+  <Step title="Request a download URL">
+    ```bash
+    curl -G "https://app.qawolf.com/api/trpc/public.file.requestDownload" \
+      -H "Authorization: Bearer $QAWOLF_API_KEY" \
+      --data-urlencode 'input={"json": {"filePath": "audio/voice.wav"}}'
+    ```
+
+    Returns a `readUrl` that works for 15 minutes. Returns a `404` when there is no file at the path.
+  </Step>
+
+  <Step title="Download the file">
+    ```bash
+    curl -o voice.wav "$READ_URL"
+    ```
+
+    Set `$READ_URL` to the `readUrl` from the reply.
+  </Step>
+</Steps>
+
+Delete files by path, or a whole folder:
+
+```bash
+curl -X POST "https://app.qawolf.com/api/trpc/public.file.delete" \
+  -H "Authorization: Bearer $QAWOLF_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"json": {"filePaths": ["audio/old.wav", "audio/older.wav"]}}'
+```
+
+`file.delete` takes exactly one of these fields:
+
+| Field | Description |
+| --- | --- |
+| `filePaths` | Up to 100 file paths, as `file.list` returns them. A path with no file counts as deleted. |
+| `folder` | A folder to delete with every file in it, such as `audio`. Deletes up to 1000 files per call. |
+
+Returns `deletedCount` and `more`. When `more` is `true`, the folder still has files: send the same request again until `more` is `false`.
+
+With an organization or user API key, also pass `workspaceId` to each operation.
 
 ## Use an uploaded file in a flow
 
