@@ -142,6 +142,89 @@ Options:
 - `--out <path>` — destination directory. Defaults to `.qawolf/<env_id>/`.
 - `--yes` — overwrite locally-modified files without prompting. Default: `false`.
 
+## `file`
+
+Uploads, lists, and deletes the files flows read from team storage at `process.env.TEAM_STORAGE_DIR`. Needs `@qawolf/cli` 2.25.0 or later. For paths, reserved folders, and the other ways to manage these files, see [Use files in flows](/use-files-in-flows).
+
+Every `file` command takes `--workspace-id <id>`: the workspace to act on. It is required with an organization or user API key.
+
+### `file upload`
+
+Uploads files or folders into team storage in one step: `qawolf file upload <paths...>`. A file keeps its name. A folder keeps its name and the paths of the files in it, and the CLI uploads every file under it. A file already at the same path is replaced.
+
+Examples:
+
+```bash
+qawolf file upload journeys.csv
+qawolf file upload voice.wav --folder audio
+qawolf file upload fixtures
+qawolf file upload fixtures/* --folder q3
+```
+
+Options:
+
+- `--folder <folder>` — the team storage folder to upload into, such as `audio` or `uploads/q3`. Default: the top of team storage.
+
+The CLI checks every path before it uploads anything. If an upload fails, the CLI starts no new uploads and reports how many files it uploaded. Run the same command again: it replaces the files already uploaded.
+
+With `--json`, prints `{"files": [{"filePath": "...", "size": 123}]}`.
+
+### `file list`
+
+Lists the files in team storage, sorted by path: each file's `filePath`, `size` in bytes, and `updatedAt`. Leaves out [reserved folders](/use-files-in-flows#reserved-folders).
+
+Examples:
+
+```bash
+qawolf file list
+qawolf file list --folder audio
+qawolf file list --cursor "$NEXT_CURSOR"
+```
+
+Options:
+
+- `--folder <value>` — only list files under this folder, such as `audio` or `uploads/q3`. Default: all of team storage.
+- `--limit <value>` — the most files per page. From `1` to `1000`. Default: `1000`.
+- `--cursor <value>` — the `nextCursor` from the previous page. When the output has `nextCursor`, run the command again with it to get the next page.
+
+### `file delete`
+
+Deletes files from team storage by path, or a whole folder. Pass exactly one of `--file-paths` and `--folder`.
+
+Examples:
+
+```bash
+qawolf file delete --file-paths audio/old.wav audio/older.wav
+qawolf file delete --folder audio
+```
+
+Options:
+
+- `--file-paths <values...>` — up to 100 file paths, as `file list` prints them. A path with no file counts as deleted.
+- `--folder <value>` — a folder to delete with every file in it. Deletes up to 1000 files per call.
+
+Prints `deletedCount` and `more`. When `more` is `true`, the folder still has files: run the same command again until `more` is `false`.
+
+<Warning>
+  `file delete` deletes without a prompt, and a delete can't be undone. Flows that read a deleted file fail.
+</Warning>
+
+### `file requestUpload` and `file requestDownload`
+
+Return a signed URL for one file, valid for 15 minutes. Use them when another tool sends or fetches the bytes. `file upload` covers most uploads.
+
+Examples:
+
+```bash
+qawolf file requestUpload --file-path audio/voice.wav
+qawolf file requestDownload --file-path audio/voice.wav
+```
+
+Options:
+
+- `--file-path <value>` — the file's full path in team storage.
+- `--file-name <value>` — `requestUpload` only: a name under `uploads/`, in place of `--file-path`.
+
 ## `install`
 
 Installs every runtime dependency the project's flows need. With a `[pattern]` argument, it installs only the dependencies for the matching flows.

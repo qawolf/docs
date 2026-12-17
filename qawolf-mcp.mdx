@@ -49,6 +49,29 @@ Your agent can open a cloud browser, or an Android, iOS, Windows, or Mac device,
 
 Your agent signs in to QA Wolf as you, and calls QA Wolf's tools on your behalf. Work that needs QA Wolf's AI, such as creating or repairing a flow, runs in a QA Wolf session. Your agent shares the session's link, and reports its progress, any question it asks, and the result. Everything your agent does through the MCP shows up in your QA Wolf workspace.
 
+## Team storage tools
+
+These tools manage the files your flows read from team storage, such as audio, images, and PDFs. For paths and reserved folders, see [Use files in flows](/use-files-in-flows).
+
+| Tool | Description |
+| --- | --- |
+| `file_list` | Lists files with their path, size, and upload time, sorted by path. Takes an optional `folder`. Leaves out [reserved folders](/use-files-in-flows#reserved-folders). |
+| `file_requestUpload` | Returns a URL to upload one file to `filePath`, or to `uploads/<fileName>`. An upload to an existing path replaces the file. |
+| `file_requestDownload` | Returns a URL to download one file. |
+| `file_delete` | Deletes up to 100 files by path, or a whole folder. A delete can't be undone. |
+
+The agent sends and fetches the file itself from your shell with `curl`. The URLs work for 15 minutes.
+
+Examples:
+
+- "Upload `voice.wav` to `audio/voice.wav` in team storage."
+- "List the files in the `fixtures` folder in team storage."
+- "Delete `audio/old.wav` from team storage."
+
+<Warning>
+  Flows that read a deleted file fail. Check the paths before you let the agent delete them.
+</Warning>
+
 ## FAQ
 
 ### How are secrets handled?
