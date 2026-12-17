@@ -142,6 +142,8 @@ On a real phone, only [`device.simulateNetworkCondition(...)`](/libraries/flows/
 
 Real phones use the `arm64-v8a` architecture. Include `arm64-v8a` native libraries in any build you run on them: an APK that ships native libraries only for `x86_64` doesn't install.
 
+With [network logs](/android-network-logs), QA Wolf decrypts your app's HTTPS only when the app trusts user certificates. See [Decrypt HTTPS on real phones](/android-network-logs#decrypt-https-on-real-phones).
+
 ## `flow(...)`
 
 Use `flow(...)` for Android authoring.
@@ -210,6 +212,7 @@ type LaunchOptions = {
   capabilities?: Record<string, unknown>;
   network?: {
     capture?: boolean;
+    injectCaTrust?: boolean;
     passThrough?: string[];
     redact?: boolean;
     tunnel?: { type: "direct" };
@@ -217,7 +220,7 @@ type LaunchOptions = {
 };
 ```
 
-`network.tunnel` lets the flow [simulate a network condition](/android-network-simulation). If the tunnel can't start, the launch fails. `network.capture`, `network.passThrough`, and `network.redact` control [network logs](/android-network-logs), which work on emulators only.
+`network.tunnel` lets the flow [simulate a network condition](/android-network-simulation). If the tunnel can't start, the launch fails. `network.capture`, `network.injectCaTrust`, `network.passThrough`, and `network.redact` control [network logs](/android-network-logs).
 
 Example:
 
@@ -242,7 +245,7 @@ The implementation applies these defaults:
 - when `app` is omitted, launch falls back to the runner-provided executable input path and then to installed-app startup through `appPackage`
 - `autoGrantPermissions` defaults to `true`
 - `noReset` defaults to `false`
-- `network.capture` defaults to `false`, and `network.redact` to `true`
+- `network.capture` and `network.injectCaTrust` default to `false`, and `network.redact` to `true`
 
 Example:
 
