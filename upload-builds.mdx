@@ -164,7 +164,7 @@ npx @qawolf/cli build upload app-release.apk \
   --commit-sha "$GIT_COMMIT"
 ```
 
-Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. A Linux `.deb` or `.rpm` needs 2.14.0. No released CLI uploads a Windows `.msi` or a Mac `.zip` yet. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
+Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. A Linux `.deb` or `.rpm` needs 2.14.0. A Windows `.msi` or a Mac `.zip` needs 2.23.0. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
 
 ### HTTP API
 
@@ -240,7 +240,7 @@ A Windows build is an `.msi` installer. QA Wolf reads its `ProductName` as the a
 - **Builds page** — fill in **App ID** after you choose the file.
 - **GitHub Actions** — the `app-id` input, from `qawolf/upload-build-action` v1.1.0.
 - **Node.js** — `appId` in `uploadBuild`, from `@qawolf/ci-sdk` 3.15.0.
-- **CLI** — `--app-id`, once a released CLI uploads an `.msi`.
+- **CLI** — `--app-id`, from CLI 2.23.0.
 - **HTTP API** — `appId` in `build.create`.
 
 Other builds take the app id in the file, and QA Wolf refuses one you set.
