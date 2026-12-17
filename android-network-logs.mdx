@@ -1,16 +1,13 @@
 ---
 title: "Network logs (Android)"
-description: "Record the network requests of the app under test in Android emulator flows, then read them in the Network tab, as a HAR file, or through the API."
+description: "Record the network requests of the app under test in Android flows, then read them in the Network tab, as a HAR file, or through the API."
 sidebarTitle: "Android"
-tag: "Emulator only"
-keywords: ["HAR", "network requests", "HTTP traffic", "API calls", "network inspection"]
+keywords: ["HAR", "network requests", "HTTP traffic", "API calls", "network inspection", "SSL", "TLS decryption"]
 ---
 
-QA Wolf records the HTTP, HTTPS, WebSocket, and DNS traffic of the app under test while an Android flow runs on an emulator. QA Wolf decrypts HTTPS, so the log shows the URL, method, headers, status, and body of each request.
+QA Wolf records the HTTP, HTTPS, WebSocket, and DNS traffic of the app under test while an Android flow runs. It works on emulators and on [real phones](/libraries/flows/api-reference/android#real-phones). The log shows the URL, method, headers, status, and body of each request.
 
-<Warning>
-  Leave capture off in flows that run on [real Android phones](/libraries/flows/api-reference/android#real-phones). Most apps lose their HTTPS connections there while capture is on.
-</Warning>
+On an emulator, QA Wolf decrypts the app's HTTPS without any change to the app. On a real phone, it decrypts HTTPS only for Chrome and for apps that trust user certificates.
 
 ## Turn on network logs
 
@@ -36,6 +33,52 @@ export default flow(
 ```
 
 If capture can't start, the flow runs without it and the flow's log says why.
+
+## Decrypt HTTPS on real phones
+
+On a real phone, QA Wolf's certificate is a user certificate, and Android apps don't trust user certificates by default. An app that doesn't trust them works as usual while capture is on, but the log shows only the host, timing, and size of its HTTPS connections. The flow's log says so.
+
+To get the full requests, change your test build or let QA Wolf change the app when it installs it.
+
+### Trust user certificates in your test build
+
+Allow user certificates in the app's [network security config](https://developer.android.com/privacy-and-security/security-config). The `debug-overrides` element applies only to debuggable builds, so your release build stays as it is.
+
+Example:
+
+```xml
+<network-security-config>
+  <debug-overrides>
+    <trust-anchors>
+      <certificates src="user" />
+    </trust-anchors>
+  </debug-overrides>
+</network-security-config>
+```
+
+For a test build that isn't debuggable, set `trust-anchors` in `base-config` instead, with both the `system` and `user` certificates.
+
+### Let QA Wolf change the app
+
+Set `network.injectCaTrust` to `true`. QA Wolf makes the app trust user certificates and signs it again before the install. The file you uploaded stays as it is.
+
+Example:
+
+```ts
+const { driver } = await launch({
+  app: { env: "ANDROID_APP" },
+  network: { capture: true, injectCaTrust: true },
+});
+```
+
+<Warning>
+  The changed app has a different signature. Features tied to your app's own signature, such as Google sign-in, can fail. An app that checks its own signature can refuse to start.
+</Warning>
+
+- The launch must install the app from an `.apk` or `.aab` file, with `noReset` at its default of `false`. QA Wolf doesn't change an app from the Play Store, or one that the flow installs with `adb`.
+- The first launch of a build takes longer, while QA Wolf changes the app.
+- If QA Wolf can't change the app, the launch fails.
+- The option does nothing on emulators, or for an app that already trusts user certificates.
 
 ## Read the network log
 
