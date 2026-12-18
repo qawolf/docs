@@ -46,7 +46,7 @@ export default flow(
 
 QA Wolf turns this file into three flows, one for each target. Each has its own runs, history, and screenshots.
 
-`app.linux` names the app: `{ id }`, the package name of a `.deb` or `.rpm` you [uploaded as a build](/upload-builds#linux-electron-apps), or `{ installed }`, the app's executable, as an absolute path or a path relative to the run's uploaded files or [team storage](/use-files-in-flows). For Mac and Windows, see [`launch(...)`](/libraries/flows/api-reference/desktop#launch). To test every new build from CI, see [Build testing](/build-testing).
+`app.linux` names the app: `{ id }`, the app id of an `.AppImage`, `.deb` or `.rpm` you [uploaded as a build](/upload-builds#linux-electron-apps), or `{ installed }`, the app's executable, as an absolute path or a path relative to the run's uploaded files or [team storage](/use-files-in-flows). For Mac and Windows, see [`launch(...)`](/libraries/flows/api-reference/desktop#launch). To test every new build from CI, see [Build testing](/build-testing).
 
 On `"Linux - Electron"`:
 
@@ -58,7 +58,7 @@ On `"Linux - Electron"`:
 
 To add Mac and Windows to a flow on the web `"Electron"` target, move it in two commits. The first commit keeps the flow's history on the Linux target. Keep the two changes in separate commits, and don't squash them.
 
-These steps are for a flow that sets `executablePath` to an absolute path. A relative `executablePath` is relative to the working directory, but `installed` looks in the run's uploaded files and then in team storage. Change a relative path to an absolute one first. A flow that starts an uploaded build with `launch: { app: { id } }` changes it to `launch: { app: { linux: { id } } }` instead. A flow with `launch: {}` names its build's package name the same way.
+These steps are for a flow that sets `executablePath` to an absolute path. A relative `executablePath` is relative to the working directory, but `installed` looks in the run's uploaded files and then in team storage. Change a relative path to an absolute one first. A flow that starts an uploaded build with `launch: { app: { id } }` changes it to `launch: { app: { linux: { id } } }` instead. A flow with `launch: {}` names its build's app id the same way.
 
 <Steps>
   <Step title='Move the flow to "Linux - Electron"'>
