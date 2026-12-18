@@ -1,0 +1,161 @@
+---
+title: "Testing Mac apps"
+description: "Run flows against native Mac apps, alone or alongside Chrome, on a fresh macOS VM for every run."
+sidebarTitle: "Mac Apps"
+keywords: "macOS, Mac, desktop app, native app, Appium Mac2, XCTest, dmg, pkg, app bundle, installer, accessibility identifier"
+---
+
+A flow drives native Mac apps through the Appium Mac2 driver and Chrome through Playwright, and one flow can use both.
+
+Each run gets a fresh VM, and QA Wolf discards it when the run ends. Nothing a run installs or changes carries over to the next one.
+
+## What the VM comes with
+
+- **The desktop** — macOS 26 at 1920×1080, with a user signed in for the app to run in.
+- **Chrome** — what `launch()` connects to.
+- **Xcode and the Appium Mac2 driver** — what `startApp()` drives native apps through, with the Accessibility and Screen Recording permissions they need already granted.
+
+A flow installs your own app during the run, as [Start your app](#start-your-app) describes.
+
+## Choose a target
+
+| Target | Runs on |
+| --- | --- |
+| `macOS - Any Mac (Latest)` | The shared pool of Mac VMs, on the newest macOS it offers. |
+| `macOS - Any Mac (macOS 26)` | The shared pool of Mac VMs, on macOS 26. |
+| `macOS - Any Mac (macOS 26 \| Private)` | A pool QA Wolf sets up for your workspace alone. See [Shared and private devices](/libraries/flows/api-reference/shared-and-private-devices#mac-and-windows). |
+
+Ask your QA Wolf representative for a private pool. A flow on the private target fails to start until the pool exists.
+
+## Start your app
+
+`startApp()` opens an app and returns a WebdriverIO driver for it. What you pass decides how the app gets onto the VM:
+
+| You pass | What happens |
+| --- | --- |
+| A bundle ID, such as `com.example.MyApp` | The installed app launches. |
+| The path of an app bundle on the VM, such as `/Applications/MyApp.app` | The app at that path launches. |
+| A `.dmg`, `.pkg`, or zipped `.app`, by its file name in [team storage](/use-files-in-flows) or its path on the runner | QA Wolf installs it into `/Applications` and launches the app it installed. |
+| An `http` or `https` URL to one of those files | The VM downloads it, and QA Wolf installs and launches it the same way. |
+
+An installed app opens without macOS asking anyone to approve it, including a build signed with an internal or expired certificate. An app the VM already has at the same version isn't installed again.
+
+Example:
+
+```ts
+import { expect, flow, startApp } from "@qawolf/flows/mac";
+
+export default flow(
+  "Sign in to the Mac app",
+  "macOS - Any Mac (Latest)",
+  async ({ test }) => {
+    const app = await startApp("MyApp.dmg");
+
+    await test("sign in", async () => {
+      await app.$("~UsernameField").setValue(process.env.APP_USERNAME);
+      await app.$("~PasswordField").setValue(process.env.APP_PASSWORD);
+      await app.$("~SignInButton").click();
+    });
+
+    await test("dashboard opens", async () => {
+      await expect(app.$("~DashboardTitle")).toBeDisplayed();
+    });
+  },
+);
+```
+
+### When an installer leaves several apps
+
+Name the one to launch with `qawolf:launch`:
+
+```ts
+const app = await startApp({
+  "appium:app": "MyApp.dmg",
+  "qawolf:launch": "/Applications/MyApp.app",
+});
+```
+
+### Arguments and environment
+
+Pass a capability object for anything else about the app's launch, such as `appium:arguments` or `appium:environment`.
+
+## One driver for the run
+
+Mac2 runs one session per VM, so a Mac run has one driver. The first `startApp()` creates it. A later call opens its app in the same session, or brings it to the front if it's already running, and the driver then acts on that app. Capabilities other than the app, `appium:arguments`, and `appium:environment` take effect only on the first call.
+
+## Use the browser and apps together
+
+`launch: true` in the flow configuration connects to Chrome on the VM and passes `page`, `context`, and `browser` to the callback. Call `startApp()` for the native app.
+
+Example:
+
+```ts
+import { expect, flow, startApp } from "@qawolf/flows/mac";
+
+export default flow(
+  "Order placed in the Mac app appears on the dashboard",
+  { target: "macOS - Any Mac (Latest)", launch: true },
+  async ({ page, test }) => {
+    const app = await startApp("MyApp.dmg");
+
+    await test("place an order in the Mac app", async () => {
+      await app.$("~NewOrderButton").click();
+      await app.$("~SubmitOrderButton").click();
+      await expect(app.$("~OrderConfirmation")).toBeDisplayed();
+    });
+
+    await test("the order appears on the dashboard", async () => {
+      await page.goto(`${process.env.BASE_URL}/orders`);
+      await expect(page.getByText("Order submitted")).toBeVisible();
+    });
+  },
+);
+```
+
+`expect` from `@qawolf/flows/mac` takes either kind of subject. A WebdriverIO driver or element gets the WebdriverIO matchers, and a Playwright `page` or locator gets the Playwright ones.
+
+## Run one flow on Mac and Windows
+
+Import from `@qawolf/flows/desktop` and list both targets. `startApp()` then takes an entry for each OS, and QA Wolf turns the file into one flow for each target. See [Run a flow on several targets](/target-lists).
+
+```ts
+import { expect, flow, startApp } from "@qawolf/flows/desktop";
+
+export default flow(
+  "Open the desktop app",
+  { target: ["macOS - Any Mac (Latest)", "Windows 11 - Desktop"] },
+  async () => {
+    const app = await startApp({
+      mac: "com.example.MyApp",
+      windows: "C:\\Program Files\\MyApp\\MyApp.exe",
+    });
+    await expect(app.$("~WelcomeBanner")).toBeDisplayed();
+  },
+);
+```
+
+Flows that import `@qawolf/flows/desktop` run on QA Wolf, not in [local execution](/local-execution/get-started) yet.
+
+## Find elements
+
+Prefer an element's accessibility identifier. `app.$("~SignInButton")` finds the element whose identifier is `SignInButton`. Without one, match its label or title.
+
+## Not on a Mac yet
+
+- **Safari** — Chrome is the only browser.
+- **Moving files on and off the VM** — there's no `pushFile()` or `pullFile()`.
+- **`qawolf:windowSize`** — an app's window keeps the size it opens at.
+- **A `.dmg` that opens with a license agreement** — it won't install.
+- **Builds uploaded from CI** — put the installer in team storage or at a URL.
+
+## Troubleshooting
+
+- **`Mac desktop testing is not enabled for your team.`** — Mac isn't turned on for the workspace. Ask your QA Wolf representative to enable it.
+- **`Device claim is unfulfillable: no devices exist matching the requested selector.`** — no pool serves the flow's target. Usually the flow is on the private target and the workspace has no private pool.
+
+## Related
+
+- [Desktop](/libraries/flows/api-reference/desktop) — `@qawolf/flows/mac` and `@qawolf/flows/desktop`: every export, capability, and default.
+- [Run a flow on several targets](/target-lists) — one flow file for Mac and Windows.
+- [Testing Windows desktop apps](/windows-desktop) — the same model on Windows 11.
+- [Use files in flows](/use-files-in-flows) — upload a file to team storage.
