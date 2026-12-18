@@ -72,7 +72,7 @@ const { driver } = await launch({
 ```
 
 <Warning>
-  The changed app has a different signature. Features tied to your app's own signature can fail, such as Google sign-in and App Links: Android doesn't open links to your website (`https://`) in the app, and shows a chooser instead. Links with your app's own scheme still work. An app that checks its own signature can refuse to start.
+  The changed app has a different signature. Features tied to your app's own signature can fail, such as Google sign-in and App Links: Android opens links to your website (`https://`) in the browser, not in your app. Links with your app's own scheme still work. An app that checks its own signature can refuse to start.
 </Warning>
 
 - The launch must install the app from an `.apk` or `.aab` file, with `noReset` at its default of `false`. QA Wolf doesn't change an app from the Play Store, or one that the flow installs with `adb`.
