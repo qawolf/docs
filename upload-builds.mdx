@@ -2,14 +2,14 @@
 title: "Upload builds"
 description: "Every way to upload an Android, iOS, Windows, Mac or Linux Electron build to QA Wolf, how a run picks the build it installs, and how to move from legacy uploads."
 sidebarTitle: "Upload Builds"
-keywords: "build, app build, apk, aab, ipa, msi, windows, zip, mac, macOS, deb, rpm, linux, electron, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
+keywords: "build, app build, apk, aab, ipa, msi, windows, zip, mac, macOS, AppImage, deb, rpm, linux, electron, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
 ---
 
-A build is an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, a `.zip` of a Mac `.app`, or a Linux Electron `.deb` or `.rpm`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
+A build is an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, a `.zip` of a Mac `.app`, or a Linux Electron `.AppImage`, `.deb` or `.rpm`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
 
 ## What you can upload
 
-- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS, `.msi` for Windows, a `.zip` of the `.app` for Mac, and `.deb` or `.rpm` for an Electron app on Linux. Any other file is refused, including an `.AppImage`.
+- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS, `.msi` for Windows, a `.zip` of the `.app` for Mac, and `.AppImage`, `.deb` or `.rpm` for an Electron app on Linux. Any other file is refused.
 - **Size** — at most 1 GB.
 - **File name** — letters, digits, `.`, `_` and `-`, at most 255 characters. The Builds page and the CLI replace other characters with `-`, and the Fastlane plugin replaces spaces with `-`. Every other way refuses the file.
 - **Zipped apps** — a `.zip` is read as a Mac app. For Android and iOS, upload the `.apk`, `.aab` or `.ipa` inside the zip. A zip that holds `Payload/<App>.app/` is already an `.ipa`, so rename it to `.ipa`. Any other zipped app stays on [legacy build uploads](/legacy-build-uploads) for now.
@@ -164,7 +164,7 @@ npx @qawolf/cli build upload app-release.apk \
   --commit-sha "$GIT_COMMIT"
 ```
 
-Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. A Linux `.deb` or `.rpm` needs 2.14.0. A Windows `.msi` or a Mac `.zip` needs 2.23.0. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
+Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. A Linux `.deb` or `.rpm` needs 2.14.0, and an `.AppImage` needs 2.26.0. A Windows `.msi` or a Mac `.zip` needs 2.23.0. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
 
 ### HTTP API
 
@@ -281,9 +281,12 @@ const driver = await startApp({ id: "com.example.desktop" });
 
 ## Linux Electron apps
 
-A Linux build is an Electron app packaged as a `.deb` or an `.rpm`, such as the ones electron-builder writes. The app id is the package name: `Package` in a `.deb`'s control file, or `Name` in an `.rpm`. The version is the package's version, and an `.rpm`'s release is the build number. `.AppImage` files are refused.
+A Linux build is an Electron app packaged as an `.AppImage`, a `.deb` or an `.rpm`, such as the ones electron-builder writes. QA Wolf reads its app id and version:
 
-A flow on the `"Linux - Electron"` target starts the build by its package name. The run unpacks the package, then starts the Electron app in it:
+- **`.deb` or `.rpm`** — the app id is the package name: `Package` in a `.deb`'s control file, or `Name` in an `.rpm`. The version is the package's version, and an `.rpm`'s release is the build number.
+- **`.AppImage`** — QA Wolf reads the `.desktop` file at the root of the AppImage. The app id is its file name without `.desktop`, the app name is its `Name`, and the version is its `X-AppImage-Version`. An AppImage has no build number. electron-builder names the file after `desktopName`, else the executable name, so the app id usually matches the `.deb` package name. Use the app id that the upload returns. CI build numbers can also make an AppImage's version differ from the `.deb`'s.
+
+A flow on the `"Linux - Electron"` target starts the build by its app id. The run unpacks the package or AppImage, then starts the Electron app in it:
 
 ```ts
 import { flow } from "@qawolf/flows/desktop";

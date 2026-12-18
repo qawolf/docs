@@ -2,7 +2,7 @@
 title: "Build testing"
 description: "Upload an Android, iOS, Windows, Mac or Linux Electron build, report it as a deployment, and let a loop run your flows against every new version."
 sidebarTitle: "Build Testing"
-keywords: "mobile, desktop, Android, iOS, Windows, Mac, macOS, Linux, Electron, apk, aab, ipa, msi, zip, deb, rpm, build, Fastlane, fastlane-plugin-qawolf, upload-build-action, notify-qawolf-on-deploy-action, uploadBuild, reportStatus, builds, service, servicePattern, startApp, upload a build, mobile build testing"
+keywords: "mobile, desktop, Android, iOS, Windows, Mac, macOS, Linux, Electron, apk, aab, ipa, msi, zip, AppImage, deb, rpm, build, Fastlane, fastlane-plugin-qawolf, upload-build-action, notify-qawolf-on-deploy-action, uploadBuild, reportStatus, builds, service, servicePattern, startApp, upload a build, mobile build testing"
 ---
 
 QA Wolf runs flows against a real build of your app. Every run records which build it installed. Every platform takes the same path from CI: only the file and the way a flow starts the app differ.
@@ -13,7 +13,7 @@ QA Wolf runs flows against a real build of your app. Every run records which bui
 | iOS | `.ipa` | The bundle id | `launch({ app: { id } })` |
 | Windows | `.msi` | The `ProductName`, or the app id you set when you upload it | `startApp({ id })`, or `launch({ app: { id } })` for an Electron app that allows remote debugging |
 | Mac | `.zip` with one arm64 or universal `.app` | The bundle id | `startApp({ id })`, or `launch({ app: { id } })` for an Electron app that allows remote debugging |
-| Linux Electron | `.deb` or `.rpm` | The package name | `launch: { app: { linux: { id } } }` |
+| Linux Electron | `.AppImage`, `.deb` or `.rpm` | The package name, or for an `.AppImage` the name of its `.desktop` file | `launch: { app: { linux: { id } } }` |
 
 [Upload builds](/upload-builds) has the details for each platform: what QA Wolf reads from the file, and which files it refuses.
 
@@ -50,7 +50,7 @@ QA Wolf runs flows against a real build of your app. Every run records which bui
 - For Windows or Mac, desktop testing turned on for the workspace. Ask your QA Wolf representative.
 - `@qawolf/flows` 0.4.0 or later in your flows. A Windows, Mac or Linux Electron flow that starts a build by its `id` needs 0.5.0.
 
-[Upload builds](/upload-builds) lists every other way to upload a build, including the Builds page, the CLI and Tester chat. The CLI uploads a Linux `.deb` or `.rpm` from 2.14.0. It uploads an `.msi` or a Mac `.zip` from 2.23.0.
+[Upload builds](/upload-builds) lists every other way to upload a build, including the Builds page, the CLI and Tester chat. The CLI uploads a Linux `.deb` or `.rpm` from 2.14.0, and an `.AppImage` from 2.26.0. It uploads an `.msi` or a Mac `.zip` from 2.23.0.
 
 ## Set up the pipeline
 
