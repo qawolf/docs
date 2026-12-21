@@ -827,6 +827,7 @@
                 "group": "Connect to VPN",
                 "pages": [
                   "network-connectivity",
+                  "connect-with-vpn-android",
                   "connect-with-vpn-web"
                 ]
               },

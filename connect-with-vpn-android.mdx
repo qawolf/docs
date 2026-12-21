@@ -1,0 +1,114 @@
+---
+title: "Connect to a VPN (Android)"
+description: "Send the Android app under test through your VPN or proxy to reach internal services, staging environments, or a region."
+sidebarTitle: "Android"
+keywords: ["VPN", "OpenVPN", "WireGuard", "proxy", "relay", "private network", "staging"]
+---
+
+Pass a tunnel in the launch's `network` option. QA Wolf starts it before the app opens, so the app's first request already goes through it. You don't install a VPN app on the device.
+
+The tunnel carries the app under test only, or Chrome when the flow launches Chrome. Other apps on the device keep their normal network. Each launch sets its own tunnel: a launch without `network.tunnel` uses no tunnel.
+
+## Example
+
+```ts
+import { flow, launch } from "@qawolf/flows/android";
+
+export default flow(
+  "Sign in on staging",
+  "Android - Any Phone (Latest | Emulator)",
+  async () => {
+    const { driver } = await launch({
+      app: { env: "ANDROID_APP" },
+      network: {
+        tunnel: {
+          type: "openvpn",
+          configPath: `${process.env.TEAM_STORAGE_DIR}/client.ovpn`,
+        },
+      },
+    });
+
+    // ... the app reaches your private hosts ...
+  },
+);
+```
+
+Keep profiles and configs in [team storage](/use-files-in-flows) and read them through `process.env.TEAM_STORAGE_DIR`. QA Wolf keeps their keys and passwords out of its logs and error messages.
+
+## Tunnel types
+
+### OpenVPN
+
+```ts
+tunnel: { type: "openvpn", configPath: `${process.env.TEAM_STORAGE_DIR}/client.ovpn` }
+```
+
+Use it when your organization gives out `.ovpn` profiles. The DNS server that your VPN pushes answers the app's lookups, so private host names work. Routes that the VPN pushes apply too: traffic to other networks goes direct.
+
+### WireGuard
+
+```ts
+tunnel: { type: "wireguard", configPath: `${process.env.TEAM_STORAGE_DIR}/wg0.conf` }
+```
+
+Add a `DNS` line to the `[Interface]` section when the app must resolve private host names.
+
+### HTTP proxy
+
+```ts
+tunnel: {
+  type: "http-proxy",
+  host: "proxy.example.com",
+  port: 8080,
+  username: process.env.PROXY_USER,
+  password: process.env.PROXY_PASSWORD,
+}
+```
+
+Use it for a corporate proxy or a geolocation proxy service. Pass both `username` and `password`, or neither.
+
+### Relay
+
+```ts
+tunnel: {
+  type: "relay",
+  host: "relay.example.com",
+  port: 443,
+  username: process.env.RELAY_USER,
+  password: process.env.RELAY_PASSWORD,
+}
+```
+
+Use it when your VPN can't run as OpenVPN or WireGuard on our side. A QA Wolf team member sets up a relay that runs your VPN client. `dialer` (`"tls"` by default, or `"tcp"`) and `secure` (`true` by default: check the relay's certificate) are optional.
+
+## Private host names
+
+| Tunnel | Private host names | Private IP addresses |
+| --- | --- | --- |
+| OpenVPN | Yes, through the DNS server your VPN pushes | Yes |
+| WireGuard | Yes, with a `DNS` line | Yes |
+| HTTP proxy | No | Yes |
+| Relay | No | Yes |
+
+An HTTP proxy or a relay can't resolve private host names on Android, because QA Wolf looks up each name before it reaches the proxy. Use the host's IP address instead.
+
+The server address in a profile or in `host` can be a host name or an IP address.
+
+## When the tunnel can't start
+
+| Tunnel | What happens |
+| --- | --- |
+| OpenVPN | The launch fails after about 60 seconds, with the last lines of the OpenVPN log. |
+| WireGuard | With a `DNS` line, the launch fails after about 30 seconds. Without one, the launch passes and requests fail. |
+| HTTP proxy | The launch passes, and requests fail. A wrong password looks the same. |
+| Relay | The launch fails after about 30 seconds. |
+
+A `configPath` that doesn't exist fails the launch at once.
+
+## Network logs and slow networks
+
+A tunnel works with [network logs](/android-network-logs): add `capture: true` next to `tunnel`. It also works with [network simulation](/android-network-simulation): after a launch with any tunnel, `device.simulateNetworkCondition()` slows down the traffic that goes through it.
+
+## Real phones
+
+Tunnels work on [real phones](/libraries/flows/api-reference/android#real-phones) the same way. On a real phone, an HTTP proxy or a relay must be at a public address.
