@@ -215,12 +215,17 @@ type LaunchOptions = {
     injectCaTrust?: boolean;
     passThrough?: string[];
     redact?: boolean;
-    tunnel?: { type: "direct" };
+    tunnel?:
+      | { type: "direct" }
+      | { type: "openvpn"; configPath: string }
+      | { type: "wireguard"; configPath: string }
+      | { type: "http-proxy"; host: string; port: number; username?: string; password?: string }
+      | { type: "relay"; host: string; port: number; username: string; password: string; dialer?: "tls" | "tcp"; secure?: boolean };
   };
 };
 ```
 
-`network.tunnel` lets the flow [simulate a network condition](/android-network-simulation). If the tunnel can't start, the launch fails. `network.capture`, `network.injectCaTrust`, `network.passThrough`, and `network.redact` control [network logs](/android-network-logs).
+`network.tunnel` sends the app through [your VPN or proxy](/connect-with-vpn-android), and lets the flow [simulate a network condition](/android-network-simulation). If the tunnel can't start, the launch fails. `network.capture`, `network.injectCaTrust`, `network.passThrough`, and `network.redact` control [network logs](/android-network-logs).
 
 Example:
 

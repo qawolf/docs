@@ -9,7 +9,7 @@ A network condition applies to the app under test only, or to Chrome when the fl
 
 ## Slow the network down
 
-Launch the app with `network: { tunnel: { type: "direct" } }`, then call `device.simulateNetworkCondition()`. Without that launch option, the call throws.
+Launch the app with `network: { tunnel: { type: "direct" } }`, then call `device.simulateNetworkCondition()`. Without that launch option, the call throws. A launch through [your VPN or proxy](/connect-with-vpn-android) works too: the condition applies to the traffic in the tunnel.
 
 Example:
 
