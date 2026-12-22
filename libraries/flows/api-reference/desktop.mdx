@@ -15,7 +15,7 @@ A desktop flow drives Chrome through Playwright and native apps through Appium. 
 
 The three share one API. `@qawolf/flows/mac` and `@qawolf/flows/windows` take an app the way that OS names it. `@qawolf/flows/desktop` takes a record with an entry for each OS the flow runs on, such as `{ mac: "com.example.Desktop", windows: "C:\\Program Files\\Example\\Example.exe" }`.
 
-For walkthroughs, see [Testing Windows desktop apps](/windows-desktop) and [Testing Electron apps](/electron).
+For walkthroughs, see [Testing Mac apps](/mac-desktop), [Testing Windows desktop apps](/windows-desktop), and [Testing Electron apps](/electron).
 
 <Note>
   `@qawolf/flows/desktop` needs `@qawolf/flows` 0.5.0 or later. [`qawolf flows run`](/local-execution/run-flows-locally) skips desktop flows, so run them on QA Wolf.
@@ -273,7 +273,7 @@ const app = await startApp({
 
 Mac2 runs one session per VM, so a Mac run has one driver. The first call creates it. A later call opens its app in the same session, or brings it to the front if it already runs. The driver acts on the app that `startApp()` started or brought to the front last.
 
-Capabilities other than the app, `appium:arguments`, and `appium:environment` take effect only on the first call. A later call that passes one fails. An app that the VM already has at the same version isn't installed again.
+Capabilities other than the app, `appium:arguments`, and `appium:environment` take effect only on the first call. A later call that passes one fails. Starting the same file again during a run doesn't reinstall it.
 
 Prefer `~identifier` selectors, the element's accessibility identifier, then its label or title.
 

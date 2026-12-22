@@ -9,10 +9,6 @@ A flow drives native apps through the Appium Windows driver and Chrome through P
 
 Each run gets a fresh VM, and QA Wolf discards it when the run ends. Nothing a run installs or changes carries over to the next one.
 
-<Check>
-  Windows desktop testing is turned on per workspace. Ask your QA Wolf representative to enable it. Until then, a Windows flow fails to start with `Windows desktop testing is not enabled for your team.`
-</Check>
-
 ## What the VM comes with
 
 - **The desktop** — Windows 11 at 1920×1080, signed in as the user `qawolf`.
@@ -205,7 +201,6 @@ After that, `runner_takeScreenshot`, `runner_performAction` and `runner_inspectM
 
 ## Troubleshooting
 
-- **`Windows desktop testing is not enabled for your team.`** — Windows isn't turned on for the workspace. Ask your QA Wolf representative to enable it.
 - **`Device claim is unfulfillable: no devices exist matching the requested selector.`** — no pool serves the flow's target. Usually the flow is on `Windows 11 - Desktop (private)` and the workspace has no private pool. The run fails about 30 seconds after it starts.
 - **`Timeout while waiting for device allocation`** — every VM in the pool stayed busy for 30 minutes. While it waits, the run log shows `Waiting for device allocation. Queue position: N`.
 - **The run lost its VM while paused at a breakpoint** — QA Wolf reclaims a VM after 60 seconds with no activity from the run.

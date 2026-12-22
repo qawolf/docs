@@ -47,7 +47,6 @@ QA Wolf runs flows against a real build of your app. Every run records which bui
   - The [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf) 1.2.0 or later. A Linux `.deb` or `.rpm` needs 1.3.0, a Mac `.zip` needs 1.5.0, and an `.AppImage` needs 1.6.0. The plugin does not upload a Windows `.msi`.
   - `qawolf/upload-build-action@v1` with `qawolf/notify-qawolf-on-deploy-action@v3` 3.2.0 or later. A Windows `.msi` or a Mac `.zip` needs v1.1.0.
   - `@qawolf/ci-sdk` 3.5.0 or later. A Windows `.msi` or a Mac `.zip` needs 3.15.0.
-- For Windows or Mac, desktop testing turned on for the workspace. Ask your QA Wolf representative.
 - `@qawolf/flows` 0.4.0 or later in your flows. A Windows, Mac or Linux Electron flow that starts a build by its `id` needs 0.5.0.
 
 [Upload builds](/upload-builds) lists every other way to upload a build, including the Builds page, the CLI and Tester chat. The CLI uploads a Linux `.deb` or `.rpm` from 2.14.0, and an `.AppImage` from 2.26.0. It uploads an `.msi` or a Mac `.zip` from 2.23.0.
@@ -359,7 +358,7 @@ In QA Wolf, the [deployment](/loops/deployments#evaluation) lists a verdict for 
 ## Related
 
 - [Upload builds](/upload-builds) — every way to upload a build, and how to move from legacy uploads.
-- [Testing Windows desktop apps](/windows-desktop), [Testing Electron apps](/electron) and [Desktop](/libraries/flows/api-reference/desktop) — everything a desktop flow can do.
+- [Testing Mac apps](/mac-desktop), [Testing Windows desktop apps](/windows-desktop), [Testing Electron apps](/electron) and [Desktop](/libraries/flows/api-reference/desktop) — everything a desktop flow can do.
 - [Loops](/loops/overview) and [Loop fields](/loops/reference)
 - [Deployments](/loops/deployments) — how a deployment resolves to an environment, and the verdict per loop.
 - [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference)
