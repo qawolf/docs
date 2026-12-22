@@ -87,7 +87,7 @@
     },
     {
       "source": "/qawolf/Fastlane",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/Full-Service-FAQs",
@@ -111,7 +111,7 @@
     },
     {
       "source": "/qawolf/Integrate-a-mobile-build-with-GitHub-Actions",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/Integrate-with-webhooks",
@@ -135,7 +135,7 @@
     },
     {
       "source": "/qawolf/Mobile-build-with-the-QA-Wolf-SDK",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/OpenVPN-integration",
@@ -272,6 +272,10 @@
     {
       "source": "/qawolf/coding-agents/get-started",
       "destination": "/qawolf-mcp"
+    },
+    {
+      "source": "/coding-agent",
+      "destination": "/fix-bugs-with-your-coding-agent"
     },
     {
       "source": "/qawolf/connect-with-vpn-web",
@@ -467,7 +471,7 @@
     },
     {
       "source": "/qawolf/other-web-hook-for-mobile",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/qawolf/photo-library-management",
@@ -559,19 +563,23 @@
     },
     {
       "source": "/Fastlane",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
+    },
+    {
+      "source": "/mobile-build-testing",
+      "destination": "/build-testing"
     },
     {
       "source": "/Integrate-a-mobile-build-with-GitHub-Actions",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/Mobile-build-with-the-QA-Wolf-SDK",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/other-web-hook-for-mobile",
-      "destination": "/mobile-build-testing"
+      "destination": "/build-testing"
     },
     {
       "source": "/Uploading-manually",
@@ -819,18 +827,21 @@
                 "group": "Connect to VPN",
                 "pages": [
                   "network-connectivity",
+                  "connect-with-vpn-android",
                   "connect-with-vpn-web"
                 ]
               },
               {
                 "group": "Network Simulation",
                 "pages": [
+                  "android-network-simulation",
                   "network-simulation"
                 ]
               },
               {
                 "group": "Network Logs",
                 "pages": [
+                  "android-network-logs",
                   "ios-network-logs"
                 ]
               },
@@ -1043,8 +1054,7 @@
             "pages": [
               "loops/reference",
               "concurrency-limits",
-              "loops/deployments",
-              "loops/migrate-from-legacy-triggers"
+              "loops/deployments"
             ]
           },
           {
@@ -1052,8 +1062,6 @@
             "pages": [
               "rest-overview",
               "run-inputs-executables-signed-urls",
-              "deploy-success",
-              "v0-ci-greenlight",
               "environment_terminated"
             ]
           }
@@ -1085,7 +1093,7 @@
                   "deployment-testing/circle-ci"
                 ]
               },
-              "mobile-build-testing",
+              "build-testing",
               "upload-builds",
               "legacy-build-uploads"
             ]
@@ -1160,6 +1168,7 @@
             "group": "Legacy Triggers",
             "pages": [
               "legacy-triggers/overview",
+              "loops/migrate-from-legacy-triggers",
               "legacy-triggers/GitHub-GitHub-Actions",
               "legacy-triggers/GitLab",
               "legacy-triggers/PR-testing-for-GitHub-Integrations",
@@ -1167,7 +1176,14 @@
               "legacy-triggers/ci-sdk-integration",
               "legacy-triggers/webhook-integration",
               "legacy-triggers/circle-ci",
-              "legacy-triggers/mobile-build-testing"
+              "legacy-triggers/mobile-build-testing",
+              {
+                "group": "REST",
+                "pages": [
+                  "deploy-success",
+                  "v0-ci-greenlight"
+                ]
+              }
             ]
           }
         ]

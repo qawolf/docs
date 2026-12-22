@@ -27,7 +27,7 @@ export default flow(
 QA Wolf turns this file into two flows: `Log in · iOS - Any iPhone (iOS 26)` and `Log in · iOS - Any iPhone (iOS 27)`.
 
 <Note>
-  Target lists and `@qawolf/flows/desktop` run on QA Wolf. The published `@qawolf/flows` package on npm doesn't have them yet, so [local execution](/local-execution/get-started) can't type-check or run these files.
+  Target lists need `@qawolf/flows` 0.5.0 or later to type-check. [`qawolf flows run`](/local-execution/run-flows-locally) skips a flow with a target list. To run one of its targets from the CLI, use [`qawolf runner run --target`](/libraries/cli/api-reference/commands#runner-run-flowfile) on a runner hosted by QA Wolf.
 </Note>
 
 ## What a list can name
@@ -91,7 +91,7 @@ export default flow(
 
 Write both options as `true` or `false` in the options object. A variable, a spread, or a computed key is a sync error.
 
-The order applies inside one run. If a run selects only some targets of a sequential list, only those run in order. The run doesn't add the other targets. [Run rules](/Run-Rules) can't remove the order, An ordering rule that contradicts it is a rule cycle, and a `run-with` rule on a sequential list is an error.
+The order applies inside one run. If a run selects only some targets of a sequential list, only those run in order. The run doesn't add the other targets. [Run rules](/Run-Rules) can't remove the order. An ordering rule that contradicts it is a rule cycle, and a `run-with` rule on a sequential list is an error.
 
 ## Screenshots
 

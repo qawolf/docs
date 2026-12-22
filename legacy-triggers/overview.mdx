@@ -1,7 +1,7 @@
 ---
 title: "Legacy triggers"
 description: "The legacy per-environment triggers: what the three kinds do and how deploys reach them."
-sidebarTitle: "Legacy Triggers"
+sidebarTitle: "Overview"
 keywords: "per-environment triggers, deploy_success, PR testing button, adaptive flow selection, notify on deploy"
 ---
 
@@ -36,6 +36,9 @@ A legacy trigger runs the flows carrying its tags, or every flow in its environm
 
 ## In this section
 
+- [Migrate to loops](/loops/migrate-from-legacy-triggers) — moving a workspace's legacy triggers to loops, with your coding agent or by hand.
 - [GitHub Actions](/legacy-triggers/GitHub-GitHub-Actions) and [GitLab CI](/legacy-triggers/GitLab) — notifying QA Wolf from the pipeline that deploys.
 - [Setting up PR testing on GitHub](/legacy-triggers/PR-testing-for-GitHub-Integrations) and [on GitLab](/legacy-triggers/PR-testing-for-GitLab-Integrations).
-- [Node.js SDK](/legacy-triggers/ci-sdk-integration), [Webhook](/legacy-triggers/webhook-integration) and [CircleCI](/legacy-triggers/circle-ci) — reporting a deploy from a pipeline QA Wolf's code host integrations do not cover.
+- [Node.js SDK](/legacy-triggers/ci-sdk-integration), [Webhook](/legacy-triggers/webhook-integration), and [CircleCI](/legacy-triggers/circle-ci) — reporting a deploy from a pipeline QA Wolf's code host integrations do not cover.
+- [Mobile build testing](/legacy-triggers/mobile-build-testing) — uploading an Android or iOS build and reporting it through the legacy deploy webhook.
+- [webhooks/deploy_success](/deploy-success) and [v0/ci-greenlight](/v0-ci-greenlight) — the REST endpoints a pipeline calls to report a deploy and to gate on the run it started.

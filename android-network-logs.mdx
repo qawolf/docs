@@ -1,0 +1,132 @@
+---
+title: "Network logs (Android)"
+description: "Record the network requests of the app under test in Android flows, then read them in the Network tab, as a HAR file, or through the API."
+sidebarTitle: "Android"
+keywords: ["HAR", "network requests", "HTTP traffic", "API calls", "network inspection", "SSL", "TLS decryption"]
+---
+
+QA Wolf records the HTTP, HTTPS, WebSocket, and DNS traffic of the app under test while an Android flow runs. It works on emulators and on [real phones](/libraries/flows/api-reference/android#real-phones). The log shows the URL, method, headers, status, and body of each request.
+
+On an emulator, QA Wolf decrypts the app's HTTPS without any change to the app. On a real phone, it decrypts HTTPS only for Chrome and for apps that trust user certificates.
+
+## Turn on network logs
+
+Set `network.capture` in the flow's `launch` options. Capture is off by default. It covers the app under test only, or Chrome when the flow launches Chrome.
+
+Example:
+
+```ts
+import { flow, launch } from "@qawolf/flows/android";
+
+export default flow(
+  "Check out",
+  "Android - Any Phone (Latest | Emulator)",
+  async () => {
+    const { driver } = await launch({
+      app: { env: "ANDROID_APP" },
+      network: { capture: true },
+    });
+
+    // ... flow steps ...
+  },
+);
+```
+
+If capture can't start, the flow runs without it and the flow's log says why.
+
+## Decrypt HTTPS on real phones
+
+On a real phone, QA Wolf's certificate is a user certificate, and Android apps don't trust user certificates by default. An app that doesn't trust them works as usual while capture is on, but the log shows only the host, timing, and size of its HTTPS connections. The flow's log says so.
+
+To get the full requests, change your test build or let QA Wolf change the app when it installs it.
+
+### Trust user certificates in your test build
+
+Allow user certificates in the app's [network security config](https://developer.android.com/privacy-and-security/security-config). The `debug-overrides` element applies only to debuggable builds, so your release build stays as it is.
+
+Example:
+
+```xml
+<network-security-config>
+  <debug-overrides>
+    <trust-anchors>
+      <certificates src="user" />
+    </trust-anchors>
+  </debug-overrides>
+</network-security-config>
+```
+
+For a test build that isn't debuggable, set `trust-anchors` in `base-config` instead, with both the `system` and `user` certificates.
+
+### Let QA Wolf change the app
+
+Set `network.injectCaTrust` to `true`. QA Wolf makes the app trust user certificates and signs it again before the install. The file you uploaded stays as it is.
+
+Example:
+
+```ts
+const { driver } = await launch({
+  app: { env: "ANDROID_APP" },
+  network: { capture: true, injectCaTrust: true },
+});
+```
+
+<Warning>
+  The changed app has a different signature. Features tied to your app's own signature can fail, such as Google sign-in and App Links: Android opens links to your website (`https://`) in the browser, not in your app. Links with your app's own scheme still work. An app that checks its own signature can refuse to start.
+</Warning>
+
+- The launch must install the app from an `.apk` or `.aab` file, with `noReset` at its default of `false`. QA Wolf doesn't change an app from the Play Store, or one that the flow installs with `adb`.
+- The first launch of a build takes longer, while QA Wolf changes the app.
+- If QA Wolf can't change the app, the launch fails.
+- The option does nothing on emulators, or for an app that already trusts user certificates.
+
+## Read the network log
+
+- **IDE** — the Network tab shows the requests live while you run the flow.
+- **Run page** — an Android attempt with network logs has a Network tab.
+- **HAR file** — the run page's Network tab downloads the log as `network.har`, and the attempt's artifacts include it too. Open it in a browser's developer tools or any HAR viewer.
+- **API and MCP** — an attempt's `networkLogsUrl` artifact is a signed link to the log as newline-delimited JSON, one HAR 1.2 entry per request.
+- **CLI** — `qawolf attempt inspect --attempt-id <attemptId> --network` lists the requests, and `--failed` keeps the failed ones. `qawolf attempt investigate --attempt-id <attemptId>` lists the failed requests with the rest of the failure. Both need `@qawolf/cli` 2.17.0 or later.
+
+A coding agent can read the log through the CLI or the MCP server instead of downloading `networkLogsUrl` itself.
+
+## What the log contains
+
+- **Requests** — method, URL, headers, status, and timing.
+- **Bodies** — text types only: JSON, text, XML, form data, and GraphQL. QA Wolf decodes compressed bodies and keeps up to 64 KiB of each. Other bodies show their size only.
+- **WebSocket frames** — text frames, on the connection that opened them.
+- **DNS lookups** — the name and the answer.
+
+Each attempt keeps up to 64 MiB of log. QA Wolf counts the entries past that limit, but does not keep them.
+
+### Hidden credentials
+
+QA Wolf hides credentials in the log by default:
+
+- The values of the `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`, `x-goog-api-key`, and `x-amz-security-token` headers. The auth scheme and the cookie names stay.
+- Token query parameters, such as `access_token`, `token`, and `X-Amz-Signature`, also inside a URL that another parameter carries.
+- Bearer and JWT values in other headers and in URL parameters, and JWTs anywhere in a URL.
+
+A hidden value reads `[redacted <bytes> B]`. Bodies stay as they are. To keep the values, set `network.redact` to `false`. The latest launch with capture decides, for every reader of the log.
+
+## Apps that pin certificates
+
+An app that pins its certificates rejects QA Wolf's decryption, so its pinned hosts fail while capture is on. List those hosts in `network.passThrough`. QA Wolf does not decrypt them, and the log shows only their server name.
+
+Each entry is a host name, `.domain` (the domain and its subdomains), `*.domain` (its subdomains only), an IP address, or a CIDR range. Up to 100 entries.
+
+Example:
+
+```ts
+const { driver } = await launch({
+  app: { env: "ANDROID_APP" },
+  network: {
+    capture: true,
+    passThrough: ["api.example.com", ".auth.example.com"],
+  },
+});
+```
+
+## Network logs on a slow network
+
+`device.simulateNetworkCondition()` works in a flow with capture on, and the launch needs no other network option. See [Network simulation (Android)](/android-network-simulation).

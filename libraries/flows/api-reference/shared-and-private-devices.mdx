@@ -20,7 +20,7 @@ No device keeps data from one run to the next, shared or private, so one run can
 
 ## iOS
 
-QA Wolf resigns your app when it installs it on a shared iPhone, so it can install unreleased builds without a provisioning profile for your app. Two kinds of device work differently:
+QA Wolf re-signs your app when it installs it on a shared iPhone, so it can install unreleased builds without a provisioning profile for your app. Two kinds of device work differently:
 
 - **Private** — iPhones set aside for your workspace. Use them when a flow needs full control of the device or a custom setup, such as for MDM (Mobile Device Management) testing. [Apple Pay](/apple-pay) flows run on them too.
 - **Allowlisted** — iPhones from the shared pool that you sign your app for. Use them for features that need your own provisioning profile, such as push notifications and universal links (associated domains).
@@ -50,7 +50,7 @@ Example:
 
 ### Sign the app yourself
 
-An allowlisted device runs an app you signed for it. A private device runs either an app QA Wolf resigns or one you signed.
+An allowlisted device runs an app you signed for it. A private device runs either an app QA Wolf re-signs or one you signed.
 
 <Steps>
   <Step>
@@ -63,11 +63,11 @@ An allowlisted device runs an app you signed for it. A private device runs eithe
     Inject QA Wolf's instrumentation library, which lets flows mock system behavior. With Fastlane, use the `inject_qawolf_instrumentation` action from the [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf). Without it, use the injection [script in the plugin's repository](https://github.com/qawolf/fastlane-plugin-qawolf/tree/main/scripts).
   </Step>
   <Step>
-    Resign the IPA, with the [Fastlane resign action](https://docs.fastlane.tools/actions/resign/) or whatever your pipeline already uses.
+    Re-sign the IPA, with the [Fastlane resign action](https://docs.fastlane.tools/actions/resign/) or whatever your pipeline already uses.
   </Step>
 </Steps>
 
-Then turn off QA Wolf's resigning when the flow launches the app, with the `qawolf:disableResigning` capability.
+Then turn off QA Wolf's re-signing when the flow launches the app, with the `qawolf:disableResigning` capability.
 
 Example:
 

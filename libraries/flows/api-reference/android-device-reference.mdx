@@ -3,11 +3,11 @@ title: "Android Device Controls"
 description: "Reference notes for the `device` object from `@qawolf/flows/android`."
 ---
 
-`device` is a runtime proxy over the Android emulator API. Use it for emulator-level operations — such as setting location, placing images in the virtual camera scene, configuring network proxies, passing audio to the microphone, or running raw `adb` commands — that sit outside app UI interactions. Use `driver` for interacting with the app itself.
+`device` is a runtime proxy over the Android device API. Use it for device-level operations — such as setting location, placing images in the virtual camera scene, simulating network conditions, configuring network proxies, passing audio to the microphone, or running raw `adb` commands — that sit outside app UI interactions. Use `driver` for interacting with the app itself.
 
 `device` is only available while a flow is running.
 
-On a [real phone](/libraries/flows/api-reference/android#real-phones), only [`adb`](#adb) works. The methods marked **Emulator only** drive the emulator and don't work on a real phone.
+On a [real phone](/libraries/flows/api-reference/android#real-phones), only [`simulateNetworkCondition`](#simulatenetworkcondition), [`getNetworkCondition`](#getnetworkcondition), and [`adb`](#adb) work. The methods marked **Emulator only** drive the emulator and don't work on a real phone.
 
 ```typescript
 import { device, flow } from "@qawolf/flows/android";
@@ -251,6 +251,76 @@ await playback;
 <Note>
   The command timeout (1 minute by default) bounds playback. For audio longer than a minute, pass `durationSeconds`. See [Microphone injection](/android-audio-injection) for a full walkthrough.
 </Note>
+
+## `simulateNetworkCondition`
+
+Simulates a network condition for the app under test, on emulators and real phones. Returns a cleanup function that clears the condition when called.
+
+```typescript
+function simulateNetworkCondition(
+  config: NetworkConditionConfig
+): Promise<() => Promise<void>>;
+
+type NetworkConditionConfig = {
+  /** Limit for uploads and downloads. TCP only. */
+  bandwidthKbps?: number;
+  latencyMs?: number;
+  /** Needs a latencyMs above 0. */
+  jitterMs?: number;
+  /** 0 to 100. 100 takes the app offline. */
+  packetLossPercent?: number;
+};
+```
+
+Built-in presets:
+
+| Preset | Bandwidth | Latency | Packet loss |
+| --- | --- | --- | --- |
+| `device.NETWORK_2G_EDGE` | 240 Kbps | 300ms | 1.5% |
+| `device.NETWORK_3G` | 1.8 Mbps | 100ms | 0.5% |
+| `device.NETWORK_4G_LTE` | 12 Mbps | 30ms | 0.1% |
+| `device.NETWORK_5G` | 100 Mbps | 10ms | 0.01% |
+| `device.NETWORK_SATELLITE` | 5 Mbps | 600ms | 1% |
+| `device.NETWORK_WIFI_CONGESTED` | 2 Mbps | 50ms | 3% |
+| `device.NETWORK_VERY_BAD` | 100 Kbps | 500ms | 10% |
+| `device.NETWORK_OFFLINE` | — | — | 100% |
+
+<Warning>
+  Requires a launch with `network: { tunnel: { type: "direct" } }` or another [tunnel](/connect-with-vpn-android). On an emulator, `network: { capture: true }` works too. Every launch clears the condition, so call this after the launch. See [Network simulation (Android)](/android-network-simulation).
+</Warning>
+
+Example:
+
+```typescript
+import { device, flow, launch } from "@qawolf/flows/android";
+
+export default flow("Test on slow network", "Android - Any Phone (Latest | Emulator)", async () => {
+  const { driver } = await launch({
+    app: { env: "ANDROID_APP" },
+    network: { tunnel: { type: "direct" } },
+  });
+
+  const cleanup = await device.simulateNetworkCondition(device.NETWORK_3G);
+
+  // your test steps
+
+  await cleanup();
+});
+```
+
+## `getNetworkCondition`
+
+Returns the current network simulation state.
+
+```typescript
+function getNetworkCondition(): Promise<NetworkConditionStatus>;
+
+type NetworkConditionStatus = {
+  enabled: boolean;
+  config?: NetworkConditionConfig;
+  interface?: string;
+};
+```
 
 ## `adb`
 

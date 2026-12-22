@@ -5,7 +5,7 @@ sidebarTitle: "Mobile Build Testing"
 ---
 
 <Note>
-  This page describes [legacy triggers](/legacy-triggers/overview) and the legacy upload, which is deprecated for Android and iOS builds. A new integration follows [Mobile build testing](/mobile-build-testing), which uploads [builds](/upload-builds) and reports through `deployment.reportStatus` to [loops](/loops/overview). To set up deployment testing now, ask your coding agent: see [Set up with your agent](/deployment-testing/set-up-with-your-agent).
+  This page describes [legacy triggers](/legacy-triggers/overview) and the legacy upload, which is deprecated for Android and iOS builds. A new integration follows [Build testing](/build-testing), which uploads [builds](/upload-builds) and reports through `deployment.reportStatus` to [loops](/loops/overview). To set up deployment testing now, ask your coding agent: see [Set up with your agent](/deployment-testing/set-up-with-your-agent).
 </Note>
 
 QA Wolf runs flows against a real build of your app — an `.apk` or `.aab` for Android, an `.ipa` for iOS.
@@ -29,7 +29,7 @@ During setup you can upload builds without triggering runs.
 
 ## Requirements
 
-- A QA Wolf API key — **Workspace Settings → Integrations → API Access** — stored in your CI system as `QAWOLF_API_KEY`.
+- A QA Wolf workspace API key — **Workspace Settings → API Keys**, under **Legacy API key** — stored in your CI system as `QAWOLF_API_KEY`.
 - Naming conventions agreed for your build artifacts. See [Name your build artifacts](#name-your-build-artifacts).
 
 ## Name your build artifacts

@@ -17,11 +17,13 @@ Authorization: Bearer $QAWOLF_API_KEY
 
 ### Kinds of API key
 
-| Kind | Acts as | Where to create it |
+| Kind | Acts as | Where to find it |
 | --- | --- | --- |
-| Workspace | One workspace | **Workspace Settings → Integrations → API Access** |
+| Workspace | One workspace | **Workspace Settings → API Keys**, under **Legacy API key** |
 | Organization | The whole organization, across every workspace in it | **Workspace Settings → API Keys** |
 | User | The member who owns the key, across every workspace they can reach | **Workspace Settings → API Keys** |
+
+Creating an organization key requires the **Membership Manager** role.
 
 ### Which workspace a request acts on
 
@@ -45,10 +47,14 @@ https://app.qawolf.com
 | --- | --- | --- |
 | [`/api/trpc/public.deployment.reportStatus`](/deployment-testing/webhook) | `POST` | Report a deployment, which [loops](/loops/overview) evaluate. |
 | [`/api/webhooks/environment_terminated`](/environment_terminated) | `POST` | Notify QA Wolf that an ephemeral environment has been terminated. |
-| [`/api/webhooks/deploy_success`](/deploy-success) | `POST` | Legacy. Notify QA Wolf of a successful deployment, which only [legacy triggers](/legacy-triggers/overview) see. |
-| [`/api/v0/ci-greenlight/{root-run-id}`](/v0-ci-greenlight) | `GET` | Legacy. Poll for the outcome of a run started by `deploy_success`. |
+| [`/api/trpc/public.file.list`](/use-files-in-flows#with-the-api) | `GET` | List the files your flows read from team storage. |
+| [`/api/trpc/public.file.requestUpload`](/use-files-in-flows#upload-with-the-api) | `POST` \+ `PUT` | Get a signed URL and upload a file your flows read. |
+| [`/api/trpc/public.file.requestDownload`](/use-files-in-flows#with-the-api) | `GET` | Get a signed URL to download a file from team storage. |
+| [`/api/trpc/public.file.delete`](/use-files-in-flows#with-the-api) | `POST` | Delete files or a folder from team storage. |
 | [`/api/v0/run-inputs-executables-signed-urls`](/run-inputs-executables-signed-urls) | `GET` \+ `PUT` | Legacy. Generate a signed URL and upload an app file. Deprecated for Android and iOS builds: use [builds](/upload-builds). |
-| [`/api/v0/team-storage-signed-url`](/use-files-in-flows#upload-a-file) | `GET` \+ `PUT` | Generate a signed URL and upload a file your flows read. |
+| [`/api/v0/team-storage-signed-url`](/use-files-in-flows#legacy-the-v0-endpoint) | `GET` \+ `PUT` | Legacy. Generate a signed URL and upload a file your flows read. Use `file.requestUpload`. |
+
+Two more endpoints, [`/api/webhooks/deploy_success`](/deploy-success) and [`/api/v0/ci-greenlight/{root-run-id}`](/v0-ci-greenlight), work only with [legacy triggers](/legacy-triggers/overview) and are documented in that section.
 
 ## Common response codes
 

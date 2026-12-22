@@ -1,7 +1,7 @@
 ---
 title: "Migrate from legacy triggers"
 description: "Move your workspace from legacy per-environment triggers to loops, with your coding agent and the QA Wolf MCP."
-sidebarTitle: "Migrate from Legacy Triggers"
+sidebarTitle: "Migrate to Loops"
 keywords: "legacy triggers, trigger migration, move off legacy triggers, deploy_success, cutover, per-environment triggers, scheduled runs, PR testing"
 ---
 
@@ -221,7 +221,7 @@ notify_deploy_qawolf(
   The plugin can't report both ways at once. Create every replacement loop before the upgrade ships. On 1.0.0 and later, a deploy that matches no loop starts nothing and the lane still passes.
 </Warning>
 
-See [Mobile build testing](/mobile-build-testing), [Legacy build uploads](/legacy-build-uploads) and the [plugin's README](https://github.com/qawolf/fastlane-plugin-qawolf).
+See [Build testing](/build-testing), [Legacy build uploads](/legacy-build-uploads) and the [plugin's README](https://github.com/qawolf/fastlane-plugin-qawolf).
 
 ### GitHub or GitLab deployment events
 

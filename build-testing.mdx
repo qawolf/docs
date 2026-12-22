@@ -1,0 +1,367 @@
+---
+title: "Build testing"
+description: "Upload an Android, iOS, Windows, Mac or Linux Electron build, report it as a deployment, and let a loop run your flows against every new version."
+sidebarTitle: "Build Testing"
+keywords: "mobile, desktop, Android, iOS, Windows, Mac, macOS, Linux, Electron, apk, aab, ipa, msi, zip, AppImage, deb, rpm, build, Fastlane, fastlane-plugin-qawolf, upload-build-action, notify-qawolf-on-deploy-action, uploadBuild, reportStatus, builds, service, servicePattern, startApp, upload a build, mobile build testing"
+---
+
+QA Wolf runs flows against a real build of your app. Every run records which build it installed. Every platform takes the same path from CI: only the file and the way a flow starts the app differ.
+
+| Platform | Build file | App id | Flow starts it with |
+| --- | --- | --- | --- |
+| Android | `.apk` or `.aab` | The package name | `launch({ app: { id } })` |
+| iOS | `.ipa` | The bundle id | `launch({ app: { id } })` |
+| Windows | `.msi` | The `ProductName`, or the app id you set when you upload it | `startApp({ id })`, or `launch({ app: { id } })` for an Electron app that allows remote debugging |
+| Mac | `.zip` with one arm64 or universal `.app` | The bundle id | `startApp({ id })`, or `launch({ app: { id } })` for an Electron app that allows remote debugging |
+| Linux Electron | `.AppImage`, `.deb` or `.rpm` | The package name, or for an `.AppImage` its root `.desktop` file name without `.desktop` | `launch: { app: { linux: { id } } }` |
+
+[Upload builds](/upload-builds) has the details for each platform: what QA Wolf reads from the file, and which files it refuses.
+
+## How it works
+
+<Steps>
+  <Step title="Upload the build">
+    Your pipeline uploads the file to an environment. QA Wolf reads the app id, version and build number from it, and returns a build id.
+  </Step>
+  <Step title="Report the deployment">
+    Your pipeline calls `deployment.reportStatus` with the build id in `builds`.
+  </Step>
+  <Step title="A loop matches">
+    The deployment's first `success` report evaluates your loops. Each one that matches creates a run, and the run installs the deployment's builds.
+  </Step>
+  <Step title="The flow starts the build">
+    The flow names the app by its id, and the run installs its build of that app.
+  </Step>
+</Steps>
+
+<Warning>
+  Uploading and reporting start nothing on their own. A workspace with no matching loop records the deployment, runs nothing, and the pipeline step still succeeds. Create the loop before you wire up the pipeline.
+</Warning>
+
+## Requirements
+
+- An API key, created under **Workspace Settings → API Keys**. A workspace, organization or user key all work.
+- The workspace id, shown on the same page.
+- A QA Wolf environment to report into. The deploy resolves to an environment by alias or name, and a name that matches nothing creates a new environment that no loop targets.
+- One of:
+  - The [QA Wolf Fastlane plugin](https://github.com/qawolf/fastlane-plugin-qawolf) 1.2.0 or later. A Linux `.deb` or `.rpm` needs 1.3.0, a Mac `.zip` needs 1.5.0, and an `.AppImage` needs 1.6.0. The plugin does not upload a Windows `.msi`.
+  - `qawolf/upload-build-action@v1` with `qawolf/notify-qawolf-on-deploy-action@v3` 3.2.0 or later. A Windows `.msi` or a Mac `.zip` needs v1.1.0.
+  - `@qawolf/ci-sdk` 3.5.0 or later. A Windows `.msi` or a Mac `.zip` needs 3.15.0.
+- For Windows or Mac, desktop testing turned on for the workspace. Ask your QA Wolf representative.
+- `@qawolf/flows` 0.4.0 or later in your flows. A Windows, Mac or Linux Electron flow that starts a build by its `id` needs 0.5.0.
+
+[Upload builds](/upload-builds) lists every other way to upload a build, including the Builds page, the CLI and Tester chat. The CLI uploads a Linux `.deb` or `.rpm` from 2.14.0, and an `.AppImage` from 2.26.0. It uploads an `.msi` or a Mac `.zip` from 2.23.0.
+
+## Set up the pipeline
+
+<Tabs>
+  <Tab title="Fastlane">
+    The plugin is not published to RubyGems, so point the `Gemfile` at the repository and pin a tag.
+
+    ```ruby
+    gem "fastlane-plugin-qawolf", git: "https://github.com/qawolf/fastlane-plugin-qawolf", tag: "1.6.0"
+    ```
+
+    Run `fastlane install_plugins`, then add both actions to the lane that builds your app. `upload_build_to_qawolf` uploads the file that `gradle` or `build_app` built. For a Mac `.zip` or a Linux `.AppImage`, `.deb` or `.rpm`, pass the file as `file_path`. A `platform :mac` lane always needs `file_path`. `notify_deploy_qawolf` reports the deployment with every build the lane uploaded.
+
+    ```ruby expandable
+    lane :qawolf do
+      # Your existing build step, gradle for Android or build_app for iOS
+
+      upload_build_to_qawolf(
+        # Also read from QAWOLF_API_KEY and QAWOLF_WORKSPACE_ID
+        qawolf_api_key: ENV.fetch("QAWOLF_API_KEY", nil),
+        workspace_id: ENV.fetch("QAWOLF_WORKSPACE_ID", nil),
+        # The environment whose runs install this build from now on
+        environment: "Staging"
+      )
+
+      notify_deploy_qawolf(
+        qawolf_api_key: ENV.fetch("QAWOLF_API_KEY", nil),
+        workspace_id: ENV.fetch("QAWOLF_WORKSPACE_ID", nil),
+        # The name or an alias of an environment that already exists
+        environment: "Staging",
+        # Which build this is, matched by a loop's servicePattern
+        service: "android"
+      )
+    end
+    ```
+
+    `notify_deploy_qawolf` reports a `success` status by default, which is the status that evaluates loops. It sets `QAWOLF_DEPLOYMENT_ID` and `QAWOLF_ENVIRONMENT_RUNS_URL` in the lane context and the environment, and returns the deployment id. Runs start asynchronously afterwards, so no run id comes back.
+
+    <Warning>
+      A matrix over several platforms, such as Android and iOS, derives the same deployment identity for every leg, because no CI system exposes which leg is running. Reporting into one environment, the second leg starts nothing and the lane still goes green. Pass `provider_deployment_discriminator` on every job that deploys more than once at a time:
+
+      ```ruby
+      notify_deploy_qawolf(
+        environment: "Staging",
+        service: ENV.fetch("PLATFORM", nil),
+        provider_deployment_discriminator: ENV.fetch("PLATFORM", nil)
+      )
+      ```
+    </Warning>
+
+    The plugin's [README](https://github.com/qawolf/fastlane-plugin-qawolf#builds) lists every option, including pull request environments.
+  </Tab>
+
+  <Tab title="GitHub Actions">
+    Upload the build, then report the deployment with the upload step's `build-id` output.
+
+    ```yaml expandable
+    - name: Upload the build to QA Wolf
+      id: upload-build
+      uses: qawolf/upload-build-action@v1
+      with:
+        qawolf-api-key: ${{ secrets.QAWOLF_API_KEY }}
+        workspace-id: ${{ vars.QAWOLF_WORKSPACE_ID }}
+        input-file-path: ./path/to/app-release.apk
+        environment: Staging
+
+    - name: Report the deployment to QA Wolf
+      uses: qawolf/notify-qawolf-on-deploy-action@v3
+      with:
+        qawolf-api-key: ${{ secrets.QAWOLF_API_KEY }}
+        workspace-id: ${{ vars.QAWOLF_WORKSPACE_ID }}
+        environment: Staging
+        service: android
+        builds: ${{ steps.upload-build.outputs.build-id }}
+    ```
+
+    Report each platform as its own deployment, with its own `service` and build, so each platform's loop matches only its own build.
+
+    For a Windows `.msi`, set `app-id` on the upload step to the id your flows start the app by. Without it, the app id is the `.msi`'s `ProductName`. See [Windows apps](/upload-builds#windows-apps).
+
+    <Warning>
+      The action derives one deployment per workflow run, attempt, job and environment. Two legs of one matrix deploying the same environment therefore share a deployment, and only the first starts runs. Set `deployment-id` per leg to separate them.
+    </Warning>
+
+    `environment` names an existing QA Wolf environment. To test a pull request in its own ephemeral environment, name it in both steps, such as `pr-${{ github.event.pull_request.number }}`. On the upload step, also set `ephemeral-environment: "true"` and `base-environment`. See [PR testing](/deployment-testing/pr-testing).
+  </Tab>
+
+  <Tab title="Node.js">
+    For a CI system that runs Node.js but is neither Fastlane nor GitHub Actions. Requires Node.js 24.14.1 or later, below 25.
+
+    ```bash
+    npm install @qawolf/ci-sdk
+    ```
+
+    ```javascript expandable
+    import assert from "assert";
+    import {
+      detectProviderDeploymentId,
+      makeQaWolfSdk,
+    } from "@qawolf/ci-sdk";
+
+    const apiKey = process.env.QAWOLF_API_KEY;
+    assert(apiKey, "QAWOLF_API_KEY is required");
+
+    const workspaceId = process.env.QAWOLF_WORKSPACE_ID;
+    assert(workspaceId, "QAWOLF_WORKSPACE_ID is required");
+
+    const { deployment, uploadBuild } = makeQaWolfSdk({ apiKey });
+
+    const uploaded = await uploadBuild({
+      filePath: "./path/to/app-release.apk",
+      environment: { name: "Staging" },
+      workspaceId,
+    });
+    if (uploaded.outcome !== "uploaded") {
+      throw new Error(`Could not upload the build: ${JSON.stringify(uploaded)}`);
+    }
+
+    const detected = detectProviderDeploymentId({ discriminator: "android" });
+    if (detected.outcome !== "detected") {
+      throw new Error(`Could not identify this deployment: ${JSON.stringify(detected)}`);
+    }
+
+    const report = await deployment.reportStatus({
+      workspaceId,
+      providerDeploymentId: detected.id,
+      status: "success",
+      environment: { name: "Staging" },
+      service: "android",
+      builds: [uploaded.build.id],
+    });
+    if (report.outcome !== "reported") {
+      throw new Error(`Failed to report the deployment: ${JSON.stringify(report)}`);
+    }
+    console.log(`Reported deployment ${report.deployment.id}: ${report.deployment.url}`);
+    ```
+
+    - `discriminator` separates the deployments one CI job makes at the same time, such as the legs of an Android and iOS matrix. Without it every leg derives the same identity, and only the first starts runs.
+    - For a Windows `.msi`, pass `appId` to `uploadBuild` to set the id your flows start the app by. See [Windows apps](/upload-builds#windows-apps).
+    - To block the pipeline on the result, add `deployment.waitForVerdict`. See [Node.js SDK](/deployment-testing/ci-sdk).
+  </Tab>
+
+  <Tab title="Webhook">
+    For a pipeline that cannot run Node.js, such as ArgoCD, locked-down runners or minimal containers. Requires only HTTP requests.
+
+    <Steps>
+      <Step title="Upload the build">
+        Request an upload URL, upload the file, and create the build. See [HTTP API](/upload-builds#http-api) for the three requests. Keep the `buildId`. For a Windows `.msi`, pass `appId` in `build.create`.
+      </Step>
+
+      <Step title="Report the deployment">
+        ```bash expandable
+        curl -X POST "https://app.qawolf.com/api/trpc/public.deployment.reportStatus" \
+          -H "Authorization: Bearer $QAWOLF_API_KEY" \
+          -H "Content-Type: application/json" \
+          -d "{
+            \"json\": {
+              \"workspaceId\": \"$QAWOLF_WORKSPACE_ID\",
+              \"providerDeploymentId\": \"$CI_BUILD_ID-android\",
+              \"status\": \"success\",
+              \"environment\": { \"name\": \"Staging\" },
+              \"service\": \"android\",
+              \"builds\": [\"$BUILD_ID\"]
+            }
+          }"
+        ```
+
+        `providerDeploymentId` is whatever your pipeline calls this build. It has to differ for every build, and for each leg of a matrix over several platforms, because only a deployment's first `success` report evaluates loops. See [Webhook](/deployment-testing/webhook) for every field and for the response shape.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+These examples upload an Android `.apk`. Every other platform works the same way: point the same steps at your build file, and name the service after the platform, such as `ios`, `windows`, `mac` or `linux`. Check the tool's limits in [Requirements](#requirements): Fastlane needs `file_path` for a Mac or Linux build and does not upload an `.msi`.
+
+## Create a loop
+
+A deployment starts nothing until a loop matches it. Create one on the workspace's **Loops** page, with conditions that match the deployments you now report:
+
+| Condition | For a build pipeline |
+| --- | --- |
+| `environmentIds` or `environmentPattern` | The environment the build reports into. |
+| `servicePattern` | The platform's service, such as `android` or `windows`, when several platforms report into one environment. A deployment that names no service never matches a loop carrying a service pattern. |
+| `branchPattern` | Narrow to the branch the build came from, when you report `metadata.ref`. |
+
+Shipping several platforms into one environment needs one loop per platform, each with its own `servicePattern` and each selecting that platform's flows. Without the service condition every loop fires on every deployment, so a new Android build also reruns the iOS flows on the environment's last iOS build.
+
+`deployTargetPattern` matches on the deploy target URL, which a build has none of, so it is not a way to tell builds apart.
+
+See [Loop fields](/loops/reference) for every condition and for the action that selects which flows run.
+
+<Tip>
+  You can create and manage loops from your own coding agent instead of the **Loops** page. Add the [QA Wolf MCP](/qawolf-mcp) and ask it to set up the loops for your build environments. It can also list recent deployments and show why a loop did or did not fire.
+</Tip>
+
+## Use the build in a flow
+
+Name the app by its app id. The call depends on the platform:
+
+<Tabs>
+  <Tab title="Android">
+    Pass the package name:
+
+    ```ts
+    import { launch } from "@qawolf/flows/android";
+
+    await launch({ app: { id: "com.example.app" } });
+    ```
+
+    See [App resolution](/libraries/flows/api-reference/android#app-resolution).
+  </Tab>
+
+  <Tab title="iOS">
+    Pass the bundle id:
+
+    ```ts
+    import { launch } from "@qawolf/flows/ios";
+
+    await launch({ app: { id: "com.example.app" } });
+    ```
+
+    See [App resolution](/libraries/flows/api-reference/ios#app-resolution).
+  </Tab>
+
+  <Tab title="Windows">
+    Pass the app id of the `.msi`. This example sets the app id to `figma` at upload. The run installs the `.msi` on the Windows machine, then starts the program it installed:
+
+    ```ts
+    import { launch, startApp } from "@qawolf/flows/windows";
+
+    // Any app, driven with WebdriverIO:
+    const driver = await startApp({ id: "figma" });
+
+    // Or an Electron app that allows remote debugging, driven with Playwright:
+    const { page } = await launch({ app: { id: "com.example.desktop" } });
+    ```
+
+    `startApp` works for every app. `launch` only works for an Electron app that leaves its remote debugging port on. Figma turns it off, so a Figma flow uses `startApp`. See [Windows apps](/upload-builds#windows-apps) for an installer that leaves several programs.
+  </Tab>
+
+  <Tab title="Mac">
+    Pass the bundle id. The run installs the app into `/Applications`, then starts it:
+
+    ```ts
+    import { launch, startApp } from "@qawolf/flows/mac";
+
+    // An Electron app that allows remote debugging, driven with Playwright:
+    const { page } = await launch({ app: { id: "com.example.desktop" } });
+
+    // Or any app, driven with WebdriverIO:
+    const driver = await startApp({ id: "com.example.desktop" });
+    ```
+
+    `launch` drives the app through its remote debugging port, as on Windows. For an app that turns that port off, use `startApp`. See [Mac apps](/upload-builds#mac-apps).
+  </Tab>
+
+  <Tab title="Linux Electron">
+    Pass the app id in the flow's `launch` on the `"Linux - Electron"` target. The run unpacks the package or AppImage, then starts the Electron app in it:
+
+    ```ts
+    import { flow } from "@qawolf/flows/desktop";
+
+    export default flow(
+      "Sign in",
+      {
+        target: "Linux - Electron",
+        launch: { app: { linux: { id: "example-desktop" } } },
+      },
+      async ({ page }) => {
+        await page.getByRole("button", { name: "Sign in" }).click();
+      },
+    );
+    ```
+
+    See [Linux Electron apps](/upload-builds#linux-electron-apps) and [Electron apps](/electron).
+  </Tab>
+</Tabs>
+
+The flow installs the run's build of that app: the deployment's build, or else the environment's latest. Scheduled runs and runs started by hand install the environment's latest build, so they test the last upload too. See [How a run picks its build](/upload-builds#how-a-run-picks-its-build).
+
+## Verify the integration
+
+<Steps>
+  <Step title="Run the pipeline">
+    Run the CI job that builds your app.
+  </Step>
+  <Step title="Check the upload and the report">
+    The upload step prints the build id. The report step logs the deployment id and the environment's runs page.
+  </Step>
+</Steps>
+
+In QA Wolf, the [deployment](/loops/deployments#evaluation) lists a verdict for every loop, including the reason a loop did not match. The run the loop created shows the app version it tested, which matches the build you just uploaded.
+
+## Troubleshooting
+
+- **The upload is refused** — the file is not one of the types in the table at the top, or is over 1 GB. If your pipeline zips an Android or iOS app, upload the file inside the zip. For Mac, QA Wolf refuses a `.dmg`, a `.pkg`, and an app that runs only on Intel Macs. See [What you can upload](/upload-builds#what-you-can-upload).
+- **The build uploads, the deployment is recorded, and nothing runs** — no loop matched. Open the deployment and read the per-loop verdicts. The usual causes are an environment name that created a new environment instead of resolving an existing one, and a `servicePattern` on the loop that the report does not send a `service` for.
+- **Only one of several platforms runs** — the legs reported under the same `providerDeploymentId`, so a later leg updated the first deployment instead of creating one, and only a deployment's first `success` report evaluates loops. Give each leg its own identity: `provider_deployment_discriminator` on Fastlane, `discriminator` on `detectProviderDeploymentId`, `deployment-id` on the GitHub Action.
+- **One platform's build also reran the other platform's flows** — the loops have no `servicePattern`, so both fire on every deployment. The other platform's flows install that environment's last build of their own platform.
+- **The flow fails with "No build of … on this environment"** — the run has no build of that app. Check that the `id` the flow passes matches the build's app id, and that the build was uploaded to this environment or reported with the deployment. A Windows build's app id is its `ProductName`, such as `Figma (Machine - MSI)`, unless you set one at upload. A build whose file expired counts as absent.
+- **The run installed an old file, or shows no app version** — the flow still reads a legacy upload. A mobile flow calls `launch()` with no `app`, or with `app: { path }` or `app: { env }`. A Windows flow passes `RUN_INPUT_PATH` or a file name to `startApp()`. Change the flow to start the app by its `id`. See [Move from legacy uploads](/upload-builds#move-from-legacy-uploads).
+- **A Windows start fails with "installed several programs"** — the `.msi` left more than one program. Name the one to start with `qawolf:launch`. See [Windows apps](/upload-builds#windows-apps).
+- **The pipeline step passes but the workspace never sees the deploy** — the step is still on the legacy deploy webhook. `@v1` and `@v2` of the notify action, Fastlane plugin 0.4.8 and below, and the SDK's `attemptNotifyDeploy` all report through it, and loops never see it.
+- **Authentication errors** — check `QAWOLF_API_KEY`, and that `workspaceId` names the workspace the key may act on.
+
+## Related
+
+- [Upload builds](/upload-builds) — every way to upload a build, and how to move from legacy uploads.
+- [Testing Windows desktop apps](/windows-desktop), [Testing Electron apps](/electron) and [Desktop](/libraries/flows/api-reference/desktop) — everything a desktop flow can do.
+- [Loops](/loops/overview) and [Loop fields](/loops/reference)
+- [Deployments](/loops/deployments) — how a deployment resolves to an environment, and the verdict per loop.
+- [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference)
+- [Legacy build uploads](/legacy-build-uploads)
+- [Mobile build testing with legacy triggers](/legacy-triggers/mobile-build-testing)

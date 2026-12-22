@@ -142,6 +142,89 @@ Options:
 - `--out <path>` — destination directory. Defaults to `.qawolf/<env_id>/`.
 - `--yes` — overwrite locally-modified files without prompting. Default: `false`.
 
+## `file`
+
+Uploads, lists, and deletes the files flows read from team storage at `process.env.TEAM_STORAGE_DIR`. Needs `@qawolf/cli` 2.25.0 or later. For paths, reserved folders, and the other ways to manage these files, see [Use files in flows](/use-files-in-flows).
+
+Every `file` command takes `--workspace-id <id>`: the workspace to act on. It is required with an organization or user API key.
+
+### `file upload`
+
+Uploads files or folders into team storage in one step: `qawolf file upload <paths...>`. A file keeps its name. A folder keeps its name and the paths of the files in it, and the CLI uploads every file under it. A file already at the same path is replaced.
+
+Examples:
+
+```bash
+qawolf file upload journeys.csv
+qawolf file upload voice.wav --folder audio
+qawolf file upload fixtures
+qawolf file upload fixtures/* --folder q3
+```
+
+Options:
+
+- `--folder <folder>` — the team storage folder to upload into, such as `audio` or `uploads/q3`. Default: the top of team storage.
+
+The CLI checks every path before it uploads anything. If an upload fails, the CLI starts no new uploads and reports how many files it uploaded. Run the same command again: it replaces the files already uploaded.
+
+With `--json`, prints `{"files": [{"filePath": "...", "size": 123}]}`.
+
+### `file list`
+
+Lists the files in team storage, sorted by path: each file's `filePath`, `size` in bytes, and `updatedAt`. Leaves out [reserved folders](/use-files-in-flows#reserved-folders).
+
+Examples:
+
+```bash
+qawolf file list
+qawolf file list --folder audio
+qawolf file list --cursor "$NEXT_CURSOR"
+```
+
+Options:
+
+- `--folder <value>` — only list files under this folder, such as `audio` or `uploads/q3`. Default: all of team storage.
+- `--limit <value>` — the most files per page. From `1` to `1000`. Default: `1000`.
+- `--cursor <value>` — the `nextCursor` from the previous page. When the output has `nextCursor`, run the command again with it to get the next page.
+
+### `file delete`
+
+Deletes files from team storage by path, or a whole folder. Pass exactly one of `--file-paths` and `--folder`.
+
+Examples:
+
+```bash
+qawolf file delete --file-paths audio/old.wav audio/older.wav
+qawolf file delete --folder audio
+```
+
+Options:
+
+- `--file-paths <values...>` — up to 100 file paths, as `file list` prints them. A path with no file counts as deleted.
+- `--folder <value>` — a folder to delete with every file in it. Deletes up to 1000 files per call.
+
+Prints `deletedCount` and `more`. When `more` is `true`, the folder still has files: run the same command again until `more` is `false`.
+
+<Warning>
+  `file delete` deletes without a prompt, and a delete can't be undone. Flows that read a deleted file fail.
+</Warning>
+
+### `file requestUpload` and `file requestDownload`
+
+Return a signed URL for one file, valid for 15 minutes. Use them when another tool sends or fetches the bytes. `file upload` covers most uploads.
+
+Examples:
+
+```bash
+qawolf file requestUpload --file-path audio/voice.wav
+qawolf file requestDownload --file-path audio/voice.wav
+```
+
+Options:
+
+- `--file-path <value>` — the file's full path in team storage.
+- `--file-name <value>` — `requestUpload` only: a name under `uploads/`, in place of `--file-path`.
+
 ## `install`
 
 Installs every runtime dependency the project's flows need. With a `[pattern]` argument, it installs only the dependencies for the matching flows.
@@ -543,7 +626,7 @@ Asks the QA Wolf AI for work and follows what it does. Requires authentication.
 
 ### `agent send <message>`
 
-Asks the QA Wolf AI to do a piece of work, such as covering a journey or fixing a broken flow. Opens a new session unless `--session` names one, and prints the session's ID and URL. Remembers the session, so a later `agent get` in the same directory needs no ID.
+Asks the QA Wolf AI to do a piece of work, such as covering a journey or fixing a broken flow. Opens a new session unless `--session` names one, and prints the session's ID and URL. Pass that ID to `agent get` to read the session later.
 
 With `--follow`, the command prints each reply as it arrives and exits when the session settles: `0` when it completed, `1` when it failed or was cancelled, and `6` at `--timeout`. In `--json` or `--agent` mode, a follow ends with one line holding the whole session, the same object a plain `agent get` prints.
 
@@ -570,13 +653,12 @@ Options:
 
 ### `agent get [session]`
 
-Reads what the QA Wolf AI has said in a session, and whether it's still working. Targets the session you name, then `QAWOLF_SESSION_ID`, then the session `agent send` last sent to from the current directory. With `--follow`, it reports and exits the way `agent send --follow` does.
+Reads what the QA Wolf AI has said in a session, and whether it's still working. Name the session, or set `QAWOLF_SESSION_ID`. Without either, the command fails. With `--follow`, it reports and exits the way `agent send --follow` does.
 
 Examples:
 
 ```bash
-qawolf agent get
-qawolf agent get --follow
+qawolf agent get <session-id>
 qawolf agent get <session-id> --follow
 qawolf --json agent get --sessions <session-id> <session-id> --follow --timeout 120
 ```
@@ -679,7 +761,7 @@ Options:
 - `--start-timestamp <iso>`, `--end-timestamp <iso>` — with `--log`, the time window, as ISO 8601 timestamps.
 - `--source <source>` — with `--log`, the log source: `qawolfTraceCollection` or `serverConsole`.
 - `--method <method>`, `--status <code>`, `--url-contains <text>` — with `--network`, filter by HTTP method, HTTP status, or URL substring.
-- `--failed` — with `--network`, only failed requests: in a trace, those with no response, an HTTP status of 400 or more, or an error, and in an iOS network log, those with a failure reason.
+- `--failed` — with `--network`, only failed requests: in a trace, those with no response, an HTTP status of 400 or more, or an error, and in an iOS or Android network log, those with a failure reason.
 - `--format <format>` — `text` or `html`. `html` works only with `--snapshot`. Default: `text`.
 - `--output-file <path>` — write the screenshot, or the HTML of a `--format html` snapshot, to this file. Refuses to overwrite an existing file.
 
@@ -689,7 +771,7 @@ Manages app builds. See [Upload builds](/upload-builds). The other `build` comma
 
 ### `build upload <file>`
 
-Uploads an Android `.apk` or `.aab`, or an iOS `.ipa`, of up to 1 GB by default, and creates a build from it. Requires CLI 2.8.0 or later.
+Uploads an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, a `.zip` of a Mac `.app`, or a Linux Electron `.AppImage`, `.deb` or `.rpm`, of up to 1 GB by default, and creates a build from it. Requires CLI 2.8.0 or later, 2.14.0 or later for a `.deb` or an `.rpm`, 2.23.0 or later for an `.msi` or a `.zip`, and 2.26.0 or later for an `.AppImage`.
 
 Examples:
 
@@ -707,6 +789,7 @@ Options:
 - `--environment-base-ephemeral-environment <name>` — with `--environment-ephemeral`, the environment a created ephemeral environment copies from.
 - `--branch <branch>` — the branch the build came from.
 - `--commit-sha <sha>` — the commit the build came from.
+- `--app-id <id>` — the app id of a Windows `.msi`. Defaults to its `ProductName`. Requires CLI 2.23.0 or later. See [Windows apps](/upload-builds#windows-apps).
 - `--workspace-id <id>` — the workspace to upload into. Required with an organization or user API key.
 
 Without an environment option, only the runs created with the build install it.

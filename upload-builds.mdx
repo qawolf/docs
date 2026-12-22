@@ -1,18 +1,18 @@
 ---
 title: "Upload builds"
-description: "Every way to upload an Android or iOS build to QA Wolf, how a run picks the build it installs, and how to move from legacy uploads."
+description: "Every way to upload an Android, iOS, Windows, Mac or Linux Electron build to QA Wolf, how a run picks the build it installs, and how to move from legacy uploads."
 sidebarTitle: "Upload Builds"
-keywords: "build, app build, apk, aab, ipa, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
+keywords: "build, app build, apk, aab, ipa, msi, windows, zip, mac, macOS, AppImage, deb, rpm, linux, electron, upload a build, upload-build-action, uploadBuild, qawolf build upload, upload_build_to_qawolf, build.requestUpload, build.create, RUN_INPUT_PATH, app version"
 ---
 
-A build is an Android `.apk` or `.aab`, or an iOS `.ipa`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
+A build is an Android `.apk` or `.aab`, an iOS `.ipa`, a Windows `.msi`, a `.zip` of a Mac `.app`, or a Linux Electron `.AppImage`, `.deb` or `.rpm`, that you upload to QA Wolf. QA Wolf reads the app id, version and build number from the file. Every run records which build it installed, so you know exactly what each run tested.
 
 ## What you can upload
 
-- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS. Any other file is refused, including a `.zip`.
+- **File types** — `.apk` and `.aab` for Android, `.ipa` for iOS, `.msi` for Windows, a `.zip` of the `.app` for Mac, and `.AppImage`, `.deb` or `.rpm` for an Electron app on Linux. Any other file is refused.
 - **Size** — at most 1 GB.
 - **File name** — letters, digits, `.`, `_` and `-`, at most 255 characters. The Builds page and the CLI replace other characters with `-`, and the Fastlane plugin replaces spaces with `-`. Every other way refuses the file.
-- **Zipped apps** — not accepted. Upload the `.apk`, `.aab` or `.ipa` inside the zip. A zip that holds `Payload/<App>.app/` is already an `.ipa`, so rename it to `.ipa`. Any other zipped app stays on [legacy build uploads](/legacy-build-uploads) for now.
+- **Zipped apps** — a `.zip` is read as a Mac app. For Android and iOS, upload the `.apk`, `.aab` or `.ipa` inside the zip. A zip that holds `Payload/<App>.app/` is already an `.ipa`, so rename it to `.ipa`. Any other zipped app stays on [legacy build uploads](/legacy-build-uploads) for now.
 - **Retention** — QA Wolf keeps the newest builds of each app, and deletes older build files. See [How long QA Wolf keeps a build](#how-long-qa-wolf-keeps-a-build).
 
 ## How a run picks its build
@@ -164,7 +164,7 @@ npx @qawolf/cli build upload app-release.apk \
   --commit-sha "$GIT_COMMIT"
 ```
 
-Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
+Set `QAWOLF_API_KEY`, or sign in with `qawolf auth login`. An organization or user key also needs `--workspace-id`. A Linux `.deb` or `.rpm` needs 2.14.0, and an `.AppImage` needs 2.26.0. A Windows `.msi` or a Mac `.zip` needs 2.23.0. Use `--environment-id` in place of `--environment-name` to name an environment by id. The command prints the build id and the build's URL.
 
 ### HTTP API
 
@@ -233,6 +233,80 @@ await launch({ app: { id: "com.example.app" } });
 
 This needs `@qawolf/flows` 0.4.0 or later. When the run has no build of that app, `launch` fails with "No build of `<id>` for `<platform>` on this environment". It does not fall back to another file. A flow that passes `app` ignores `RUN_INPUT_PATH`. See App resolution for [Android](/libraries/flows/api-reference/android#app-resolution) or [iOS](/libraries/flows/api-reference/ios#app-resolution).
 
+## Windows apps
+
+A Windows build is an `.msi` installer. QA Wolf reads its `ProductName` as the app name and its `ProductVersion` as the version. An `.msi` has no app id of its own, so the app id is its `ProductName`, such as `Figma (Machine - MSI)`, unless you set one when you upload it:
+
+- **Builds page** — fill in **App ID** after you choose the file.
+- **GitHub Actions** — the `app-id` input, from `qawolf/upload-build-action` v1.1.0.
+- **Node.js** — `appId` in `uploadBuild`, from `@qawolf/ci-sdk` 3.15.0.
+- **CLI** — `--app-id`, from CLI 2.23.0.
+- **HTTP API** — `appId` in `build.create`.
+
+Other builds take the app id in the file, and QA Wolf refuses one you set.
+
+A Windows flow starts the build by that app id. The run installs the `.msi` on the Windows machine, then starts the program it installed:
+
+```ts
+import { launch, startApp } from "@qawolf/flows/windows";
+
+// Any app, driven with WebdriverIO:
+const driver = await startApp({ id: "figma" });
+
+// Or an Electron app that allows remote debugging, driven with Playwright:
+const { page } = await launch({ app: { id: "com.example.desktop" } });
+```
+
+`startApp` works for every app. `launch` drives the app through its remote debugging port, so it only works for an Electron app that leaves that port on. Figma turns it off, so a Figma flow uses `startApp`.
+
+When the installer leaves more than one program, name the one to start with `qawolf:launch`: the file name of a program it installed, as in `startApp({ id: "figma", "qawolf:launch": "Figma.exe" })`, or its full path on the machine. The error a run shows when it can't choose lists the programs the installer left.
+
+## Mac apps
+
+A Mac build is a `.zip` holding one `.app`, such as the `-mac.zip` electron-builder writes next to the `.dmg`. The app can sit at the top of the zip, or inside a single top-level folder. QA Wolf reads the app's `Info.plist`: `CFBundleIdentifier` is the app id, `CFBundleShortVersionString` the version and `CFBundleVersion` the build number. `.dmg` and `.pkg` files are refused.
+
+Mac machines are Apple silicon without Rosetta, so upload the arm64 or universal build. QA Wolf refuses an app that runs only on Intel Macs.
+
+A Mac flow starts the build by its bundle id. The run installs the app into `/Applications`, then starts it:
+
+```ts
+import { launch, startApp } from "@qawolf/flows/mac";
+
+// An Electron app, driven with Playwright:
+const { page } = await launch({ app: { id: "com.example.desktop" } });
+
+// Or a native app, driven with WebdriverIO:
+const driver = await startApp({ id: "com.example.desktop" });
+```
+
+## Linux Electron apps
+
+A Linux build is an Electron app packaged as an `.AppImage`, a `.deb` or an `.rpm`, such as the ones electron-builder writes. QA Wolf reads its app id and version:
+
+- **`.deb` or `.rpm`** — the app id is the package name: `Package` in a `.deb`'s control file, or `Name` in an `.rpm`. The version is the package's version, and an `.rpm`'s release is the build number.
+- **`.AppImage`** — QA Wolf reads the `.desktop` file at the root of the AppImage. The app id is its file name without `.desktop`, the app name is its `Name`, and the version is its `X-AppImage-Version`. An AppImage has no build number. The app id usually matches the `.deb` package name, but use the app id that the upload returns. electron-builder adds a CI build number to `X-AppImage-Version`, so an AppImage can show `1.2.3.456` where the `.deb` shows `1.2.3`. QA Wolf refuses an AppImage that is not type 2 or is compressed with other than gzip, xz or zstd. Its root must hold an `AppRun` and exactly one `.desktop` file.
+
+An `.AppImage` and a `.deb` with the same app id are the same app and platform, so the one uploaded later becomes the environment's latest build.
+
+A flow on the `"Linux - Electron"` target starts the build by its app id. The run unpacks the package or AppImage, then starts the Electron app in it:
+
+```ts
+import { flow } from "@qawolf/flows/desktop";
+
+export default flow(
+  "Sign in",
+  {
+    target: "Linux - Electron",
+    launch: { app: { linux: { id: "example-desktop" } } },
+  },
+  async ({ page }) => {
+    await page.getByRole("button", { name: "Sign in" }).click();
+  },
+);
+```
+
+A flow on the web `"Electron"` target passes `launch: { app: { id: "example-desktop" } }`, or `launch: {}` when the environment has one Linux build. See [Electron apps](/electron).
+
 ## Test a build in one run
 
 Pass the build ids as `builds` when you create the run, to test a build without changing what the environment's other runs install. To leave the environment's latest build unchanged, upload the build with no environment. Then create the run with one of these:
@@ -272,7 +346,7 @@ A legacy upload puts a file in run inputs storage, and the flow reads its path f
     Add a build upload with one of the ways above, next to the legacy upload. On Fastlane, see "Moving from `upload_to_qawolf`" in the plugin's [README](https://github.com/qawolf/fastlane-plugin-qawolf#moving-from-upload_to_qawolf). If your pipeline zips the app, upload the `.apk`, `.aab` or `.ipa` inside the zip.
   </Step>
   <Step title="Change your flows">
-    Replace `launch()` with no `app`, and `app: { path }` or `app: { env }`, with `launch({ app: { id } })`. A flow that passes `app: { id }` installs the build and ignores `RUN_INPUT_PATH`.
+    Replace `launch()` with no `app`, and `app: { path }` or `app: { env }`, with `launch({ app: { id } })`. A flow that passes `app: { id }` installs the build and ignores `RUN_INPUT_PATH`. A Windows flow replaces `startApp(process.env.RUN_INPUT_PATH)` with `startApp({ id })`.
   </Step>
   <Step title="Remove the legacy upload">
     Once no mobile flow launches without `app`, remove the legacy upload from your pipeline. Then remove `RUN_INPUT_PATH` from the environment's variables and from your deployment reports. Only a mobile flow that calls `launch()` with no `app` reads it. A Windows flow that passes `RUN_INPUT_PATH` to `startApp()` still needs it.
@@ -281,7 +355,7 @@ A legacy upload puts a file in run inputs storage, and the flow reads its path f
 
 ## Related
 
-- [Mobile build testing](/mobile-build-testing) — start runs on every new build.
+- [Build testing](/build-testing) — start runs on every new build.
 - [`@qawolf/ci-sdk`](/libraries/ci-sdk/api-reference#uploadbuild)
 - [Webhook](/deployment-testing/webhook) — every field of a deployment report.
 - [Legacy build uploads](/legacy-build-uploads)
