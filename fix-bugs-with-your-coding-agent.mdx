@@ -180,8 +180,8 @@ To use your own command, set `AGENT: command` in the file and fill in the "Your 
 <Accordion title="Why does this need code access?">
   QA Wolf Code is QA Wolf's second GitHub app. It lets QA Wolf do three things that the workflow can't do alone:
 
-  - **Start the workflow.** QA Wolf starts it for each fix with `actions: write`. It can't change code.
-  - **Find the workflow.** QA Wolf reads your repository with `contents: read`, to find the workflow file and compare the fix branch with your default branch.
+  - **Start the workflow.** QA Wolf starts it for each fix with `actions: write`. This permission can't change code.
+  - **Find the workflow.** QA Wolf reads your repository contents to find the workflow file and compare the fix branch with your default branch.
   - **Open the pull request.** The workflow pushes the fix branch, and QA Wolf opens the pull request with `pull_requests: write`. A workflow's own token can't open a pull request unless you allow it in your repository settings.
 
   [GitHub code access](/github-code-access#permissions-of-qa-wolf-code) lists each permission of the app.

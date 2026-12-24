@@ -4,13 +4,19 @@ sidebarTitle: "GitHub Code Access Security"
 description: "What QA Wolf reads during an investigation and how QA Wolf uses your code."
 ---
 
-The QA Wolf Code GitHub App has read-only access to source code in the repositories you select. QA Wolf's AI can read your application code to investigate a failed flow or to create and maintain flows.
+The QA Wolf Code GitHub App can read the source code in the repositories you select. QA Wolf's AI can read your application code to investigate a failed flow or to create and maintain flows.
 
 ## How does QA Wolf access my code?
 
 During an investigation, QA Wolf can read files from GitHub or use a working copy of your repository.
 
 You can [turn off GitHub code access](/github-code-access#turn-off-code-access) in your workspace settings. An investigation already in progress may still have access.
+
+## Does QA Wolf Code change my code?
+
+No. QA Wolf Code never pushes commits to your repository.
+
+The app has write access to repository contents, because GitHub counts an app's approval of a pull request only with that access. QA Wolf uses it only to approve pull requests in QA Wolf Code Review. See [why QA Wolf Code asks for write access](/github-code-access#why-qa-wolf-code-asks-for-write-access).
 
 ## Does QA Wolf use my code to improve its AI?
 

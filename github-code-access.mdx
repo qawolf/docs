@@ -10,11 +10,11 @@ QA Wolf has two GitHub Apps. A workspace connects through one of them, never thr
 | App | What QA Wolf does |
 | --- | --- |
 | QA Wolf | Tests your deployments and pull requests, and posts the results as checks and comments. |
-| QA Wolf Code | Everything that the QA Wolf app does, and reads your code. |
+| QA Wolf Code | Everything that the QA Wolf app does. It also reads your code, and can approve pull requests in QA Wolf Code Review. |
 
 With code access, QA Wolf's AI uses your code changes to find new features, create flows, and maintain flows. It also helps tell when a failure is a bug.
 
-QA Wolf never writes code. The app has read access to repository contents.
+QA Wolf Code never pushes commits. It asks for write access to repository contents so that [its approvals count](#why-qa-wolf-code-asks-for-write-access).
 
 QA Wolf never uses your code to train models or improve its AI agents.
 
@@ -105,13 +105,13 @@ The QA Wolf app can't read your repositories, only the changes in pull requests.
 
 ## Permissions of QA Wolf Code
 
-QA Wolf Code has every permission of the QA Wolf app, plus three: `contents: read`, `actions: write`, and `members: read`. GitHub shows these permissions when you install the app.
+QA Wolf Code has every permission of the QA Wolf app, plus three: `contents: write`, `actions: write`, and `members: read`. GitHub shows these permissions when you install the app. On GitHub Enterprise Server, the app has `contents: read` instead.
 
 The [coding agent webhook](/fix-bugs-with-your-coding-agent) needs none of these permissions. To check a fix on its pull request's preview, QA Wolf reads the pull request through either app.
 
 | Permission | What QA Wolf uses it for | Feature that needs it |
 | --- | --- | --- |
-| `contents: read` | Reads the code in the repositories you choose. Finds the coding agent workflow file, and compares a fix branch with the default branch. | Code access, and the coding agent in GitHub Actions. |
+| `contents: write` | Reads the code in the repositories you choose. Finds the coding agent workflow file, and compares a fix branch with the default branch. Makes its approval of a pull request count. | Code access, the coding agent in GitHub Actions, and QA Wolf Code Review. |
 | `actions: write` | Starts the coding agent workflow in your repository, and cancels that run when the bug closes. It can't change code. | The coding agent in GitHub Actions. |
 | `members: read` | Checks that the person who connects the app is an owner of the GitHub organization. | Connecting QA Wolf Code. |
 | `checks: write` | Posts the results of your flows as check runs. | Deployment and pull request testing. |
@@ -121,6 +121,16 @@ The [coding agent webhook](/fix-bugs-with-your-coding-agent) needs none of these
 | `repository_hooks: write` | Deletes the repository webhooks that QA Wolf created until 2024, when you disconnect GitHub. | Disconnecting GitHub. |
 | `deployments: read` | Receives the status of each deployment, which starts your flows. | Deployment and pull request testing. |
 | `metadata: read` | Required by GitHub for every app. | Every feature. |
+
+### Why QA Wolf Code asks for write access
+
+QA Wolf Code Review can approve a pull request that passes its review. When a branch requires approvals, GitHub counts an app's approval only if the app has write access to repository contents. GitHub has no separate permission for this.
+
+QA Wolf uses the write access only to approve pull requests in QA Wolf Code Review. If you don't use QA Wolf Code Review, QA Wolf doesn't use the write access.
+
+GitHub's permission also lets an app push commits, but QA Wolf Code never does. It can't edit workflow files, because it doesn't have the `workflows` permission.
+
+### Events
 
 The app subscribes to these events: `deployment_status`, `issue_comment`, `issues`, `pull_request`, `pull_request_review_comment`, `push`, `status`, and `workflow_run`.
 
@@ -136,7 +146,12 @@ GitHub also sends `installation` and `check_suite` to the app without a subscrip
 
 ## Approve the new permission
 
-If your organization installed QA Wolf Code before it asked for the `actions` permission, GitHub asks an organization owner to approve it. Until an owner accepts, QA Wolf can't start the coding agent workflow, and a fix in GitHub Actions fails.
+If your organization installed QA Wolf Code before it asked for one of these permissions, GitHub asks an organization owner to approve it.
+
+| Permission | Until an owner accepts |
+| --- | --- |
+| `actions: write` | QA Wolf can't start the coding agent workflow, and a fix in GitHub Actions fails. |
+| `contents: write` | An approval from QA Wolf Code doesn't count toward the approvals that a branch requires. QA Wolf can still read your code. |
 
 In GitHub, an owner opens the organization's installed GitHub Apps, opens QA Wolf Code, and accepts the new permissions.
 
