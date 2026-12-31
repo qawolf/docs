@@ -134,6 +134,40 @@ Saving a file in your local clone does not update QA Wolf until you push it.
 Skills apply on branches that contain the file.
 Merge or copy the skill into other branches where you need it.
 
+## Set rules for every task with `AGENTS.md`
+
+Add an `AGENTS.md` file at the root of your workspace for the rules that apply to every task. The agent gets the whole file in every session, without choosing it the way it chooses a skill. Keep it short, because every line takes up context on every task.
+
+| Where the rule applies | Where to write it |
+|---|---|
+| Every task in the workspace | `AGENTS.md` |
+| One kind of task, such as signing in or filing a bug report | A skill |
+| A single flow | That flow's prompt or header |
+
+`AGENTS.md` needs no frontmatter. It can also tell the agent which skill to read before a task.
+
+Example:
+
+```markdown
+# Acme workspace
+
+- Test only on staging. Production holds real customer data.
+- Flows tagged `billing` share one account. Never run two at the same time.
+
+## Before you start
+
+| When you are about to | Read |
+|---|---|
+| Sign in or create a test user | `skills/acme-sign-in/SKILL.md` |
+| File a bug report | `skills/acme-bug-reports/SKILL.md` |
+```
+
+If a skill and `AGENTS.md` differ on how to do a task, the agent follows the skill. Keep each rule in one place so the two don't drift apart.
+
+<Note>
+  QA Wolf loads only the `AGENTS.md` at the workspace root. It doesn't load `AGENTS.md` files in subfolders automatically.
+</Note>
+
 ## Guide investigations with a skill
 
 A skill can describe expected behavior, environment setup, and bug report requirements for investigations.
