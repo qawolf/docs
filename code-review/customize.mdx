@@ -109,8 +109,8 @@ metadata:
 | `comments` | `bugs` for every real bug, `blocking` for only what has to be fixed before the merge, or `all` to add nitpicks, such as style and naming. | `bugs` |
 | `auto-fix` | `fast` to fix blocking findings in the fast lane, `all` for both lanes, or `off` to fix only what someone asks for. | `fast` |
 | `auto-merge` | `fast` to merge the fast lane, `all` to merge the slow lane too after a person approves, or `off` to leave every merge to a person. | `fast` |
-| `always-slow` | Paths that always go in the slow lane. | Risky folders that setup finds, such as `billing/` and `migrations/`. |
-| `skip` | Bots whose pull requests get no review, such as `renovate[bot]`. Add a branch to skip only some of them: `release-bot[bot]:release/*`. | Your release bot, if setup finds one. |
+| `always-slow` | Paths that always go in the slow lane. Separate several with commas: `/src/billing/, *.sql`. | Risky folders that setup finds, such as `billing/` and `migrations/`. |
+| `skip` | Bots whose pull requests get no review, such as `renovate[bot]`. Separate several with commas: `renovate[bot], dependabot[bot]`. Add a branch to skip only some of a bot's pull requests: `release-bot[bot]:release/*`. | Your release bot, if setup finds one. |
 
 ## Change the agent or model
 
