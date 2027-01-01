@@ -789,6 +789,13 @@
             ]
           },
           {
+            "group": "Code Review",
+            "pages": [
+              "code-review",
+              "code-review/customize"
+            ]
+          },
+          {
             "group": "Members and Access",
             "pages": [
               "members",

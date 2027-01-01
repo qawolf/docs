@@ -10,7 +10,7 @@ QA Wolf has two GitHub Apps. A workspace connects through one of them, never thr
 | App | What QA Wolf does |
 | --- | --- |
 | QA Wolf | Tests your deployments and pull requests, and posts the results as checks and comments. |
-| QA Wolf Code | Everything that the QA Wolf app does. It also reads your code, and can approve pull requests in QA Wolf Code Review. |
+| QA Wolf Code | Everything that the QA Wolf app does. It also reads your code, and can approve pull requests in [QA Wolf Code Review](/code-review). |
 
 With code access, QA Wolf's AI uses your code changes to find new features, create flows, and maintain flows. It also helps tell when a failure is a bug.
 
@@ -124,7 +124,7 @@ The [coding agent webhook](/fix-bugs-with-your-coding-agent) needs none of these
 
 ### Why QA Wolf Code asks for write access
 
-QA Wolf Code Review can approve a pull request that passes its review. When a branch requires approvals, GitHub counts an app's approval only if the app has write access to repository contents. GitHub has no separate permission for this.
+[QA Wolf Code Review](/code-review) can approve a pull request that passes its review. When a branch requires approvals, GitHub counts an app's approval only if the app has write access to repository contents. GitHub has no separate permission for this.
 
 QA Wolf uses the write access only to approve pull requests in QA Wolf Code Review. If you don't use QA Wolf Code Review, QA Wolf doesn't use the write access.
 
