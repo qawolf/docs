@@ -1,0 +1,167 @@
+---
+title: "Customize code review"
+description: "Choose what the review checks, which pull requests need a person, and which agent and model do the work."
+sidebarTitle: "Customize Code Review"
+keywords:
+  - "code review rules"
+  - "code review settings"
+  - "review skill"
+  - "SKILL.md"
+  - "bring your own model"
+---
+
+Your rules and settings live in one file in your repository, the review skill: `.agents/skills/code-review/SKILL.md`. Edit it like any other file. A change applies once it's merged to your default branch.
+
+The review also follows the `AGENTS.md` and `CLAUDE.md` files that apply to the files in a pull request.
+
+## Write your rules
+
+Add one plain sentence per line under these headings. Put paths in backticks.
+
+| Heading | What to put there |
+|---|---|
+| **Check** | What a reviewer should look for. |
+| **Don't flag** | What you don't want comments about. |
+| **Always Slow** | Changes that always need a person. |
+| **Always Fast** | Changes that never need a person. |
+| **Notify** | Who to tell about a change. |
+
+Example:
+
+```markdown
+## Check
+
+- Calls to the billing API handle its rate limit.
+- A failed request never looks like an empty result.
+
+## Don't flag
+
+- Style that ESLint already covers.
+
+## Always Slow
+
+- `/src/billing/`: a mistake here charges customers wrongly.
+
+## Always Fast
+
+- `/docs/`: text that's easy to fix later.
+
+## Notify
+
+- `/db/`: @acme/data, check that the migration can be undone.
+```
+
+## Choose what goes in each lane
+
+Without any rules of yours, a pull request goes in the slow lane when it changes how one of these behaves:
+
+- Money, such as prices, payments, and billing.
+- Sign-in and access, such as accounts, sessions, permissions, and secrets.
+- Stored data, such as migrations, bulk updates, and deletes.
+- Public APIs, and anything else your customers' code depends on.
+- CI and deploys.
+
+Your **Always Slow** and **Always Fast** lines come before this list.
+
+To put a path in the slow lane whatever the agent decides, add it to `always-slow` at the top of the file. Write paths the way you do in `CODEOWNERS`, separated by spaces:
+
+```yaml
+metadata:
+  always-slow: "/src/billing/ /migrations/ *.sql"
+```
+
+Changes to workflows, `CODEOWNERS`, `AGENTS.md`, `CLAUDE.md`, the review skill, and your agents' settings files always go in the slow lane.
+
+## Tell people about a change
+
+Under **Notify**, write the path in backticks, then the people or teams. Anything after the names tells them what to look for:
+
+```markdown
+## Notify
+
+- `/db/`: @acme/data, check that the migration can be undone.
+- `/src/emails/`, `/templates/`: @sam and @acme/marketing
+```
+
+The review mentions them in its summary. They don't have to approve.
+
+## Settings
+
+The settings are at the top of the review skill, under `metadata`:
+
+```yaml
+metadata:
+  agent: "claude"
+  model: "opus"
+  reasoning: "high"
+  always-slow: "/src/billing/"
+  auto-fix: "fast"
+  auto-merge: "fast"
+  comments: "bugs"
+  skip: "renovate[bot]"
+```
+
+| Setting | Values | Default |
+|---|---|---|
+| `agent` | `claude`, `codex`, or `cursor`. | Picked at setup. |
+| `model` | A model name that the agent knows, or `default`. | `sonnet` for Claude Code, `gpt-6.2-sol` for Codex, and `auto` for Cursor. |
+| `reasoning` | A level that the agent knows, such as `medium` or `high`, or `default`. For Cursor, choose a model that has the level in its name. | `default` |
+| `comments` | `bugs` for every real bug, `blocking` for only what has to be fixed before the merge, or `all` to add nitpicks, such as style and naming. | `bugs` |
+| `auto-fix` | `fast` to fix blocking findings in the fast lane, `all` for both lanes, or `off` to fix only what someone asks for. | `fast` |
+| `auto-merge` | `fast` to merge the fast lane, `all` to merge the slow lane too after a person approves, or `off` to leave every merge to a person. | `fast` |
+| `always-slow` | Paths that always go in the slow lane. Separate several with commas: `/src/billing/, *.sql`. | Risky folders that setup finds, such as `billing/` and `migrations/`. |
+| `skip` | Bots whose pull requests get no review, such as `renovate[bot]`. Separate several with commas: `renovate[bot], dependabot[bot]`. Add a branch to skip only some of a bot's pull requests: `release-bot[bot]:release/*`. | Your release bot, if setup finds one. |
+
+## Change the agent or model
+
+Change `agent` and `model` in the review skill. Each agent reads its own repository secret, so add the key for the new one:
+
+| Agent | Secret |
+|---|---|
+| Claude Code | `ANTHROPIC_API_KEY` |
+| Codex | `OPENAI_API_KEY` |
+| Cursor | `CURSOR_API_KEY` |
+
+The review picks the prompt that's tuned for the model you choose, so there's nothing else to change.
+
+To make the change from a terminal, run the setup command with the new choice. It opens a pull request:
+
+```bash
+npx @qawolf/cli@latest review init --agent claude --model opus --reasoning high
+```
+
+## Use another agent
+
+Any agent that can run in GitHub Actions, read your code, and write a file can do the review. Use this to run a model that Claude Code, Codex, and Cursor don't offer, such as DeepSeek.
+
+<Steps>
+  <Step title="Set up the review with your own command">
+    ```bash
+    npx @qawolf/cli@latest review init --agent custom
+    ```
+  </Step>
+  <Step title="Add your agent to the workflow">
+    In the pull request's branch, open `.github/workflows/qawolf-code-review.yml`. Install your agent where the comment says to, then put its command in the **Review with your agent** step. The command reads the prompt from the file in `$QAWOLF_PROMPT_FILE` and writes its answer to the file in `$QAWOLF_RESULT_FILE`. The prompt tells the agent what to write.
+  </Step>
+  <Step title="Add your agent's key">
+    ```bash
+    gh secret set AGENT_API_KEY
+    ```
+  </Step>
+</Steps>
+
+Lanes, comments, fixes, approvals, and merges work the same way as with the other agents. Set the model in your command instead of the review skill.
+
+## Keep the API key in a GitHub environment
+
+To limit which branches can read your agent's key, store it in a GitHub environment instead of the repository's secrets:
+
+```bash
+npx @qawolf/cli@latest review init --environment code-review
+```
+
+The command offers to create the environment and limit it to your default branch.
+
+## Change the prompt
+
+The review's prompts are open source, in [`src/core/review/prompt`](https://github.com/qawolf/cli/tree/main/src/core/review/prompt). Your review skill is part of every prompt, so most changes belong there. To change the rest, fork the CLI.

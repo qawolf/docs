@@ -1,0 +1,204 @@
+---
+title: "Code review"
+description: "Free, open source code review that runs in your GitHub Actions with your own AI agent, and merges low-risk pull requests without waiting for a person."
+sidebarTitle: "Code Review"
+keywords:
+  - "AI code review"
+  - "automated code review"
+  - "PR review"
+  - "code review bot"
+  - "auto merge"
+  - "auto approve"
+  - "risk-based review"
+---
+
+QA Wolf Code Review reads each pull request, comments on the bugs it finds, and decides whether a person has to approve. It's part of the [QA Wolf CLI](https://github.com/qawolf/cli), under the Apache 2.0 license. You don't need a QA Wolf account, and you pay only your model provider.
+
+## Set up code review
+
+You need a repository on github.com that you can push to, [Node.js](https://nodejs.org) 24.14.1 or later, and an API key for the agent that will review.
+
+### With your coding agent
+
+Paste this prompt into Claude Code, Codex, Cursor, or another coding agent, in the repository you want reviewed:
+
+```text wrap
+Set up QA Wolf code review. Follow docs.qawolf.com/code-review
+```
+
+Your agent opens one pull request. It also reads your `AGENTS.md`, `CLAUDE.md`, `CODEOWNERS`, and recent review comments, and writes review rules that fit your repository. Then it tells you what's left for you to do.
+
+<Note>
+  For coding agents: follow the [setup-code-review skill](https://raw.githubusercontent.com/qawolf/cli/main/skills/setup-code-review/SKILL.md) from start to finish.
+</Note>
+
+### From a terminal
+
+Sign in to the [GitHub CLI](https://cli.github.com) first with `gh auth login`, so the command can open the pull request and change GitHub's settings for you.
+
+<Steps>
+  <Step title="Run the setup command">
+    In the repository you want reviewed, run:
+
+    ```bash
+    npx @qawolf/cli@latest review init
+    ```
+
+    It opens one pull request with two files: the workflow that runs the review, and the [review skill](/code-review/customize) that holds your rules. It picks Codex, Claude Code, or Cursor from what your repository or computer already uses. To choose one yourself, add `--agent codex`, `--agent claude`, or `--agent cursor`.
+  </Step>
+  <Step title="Add your agent's API key">
+    Say yes when the command offers to add the key, then paste it. GitHub stores it as a repository secret, and QA Wolf never receives it.
+
+    To add it later, run the line for your agent:
+
+    ```bash
+    gh secret set ANTHROPIC_API_KEY   # Claude Code
+    gh secret set OPENAI_API_KEY      # Codex
+    gh secret set CURSOR_API_KEY      # Cursor
+    ```
+  </Step>
+  <Step title="Install a QA Wolf GitHub App">
+    Install [QA Wolf Code](https://github.com/apps/qa-wolf-code) on the repository to let the review approve low-risk pull requests. To get reviews without approvals, install [QA Wolf](https://github.com/apps/qa-wolf) instead.
+  </Step>
+  <Step title="Merge the pull request">
+    Reviews start with the next pull request.
+  </Step>
+  <Step title="Make the review required">
+    Run the setup command again and say yes when it offers to make the `QA Wolf Code Review` check required. Nothing then merges before its review is done.
+  </Step>
+</Steps>
+
+The pull request lists the steps that are left for your repository, so you can also work from there.
+
+### Public repositories
+
+GitHub blocks the `pull_request_target` event in public repositories by default. Allow it in the repository's Actions policy so reviews can run.
+
+## Fast lane and slow lane
+
+Every pull request gets a lane, and the review's summary says why. The lane depends on what the change touches. A bug in the change blocks the merge in either lane, but never moves a pull request to the slow lane.
+
+| Lane | Who approves | What goes in it |
+|---|---|---|
+| **Fast** | The review | Everything that isn't in the slow lane. |
+| **Slow** | A person | Changes to how money, sign-in and access, stored data, public APIs, or CI and deploys behave, and changes to the review's own rules. |
+
+A change to only the words, looks, or tests of a slow lane area goes in the fast lane. You can [set your own lanes](/code-review/customize#choose-what-goes-in-each-lane) by path.
+
+## What happens on a pull request
+
+The review starts when a pull request opens and takes about five minutes. It posts one summary and a comment on each line with a finding.
+
+### It finds bugs
+
+| Finding | What it means | Blocks the merge |
+|---|---|---|
+| **Blocking** | People will run into the bug in normal use, or it could do serious harm, such as losing data or exposing something private. | Yes, when the check is required. |
+| **Suggestion** | A smaller bug. | No |
+
+The review leaves style and naming alone unless you [ask for them](/code-review/customize#settings).
+
+### It fixes them
+
+In the fast lane, the review pushes fixes for blocking findings on its own, then reviews the result. It does this up to twice for each pull request. In the slow lane, it waits for you to ask.
+
+To fix suggestions, commit one from its comment, or tick the checkbox in the summary to fix all of them in one commit.
+
+### It answers replies
+
+Reply to a finding in your own words. Anyone who can push to the repository can:
+
+- Ask for the fix.
+- Explain why it isn't a problem. If the code agrees, the review resolves the finding.
+- Leave it for later. A person then decides whether the pull request can merge without the fix.
+
+When a fix depends on a decision that's yours, the review asks one question. Answer it, and the review makes the fix.
+
+### It asks the right person
+
+A slow lane pull request needs a person. Once nothing is blocking, the review requests one reviewer and lists the places to look first. It picks the reviewer in this order:
+
+1. The owners your review skill points to.
+2. The owners in `CODEOWNERS`.
+3. Whoever changed the files last.
+
+To tell people about a change without asking them to approve it, [add them under Notify](/code-review/customize#tell-people-about-a-change).
+
+### It reviews new commits
+
+Each push gets a review of what changed. The review takes back its approval until the new commit passes. To have the whole pull request reviewed again, comment:
+
+```text
+@qawolf review again
+```
+
+### It learns from your team
+
+When a pull request closes, the review looks for bugs it missed and findings your team turned down. Once three pull requests teach the same lesson, it opens a pull request that adds one rule to your review skill. Merge it to use the rule, or close it and the review won't suggest it again.
+
+## Merge low-risk pull requests automatically
+
+Fast lane pull requests merge by themselves once every required check and approval is in. To turn this on:
+
+- Install the [QA Wolf Code](https://github.com/apps/qa-wolf-code) app, so the review can approve.
+- Turn on **Allow auto-merge** in the repository's settings. The setup command offers to do this.
+- Make the `QA Wolf Code Review` check required. The setup command offers to do this after you merge its pull request.
+
+If other workflows run after a merge, such as a deploy, also add a `QAWOLF_MERGE_TOKEN` secret. GitHub doesn't start workflows after a merge made with the default Actions token. The setup pull request includes a link that creates the right token, and the command that saves it.
+
+To merge slow lane pull requests too, set [`auto-merge`](/code-review/customize#settings) to `all` and require an approval on your default branch. They then merge after a person approves. To keep every merge manual, set it to `off`.
+
+## See your results in QA Wolf
+
+Connect GitHub to a QA Wolf workspace to see your reviews on the **Reviews** page:
+
+- How many of the problems fixed in review came from QA Wolf, and how many from people.
+- How long pull requests take to merge in each lane.
+- Which merged pull requests caused a defect.
+- Which suggested rules to merge.
+
+Your QA Wolf representative turns the page on for your workspace.
+
+## FAQ
+
+### What does it cost?
+
+QA Wolf charges nothing for code review. Each review uses your own API key, and your model provider bills you for it.
+
+### Which models can I use?
+
+Any model that Claude Code, Codex, or Cursor can run. To use a different agent, such as one that runs DeepSeek, [connect your own command](/code-review/customize#use-another-agent).
+
+### Where does my code go?
+
+The review runs in your GitHub Actions, and your agent sends code to its model provider. The QA Wolf app can see pull requests, including the changed lines. QA Wolf Code can also read the repositories you choose. See [GitHub code access](/github-code-access).
+
+### Can a pull request trick the review?
+
+The job that runs your agent can't write to GitHub. A separate job, with no agent and no API key, posts the review and pushes fixes. The review takes its rules from your default branch, so a pull request can't change the rules it's reviewed by.
+
+### Which pull requests aren't reviewed?
+
+Drafts and pull requests from forks. A draft gets its review when you mark it ready. You can also [skip bots](/code-review/customize#settings), such as Renovate.
+
+### Does it work with GitLab?
+
+No. Code review works with repositories on github.com.
+
+### How do I update it?
+
+Run `npx @qawolf/cli@latest review init` again. It opens a pull request that moves the review to the latest version and keeps your settings. Until you merge one, the review stays on the version you installed.
+
+### How do I turn it off?
+
+Remove `QA Wolf Code Review` from your required checks, then delete `.github/workflows/qawolf-code-review.yml`.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| No review on a public repository | Allow `pull_request_target` in the repository's Actions policy. |
+| The summary says **Not reviewed** | Open the run's log from the summary. Most often, the API key is missing or out of credit. Fix it, then comment `@qawolf review again`. |
+| **Passed, a person has to approve** in the fast lane | Install the [QA Wolf Code](https://github.com/apps/qa-wolf-code) app on the repository. |
+| Fast lane pull requests don't merge | Check each item in [Merge low-risk pull requests automatically](#merge-low-risk-pull-requests-automatically). The log of the workflow's `post` job names the one that's missing. |
+| The setup command says your edits were kept | You changed the workflow file. Delete it and run the command again. Your rules are in the review skill, so you keep them. |
